@@ -1,9 +1,9 @@
 # Design — Fondations du projet
 
 Date : 2026-12-24
-Statut : Brouillon
+Statut : Validée (2026-12-24)
 Branche : `feature/fondations`
-Plan : `docs/plans/AAAA-MM-JJ-fondations.md` (à écrire après validation)
+Plan : [`docs/plans/2026-12-24-fondations.md`](../plans/2026-12-24-fondations.md)
 
 ## Objectif
 
@@ -19,13 +19,13 @@ Le dépôt ne contient que de la documentation.
 | --- | --- | --- | --- |
 | D1 | Accès aux données | `IRepository` léger et `BaseRepository` ; projection SQL, jeton de version, journal automatique | validée |
 | D2 | Rendu côté serveur | Aucun | validée |
-| D3 | Dossiers racine | `FamilyAlertBackend/` et `FamilyAlert.Web/` | proposée |
-| D4 | Projets backend | `Models`, `Entities`, `Api` et un projet de tests | proposée |
-| D5 | Angular | `NgModule`, sans zone.js, signals | proposée |
-| D6 | Base de données | PostgreSQL 16, extérieur au dépôt | proposée |
-| D7 | Journal des actions | Champs modifiés **sans leurs valeurs** pour les données de personnes ; table protégée par un déclencheur | proposée |
-| D8 | Clés primaires | UUID v7 générés par l'application | proposée |
-| D9 | Tests | xUnit v3, Shouldly, PostgreSQL réel ; Vitest pour le frontend | proposée |
+| D3 | Dossiers racine | `FamilyAlertBackend/` et `FamilyAlert.Web/` | validée |
+| D4 | Projets backend | `Models`, `Entities`, `Api` et un projet de tests | validée |
+| D5 | Angular | `NgModule`, sans zone.js, signals | validée |
+| D6 | Base de données | PostgreSQL 16, extérieur au dépôt | validée |
+| D7 | Journal des actions | Champs modifiés **sans leurs valeurs** pour les données de personnes ; table protégée par un déclencheur | validée |
+| D8 | Clés primaires | UUID v7 générés par l'application | validée |
+| D9 | Tests | xUnit v3, Shouldly, PostgreSQL réel ; Vitest pour le frontend | validée |
 
 ## Périmètre
 

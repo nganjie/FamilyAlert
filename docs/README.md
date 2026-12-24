@@ -46,7 +46,7 @@ Dans l'ordre de réalisation. Chaque ligne aura sa spec et son plan.
 
 | # | Fonctionnalité (slug) | Résultat utilisable | Spec | Plan |
 | --- | --- | --- | --- | --- |
-| 0 | `fondations` | Le projet compile et tourne en local, avec l'accès aux données, les tests et la CI | [spec](specs/2026-12-24-fondations-design.md) (brouillon) | — |
+| 0 | `fondations` | Le projet compile et tourne en local, avec l'accès aux données, les tests et la CI | [spec](specs/2026-12-24-fondations-design.md) (validée) | [plan](plans/2026-12-24-fondations.md) (à valider) |
 | 1 | `comptes-etablissements` | Connexion, rôles et permissions, isolation, validation des établissements par le superadmin | — | — |
 | 2 | `design-system` | Base visuelle commune, sur téléphone et ordinateur | — | — |
 | 3 | `types-de-cas` | Dictionnaire de champs, catalogue par défaut, modèles de communiqué | — | — |
