@@ -6,6 +6,7 @@ namespace FamilyAlert.Entities.Extensions;
 public static class AuditConfigurationExtensions
 {
     private const string Annotation = "FamilyAlert:AuditedValue";
+    private const string NoAuditAnnotation = "FamilyAlert:NoAudit";
 
     /// <summary>
     /// Autorise l'écriture de la valeur dans le journal. À réserver aux champs sans donnée personnelle :
@@ -17,6 +18,16 @@ public static class AuditConfigurationExtensions
         builder.Metadata.SetAnnotation(Annotation, true);
         return builder;
     }
+
+    /// <summary>Exclut du journal un champ technique, sans intérêt pour qui le relit (compteur d'échecs, dernière connexion…).</summary>
+    public static PropertyBuilder<T> HasNoAudit<T>(this PropertyBuilder<T> builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.Metadata.SetAnnotation(NoAuditAnnotation, true);
+        return builder;
+    }
+
+    internal static bool IsAudited(this IReadOnlyProperty property) => property.FindAnnotation(NoAuditAnnotation)?.Value is not true;
 
     internal static bool IsAuditedValue(this IReadOnlyProperty property) => property.FindAnnotation(Annotation)?.Value is true;
 }

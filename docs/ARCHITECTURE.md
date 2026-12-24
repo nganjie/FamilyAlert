@@ -108,11 +108,15 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 | Usage | Limite |
 | --- | --- |
 | Espace public | Versions publiées de dossiers en cours, champs publiés seulement |
-| Superadmin | Établissements et statistiques agrégées, jamais le contenu des dossiers |
+| Superadmin et session | Établissements, comptes et statistiques agrégées, jamais le contenu des dossiers |
 | Tâches de fond | Traitement technique ; un établissement à la fois quand le métier est concerné |
 | Moteur de correspondance | Champs comparés seulement |
 
-`ArchitectureTests` vérifie la liste des services qui l'appellent, et qu'aucun service ne contourne `IRepository`. En ajouter un exige de modifier ce test et ce tableau.
+`IEstablishmentScope.RunAsync` sert le cas inverse : agir **au nom d'un seul établissement** quand l'appelant n'en a pas, par exemple pour créer ses rôles à l'acceptation. L'isolation reste active pendant le bloc.
+
+`Account`, `AccountSession`, `AccountToken` et `TrustedDevice` ne portent pas d'établissement : le filtre ne les protège pas. Seuls les services de compte les interrogent. Ailleurs, un compte s'atteint à travers son `User`, qui est filtré.
+
+`ArchitectureTests` vérifie les appelants de ces accès, et qu'aucun service ne contourne `IRepository`. En ajouter un exige de modifier ce test et ce tableau.
 
 ## Tâches de fond et services externes
 
@@ -120,8 +124,16 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 - Une tâche de fond prend les travaux un par un, avec un nombre d'essais limité. L'échec d'un canal ne bloque pas les autres (RP-04).
 - Un travail peut être rejoué : il vérifie d'abord s'il a déjà été exécuté.
 
+## Session
+
+- Un jeton JWT, sans cookie, qui ne porte que le compte et la session. Il est gardé dans l'onglet, ou dans le navigateur sur un appareil personnel.
+- **Tout est relu en base à chaque requête** : session, compte, établissement et permissions. Un droit retiré, un compte désactivé ou un établissement suspendu prend effet aussitôt.
+- Se déconnecter ferme la session de cet appareil seulement ; changer de mot de passe ferme toutes les autres.
+- Liens et jetons d'appareil : seule leur empreinte est en base. Codes à 6 chiffres : HMAC avec une clé du serveur.
+
 ## Sécurité
 
+- **Toute route est fermée par défaut.** Une route publique porte `[AllowAnonymous]` et figure dans la liste d'`AccessTests` ; les autres portent `[RequirePermission(…)]` ou `[SuperAdminOnly]` si la connexion ne suffit pas.
 - Le serveur vérifie la permission à chaque requête ; l'interface ne fait que masquer.
 - Une ressource d'un autre établissement répond 404, pas 403.
 - Jetons des réseaux sociaux chiffrés en base et jamais renvoyés (RP-07).
@@ -133,5 +145,6 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 | --- | --- |
 | 2026-12-24 | Solution en 3 projets : `Models`, `Entities`, `Api` |
 | 2026-12-24 | `IRepository` léger et `BaseRepository` pour les services ; projection SQL, jeton de version et journal automatique dans le contexte EF Core |
+| 2026-12-24 | Sessions enregistrées en base et droits relus à chaque requête, plutôt que portés par le jeton |
 | 2026-12-24 | Isolation par filtre global et contrôle à l'écriture |
 | 2026-12-24 | Pas de rendu côté serveur |

@@ -32,6 +32,8 @@ trim_trailing_whitespace = false
 [*.cs]
 # Fabriques ApiResponse<T>.Ok / Fail : le type générique est toujours explicite à l'appel.
 dotnet_diagnostic.CA1000.severity = none
+# « Permission » est un terme du glossaire, sans rapport avec l'ancienne sécurité de .NET.
+dotnet_diagnostic.CA1711.severity = none
 
 # Migrations : code généré par « dotnet ef ».
 [**/Migrations/*.cs]

@@ -1,8 +1,30 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { SuperAdminHomePage } from './pages/home/home-page';
+import { SuperAdminAccountPage } from './pages/account/account-page';
+import { EstablishmentPage } from './pages/establishments/establishment-page';
+import { EstablishmentsPage } from './pages/establishments/establishments-page';
+import { SuperAdminShell } from './shell/super-admin-shell';
 
-const routes: Routes = [{ path: '', component: SuperAdminHomePage }];
+const routes: Routes = [
+  {
+    path: '',
+    component: SuperAdminShell,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'etablissements' },
+      {
+        path: 'etablissements',
+        component: EstablishmentsPage,
+        title: 'Établissements — FamilyAlert',
+      },
+      {
+        path: 'etablissements/:id',
+        component: EstablishmentPage,
+        title: 'Établissement — FamilyAlert',
+      },
+      { path: 'mon-compte', component: SuperAdminAccountPage, title: 'Mon compte — FamilyAlert' },
+    ],
+  },
+];
 
 @NgModule({
   imports: [RouterModule.forChild(routes)],

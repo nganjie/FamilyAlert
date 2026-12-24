@@ -42,6 +42,18 @@ public sealed class HealthControllerTests(TestDatabaseFixture database)
         error.Message.ShouldContain("ConnectionStrings:Default");
     }
 
+    [Theory]
+    [InlineData("Jwt:SigningKey", "trop courte")]
+    [InlineData("Email:Host", "")]
+    [InlineData("Email:From", "")]
+    [InlineData("Site:BaseUrl", "http://sans-chiffrement.test")]
+    public async Task Start_WithIncompleteConfiguration_NamesTheSetting(string key, string value)
+    {
+        await using var factory = new ApiFactory(database.ConnectionString, (key, value));
+
+        Should.Throw<OptionsValidationException>(() => factory.CreateClient()).Message.ShouldContain(key);
+    }
+
     private static async Task<(HttpStatusCode Status, JsonElement Body)> GetHealthAsync(string connectionString)
     {
         await using var factory = new ApiFactory(connectionString);

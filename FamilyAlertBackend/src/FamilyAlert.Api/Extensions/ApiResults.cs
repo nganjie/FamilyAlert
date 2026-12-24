@@ -1,0 +1,37 @@
+using FamilyAlert.Models;
+using Microsoft.AspNetCore.Mvc;
+
+namespace FamilyAlert.Api.Extensions;
+
+/// <summary>Donne à chaque refus métier son code HTTP (docs/BACKEND.md).</summary>
+public static class ApiResults
+{
+    private static readonly Dictionary<string, int> Statuses = new(StringComparer.Ordinal)
+    {
+        [AuthErrorCodes.InvalidCredentials] = StatusCodes.Status401Unauthorized,
+        [AuthErrorCodes.AccountDisabled] = StatusCodes.Status403Forbidden,
+        [AuthErrorCodes.EstablishmentSuspended] = StatusCodes.Status403Forbidden,
+        [AuthErrorCodes.CodeNotSent] = StatusCodes.Status503ServiceUnavailable,
+        [AccountErrorCodes.EmailUnavailable] = StatusCodes.Status409Conflict,
+        [AccountErrorCodes.EmailLocked] = StatusCodes.Status409Conflict,
+        [AccountErrorCodes.AlreadyActivated] = StatusCodes.Status409Conflict,
+        [CommonErrorCodes.ConcurrentUpdate] = StatusCodes.Status409Conflict,
+        [EstablishmentErrorCodes.NotFound] = StatusCodes.Status404NotFound,
+        [EstablishmentErrorCodes.AlreadyDecided] = StatusCodes.Status409Conflict,
+        [UserErrorCodes.NotFound] = StatusCodes.Status404NotFound,
+        [UserErrorCodes.LastAdministrator] = StatusCodes.Status409Conflict,
+        [UserErrorCodes.CannotDisableSelf] = StatusCodes.Status409Conflict,
+        [RoleErrorCodes.NotFound] = StatusCodes.Status404NotFound,
+        [RoleErrorCodes.NameTaken] = StatusCodes.Status409Conflict,
+    };
+
+    /// <summary>Un code absent du tableau est une règle métier refusée : 422.</summary>
+    public static ObjectResult ToResult(this ApiResponse response)
+    {
+        ArgumentNullException.ThrowIfNull(response);
+        var status = response.Success
+            ? StatusCodes.Status200OK
+            : Statuses.GetValueOrDefault(response.ErrorCode ?? string.Empty, StatusCodes.Status422UnprocessableEntity);
+        return new ObjectResult(response) { StatusCode = status };
+    }
+}

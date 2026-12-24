@@ -1,0 +1,168 @@
+<main>
+  <p><a routerLink="/superadmin/etablissements">Tous les établissements</a></p>
+
+  @if (loading.error(); as message) {
+    <div class="notice" role="alert">
+      <p>{{ message }}</p>
+      <button type="button" (click)="load()">Réessayer</button>
+    </div>
+  }
+
+  @if (loading.value(); as item) {
+    <h1>{{ item.name }}</h1>
+    <p>
+      <strong>{{ statuses[item.status] }}</strong>
+      @if (item.decided_at) {
+        · depuis le {{ item.decided_at | date: "d MMMM y 'à' HH:mm" }}
+      }
+    </p>
+    @if (item.decision_reason) {
+      <p>Motif : {{ item.decision_reason }}</p>
+    }
+
+    @if (outcome(); as text) {
+      <p role="status">{{ text }}</p>
+    }
+    @if (activation(); as link) {
+      <fa-activation-link [activation]="link" />
+    }
+
+    <dl>
+      <dt>Type</dt>
+      <dd>{{ types[item.type] }}</dd>
+      <dt>Lieu</dt>
+      <dd>
+        {{ item.address ? item.address + ', ' : '' }}{{ item.city }}, {{ regions[item.region] }}
+      </dd>
+      <dt>Téléphone officiel</dt>
+      <dd>{{ item.phone }}</dd>
+      <dt>E-mail officiel</dt>
+      <dd>{{ item.email }}</dd>
+      <dt>Date de la demande</dt>
+      <dd>{{ item.created_at | date: "d MMMM y 'à' HH:mm" }}</dd>
+      @if (item.applicant_name) {
+        <dt>Responsable du compte</dt>
+        <dd>
+          {{ item.applicant_name }}<br />{{ item.applicant_phone }}<br />{{ item.applicant_email }}
+        </dd>
+      }
+    </dl>
+
+    @if (acting.error(); as message) {
+      <p class="notice" role="alert">{{ message }}</p>
+    }
+
+    @switch (action()) {
+      @case ('approve') {
+        <div class="panel">
+          <p>
+            L'établissement deviendra actif et {{ item.applicant_name }} recevra un lien pour
+            activer son compte d'administrateur.
+          </p>
+          <label class="choice">
+            <input
+              type="checkbox"
+              [checked]="isVerified()"
+              (change)="isVerified.set($any($event.target).checked)"
+            />
+            <span>J'ai vérifié la demande signée par la direction</span>
+          </label>
+          <div class="actions">
+            <button
+              type="button"
+              [disabled]="!isVerified() || acting.running()"
+              (click)="approve()"
+            >
+              Accepter l'établissement
+            </button>
+            <button type="button" class="quiet" (click)="open(null)">Annuler</button>
+          </div>
+        </div>
+      }
+      @case ('reject') {
+        <fa-confirm
+          question="Refuser cette demande ? Les coordonnées du demandeur seront effacées."
+          action="Refuser la demande"
+          [isBusy]="acting.running()"
+          (confirmed)="reject()"
+          (cancelled)="open(null)"
+        >
+          <ng-container
+            [ngTemplateOutlet]="reason"
+            [ngTemplateOutletContext]="{ $implicit: 'Motif, envoyé au demandeur' }"
+          />
+        </fa-confirm>
+      }
+      @case ('suspend') {
+        <fa-confirm
+          question="Suspendre cet établissement ? Ses utilisateurs seront déconnectés aussitôt. Ses données sont conservées."
+          action="Suspendre l'établissement"
+          [isBusy]="acting.running()"
+          (confirmed)="suspend()"
+          (cancelled)="open(null)"
+        >
+          <ng-container
+            [ngTemplateOutlet]="reason"
+            [ngTemplateOutletContext]="{ $implicit: 'Motif' }"
+          />
+        </fa-confirm>
+      }
+      @case ('reactivate') {
+        <fa-confirm
+          question="Réactiver cet établissement ? Ses utilisateurs pourront de nouveau se connecter."
+          action="Réactiver l'établissement"
+          [isBusy]="acting.running()"
+          (confirmed)="reactivate()"
+          (cancelled)="open(null)"
+        />
+      }
+      @case ('identity') {
+        <form class="panel" [formGroup]="identityForm" (ngSubmit)="saveIdentity($event)" novalidate>
+          <fa-field for="name" label="Nom officiel" [control]="identityForm.controls.name">
+            <input id="name" formControlName="name" />
+          </fa-field>
+          <fa-field for="type" label="Type" [control]="identityForm.controls.type">
+            <select id="type" formControlName="type">
+              @for (type of typeOptions; track type.value) {
+                <option [value]="type.value">{{ type.label }}</option>
+              }
+            </select>
+          </fa-field>
+          <div class="actions">
+            <button type="submit" [disabled]="acting.running()">Enregistrer</button>
+            <button type="button" class="quiet" (click)="open(null)">Annuler</button>
+          </div>
+        </form>
+      }
+      @default {
+        <div class="actions">
+          @switch (item.status) {
+            @case ('pending') {
+              <button type="button" (click)="open('approve')">Accepter…</button>
+              <button type="button" class="quiet" (click)="open('reject')">Refuser…</button>
+            }
+            @case ('active') {
+              <button type="button" class="quiet" (click)="open('suspend')">Suspendre…</button>
+            }
+            @case ('suspended') {
+              <button type="button" (click)="open('reactivate')">Réactiver…</button>
+            }
+          }
+          <button type="button" class="quiet" (click)="open('identity')">
+            Corriger le nom ou le type
+          </button>
+        </div>
+      }
+    }
+  } @else if (loading.running()) {
+    <p role="status">Chargement…</p>
+  }
+
+  <ng-template #reason let-label>
+    <form [formGroup]="reasonForm" (submit)="$event.preventDefault()">
+      <fa-field for="reason" [label]="label" [control]="reasonForm.controls.reason">
+        <textarea id="reason" rows="3" formControlName="reason"></textarea>
+      </fa-field>
+    </form>
+  </ng-template>
+</main>

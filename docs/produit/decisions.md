@@ -15,6 +15,7 @@ Décisions du propriétaire prises après la version 1.4 des documents d'analyse
 | P-07 | 2026-12-24 | Correction d'un avis publié | Le statut est porté par la **version** : la version publiée reste en ligne pendant que la suivante est préparée et validée | Précise DA-03 §4 |
 | P-08 | 2026-12-24 | Clôture ou suspension | La page publique est masquée aussitôt ; le retrait des autres canaux est proposé à l'utilisateur | Précise DA-01 D-06, DA-02 §4.5 et RP-11 ; complète DA-03 §5 pour la suspension |
 | P-09 | 2026-12-24 | Dépôt | Public, documents d'analyse compris | — |
+| P-10 | 2026-12-24 | Connexion | Code par e-mail à la première connexion sur un appareil, pour le superadmin et pour qui valide, publie ou administre. Fin après 60 minutes sans activité, ou 7 jours sur un appareil personnel | Tranche O-02 (DA-03 §9) |
 
 ## Conséquences acceptées
 
@@ -34,7 +35,6 @@ Points relevés à la lecture des DA. Chacun sera réglé dans la spec indiquée
 | # | Point | Spec |
 | --- | --- | --- |
 | O-01 | Nombre de validateurs, délais, matériel, canaux réels : questions Q1 à Q10 de DA-01 | avant `types-de-cas` |
-| O-02 | Connexion des validateurs sur téléphone : mot de passe seul ou code en plus ; durée d'inactivité (DA-03 §9) | `comptes-etablissements` |
 | O-03 | Validation à deux niveaux, annoncée « activable » en DA-01 mais absente des cycles de vie de DA-03 | `validation` |
 | O-04 | RG-08 ne peut pas être garantie dans le texte libre : une donnée interne peut y être tapée à la main | `dossiers-communiques` |
 | O-05 | Un retour « Concluant » laisse le dossier à « Diffusé » : faut-il proposer la clôture ? | `retours-cloture` |

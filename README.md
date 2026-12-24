@@ -26,6 +26,13 @@ Prérequis : SDK .NET 10, Node.js 22.22.3 ou plus récent (branche 22), PostgreS
    dotnet user-secrets set "ConnectionStrings:Tests" "Host=localhost;Database=postgres;Username=familyalert;Password=<mot-de-passe>" --project FamilyAlertBackend/tests/FamilyAlert.Tests
    ```
 
+   Ajouter la clé qui signe les sessions (32 octets au moins) et l'adresse du premier superadmin :
+
+   ```bash
+   dotnet user-secrets set "Jwt:SigningKey" "$(openssl rand -hex 32)" --project FamilyAlertBackend/src/FamilyAlert.Api
+   dotnet user-secrets set "SuperAdmin:Email" "superadmin@exemple.test" --project FamilyAlertBackend/src/FamilyAlert.Api
+   ```
+
 3. Créer les tables :
 
    ```bash
@@ -48,6 +55,16 @@ Prérequis : SDK .NET 10, Node.js 22.22.3 ou plus récent (branche 22), PostgreS
    ```
 
 La page d'accueil doit afficher « Le service est disponible. »
+
+### Première connexion
+
+En développement, aucun e-mail ne part : liens et codes s'affichent dans le terminal de l'API.
+
+1. Au premier démarrage, l'API y affiche le lien d'activation du superadmin. L'ouvrir et choisir un mot de passe. Si le lien a expiré, redémarrer l'API en affiche un nouveau.
+2. Se connecter sur `/connexion` ; le code demandé est aussi dans le terminal.
+3. Pour un établissement : remplir `/inscrire-un-etablissement`, accepter la demande dans l'espace superadmin, puis ouvrir le lien d'activation de son administrateur.
+
+Hors développement, l'API refuse de démarrer sans `Email:Host`, `Email:From` et `Site:BaseUrl`, fournis comme les autres secrets par des variables d'environnement.
 
 ## Tests
 

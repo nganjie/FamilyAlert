@@ -120,7 +120,10 @@ public class FamilyAlertDataContext(DbContextOptions options, ICurrentContext cu
             if (entry.Entity is AuditableEntity auditable)
             {
                 Stamp(entry, auditable, now);
-                log.Add(AuditTrail.CreateEntry(entry, auditable, action, current, now));
+                if (AuditTrail.CreateEntry(entry, auditable, action, current, now) is { } line)
+                {
+                    log.Add(line);
+                }
             }
         }
 

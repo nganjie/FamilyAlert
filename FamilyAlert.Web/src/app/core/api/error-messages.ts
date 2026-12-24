@@ -1,0 +1,46 @@
+import { ApiError } from './api-error';
+
+const MESSAGES: Record<string, string> = {
+  network: 'Le service ne répond pas. Vérifiez votre connexion, puis réessayez.',
+  'request.invalid': 'Certaines informations ne sont pas valables. Vérifiez le formulaire.',
+  'data.concurrent_update':
+    "Ces informations viennent d'être modifiées par quelqu'un d'autre. Rechargez la page, puis recommencez.",
+  'auth.unauthenticated': 'Votre session est terminée. Reconnectez-vous.',
+  'auth.forbidden': "Vous n'avez pas accès à cette action. Demandez à votre administrateur.",
+  'auth.invalid_credentials':
+    'E-mail ou mot de passe incorrect. Après 5 essais, attendez 15 minutes avant de recommencer.',
+  'auth.account_disabled': 'Ce compte est désactivé. Adressez-vous à votre administrateur.',
+  'auth.establishment_suspended':
+    "L'accès de votre établissement est suspendu. Adressez-vous à l'équipe FamilyAlert.",
+  'auth.code_invalid':
+    'Ce code est faux ou a expiré. Après 5 essais, il faut en demander un nouveau.',
+  'auth.code_not_sent': "Le code n'a pas pu être envoyé. Réessayez dans quelques minutes.",
+  'auth.too_many_requests': "Trop d'essais. Attendez un moment, puis recommencez.",
+  'account.link_invalid': 'Ce lien a expiré ou a déjà servi.',
+  'account.weak_password':
+    "Ce mot de passe est trop facile à deviner. Choisissez une phrase d'au moins 10 caractères.",
+  'account.wrong_password': 'Le mot de passe actuel est incorrect.',
+  'account.email_unavailable': 'Cette adresse e-mail est déjà utilisée par un autre compte.',
+  'account.email_locked':
+    "Le compte est déjà activé : son adresse e-mail ne peut plus être changée d'ici.",
+  'account.already_activated': 'Ce compte est déjà activé.',
+  'establishment.not_found': "Cet établissement n'existe pas.",
+  'establishment.already_decided':
+    'Une décision a déjà été prise sur cet établissement. Rechargez la page.',
+  'user.not_found': "Cet utilisateur n'existe pas.",
+  'user.last_administrator':
+    "C'est le dernier administrateur de l'établissement. Donnez d'abord ce rôle à une autre personne.",
+  'user.cannot_disable_self': 'Vous ne pouvez pas désactiver votre propre compte.',
+  'user.role_required': 'Choisissez au moins un rôle.',
+  'role.not_found': "Ce rôle n'existe plus. Rechargez la page.",
+  'role.inactive': 'Un rôle désactivé ne peut pas être donné.',
+  'role.name_taken': 'Un autre rôle porte déjà ce nom.',
+};
+
+/** Texte à afficher : ce qui s'est passé, et quoi faire. */
+export function messageOf(error: unknown): string {
+  return (
+    MESSAGES[ApiError.from(error).code] ??
+    "Une erreur s'est produite. Réessayez dans quelques instants."
+  );
+}

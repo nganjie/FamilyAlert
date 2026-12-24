@@ -1,9 +1,11 @@
+using System.Text;
 using FamilyAlert.Api.Services;
 using FamilyAlert.Api.Services.Interfaces;
 using FamilyAlert.Entities;
 using FamilyAlert.Entities.Data;
 using FamilyAlert.Entities.Repositories;
 using FamilyAlert.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -21,14 +23,72 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton(TimeProvider.System);
         services.AddHttpContextAccessor();
-        services.AddScoped<ICurrentContext, CurrentContext>();
+        services.AddScoped<CurrentUserService>();
+        services.AddScoped<ICurrentUserService>(p => p.GetRequiredService<CurrentUserService>());
+        services.AddScoped<ICurrentContext>(p => p.GetRequiredService<CurrentUserService>());
+        services.AddScoped<IEstablishmentScope>(p => p.GetRequiredService<CurrentUserService>());
 
         services.AddDataAccess(configuration);
+        services.AddAccountOptions(configuration, environment);
+        services.AddAccessControl();
+        services.AddRateLimits();
         services.AddWebApi(environment);
 
         // Services métier : une ligne par interface.
         services.AddScoped<IHealthService, HealthService>();
+        services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IAccountTokenService, AccountTokenService>();
+        services.AddScoped<IAdministratorGuard, AdministratorGuard>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IEstablishmentProfileService, EstablishmentProfileService>();
+        services.AddScoped<IEstablishmentRegistrationService, EstablishmentRegistrationService>();
+        services.AddScoped<IEstablishmentReviewService, EstablishmentReviewService>();
+        services.AddScoped<IMeService, MeService>();
+        services.AddScoped<IPasswordService, PasswordService>();
+        services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<ISessionService, SessionService>();
+        services.AddScoped<ISuperAdminService, SuperAdminService>();
+        services.AddScoped<IUserService, UserService>();
+        services.AddSingleton<IPasswordHasher<Account>, PasswordHasher<Account>>();
+        services.AddSingleton<IPasswordPolicy, PasswordPolicy>();
+
+        services.AddSingleton<PasswordResetQueue>();
+        services.AddHostedService<PasswordResetWorker>();
+        services.AddHostedService<SuperAdminSeeder>();
         return services;
+    }
+
+    private static void AddAccountOptions(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .Validate(
+                o => Encoding.UTF8.GetByteCount(o.SigningKey) >= JwtOptions.MinimumKeyBytes,
+                $"Jwt:SigningKey est obligatoire, avec {JwtOptions.MinimumKeyBytes} caractères au minimum (voir README.md).")
+            .ValidateOnStart();
+        services.AddOptions<SiteOptions>()
+            .Bind(configuration.GetSection(SiteOptions.SectionName))
+            .Validate(
+                o => Uri.TryCreate(o.BaseUrl, UriKind.Absolute, out var url)
+                    && (url.Scheme == Uri.UriSchemeHttps || (environment.IsDevelopment() && url.Scheme == Uri.UriSchemeHttp)),
+                "Site:BaseUrl est obligatoire et commence par https:// (voir README.md).")
+            .ValidateOnStart();
+        services.AddOptions<RateLimitOptions>().Bind(configuration.GetSection(RateLimitOptions.SectionName));
+        services.AddOptions<SuperAdminOptions>().Bind(configuration.GetSection(SuperAdminOptions.SectionName));
+
+        var email = services.AddOptions<EmailOptions>().Bind(configuration.GetSection(EmailOptions.SectionName));
+        if (environment.IsDevelopment() && string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:Host"]))
+        {
+            services.AddScoped<IEmailSender, ConsoleEmailSender>();
+            return;
+        }
+
+        email
+            .Validate(
+                o => !string.IsNullOrWhiteSpace(o.Host) && !string.IsNullOrWhiteSpace(o.From),
+                "Email:Host et Email:From sont obligatoires : sans e-mail, personne ne peut activer son compte (voir README.md).")
+            .ValidateOnStart();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
     }
 
     private static void AddDataAccess(this IServiceCollection services, IConfiguration configuration)

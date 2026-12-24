@@ -1,7 +1,7 @@
 # Design — Comptes et établissements
 
 Date : 2026-12-24
-Statut : Validée (2026-12-24)
+Statut : Implémentée
 Dépend de : `fondations`
 Branche : `feature/comptes-etablissements`
 Plan : [`docs/plans/2026-12-24-comptes-etablissements.md`](../plans/2026-12-24-comptes-etablissements.md), qui précise le stockage des sessions

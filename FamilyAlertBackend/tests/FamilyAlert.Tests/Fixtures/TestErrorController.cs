@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FamilyAlert.Tests.Fixtures;
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/test-errors")]
 public sealed class TestErrorController : ControllerBase
 {

@@ -1,0 +1,61 @@
+<main>
+  <h1>Connexion</h1>
+
+  @if (pending(); as challenge) {
+    <p>
+      Cet appareil n'est pas encore reconnu. Un code à 6 chiffres vient d'être envoyé à
+      <strong>{{ challenge.email }}</strong>. Il est valable 10 minutes.
+    </p>
+    <form [formGroup]="codeForm" (ngSubmit)="submitCode($event)" novalidate>
+      <fa-field for="code" label="Code reçu par e-mail" [control]="codeForm.controls.code">
+        <input
+          id="code"
+          formControlName="code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="12"
+        />
+      </fa-field>
+      @if (sending.error(); as message) {
+        <p class="notice" role="alert">{{ message }}</p>
+      }
+      <div class="actions">
+        <button type="submit" [disabled]="sending.running()">Continuer</button>
+        <button type="button" class="quiet" [disabled]="sending.running()" (click)="submit()">
+          Recevoir un nouveau code
+        </button>
+        <button type="button" class="quiet" (click)="back()">Changer de compte</button>
+      </div>
+    </form>
+  } @else {
+    @if (hasExpired) {
+      <p class="notice">
+        Votre session est terminée. Reconnectez-vous pour reprendre où vous en étiez.
+      </p>
+    }
+    <form [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+      <fa-field for="email" label="Adresse e-mail" [control]="form.controls.email">
+        <input id="email" type="email" formControlName="email" autocomplete="username" />
+      </fa-field>
+      <fa-password-input
+        inputId="password"
+        label="Mot de passe"
+        autocomplete="current-password"
+        [control]="form.controls.password"
+      />
+      <label class="choice">
+        <input type="checkbox" formControlName="isPersonalDevice" />
+        <span>
+          C'est mon appareil personnel
+          <small>Vous resterez connecté 7 jours. Ne cochez pas sur un ordinateur partagé.</small>
+        </span>
+      </label>
+      @if (sending.error(); as message) {
+        <p class="notice" role="alert">{{ message }}</p>
+      }
+      <button type="submit" [disabled]="sending.running()">Se connecter</button>
+    </form>
+    <p><a routerLink="/mot-de-passe-oublie">Mot de passe oublié</a></p>
+    <p><a routerLink="/inscrire-un-etablissement">Inscrire un établissement</a></p>
+  }
+</main>

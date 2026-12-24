@@ -8,6 +8,10 @@ Chaque notion a **un seul nom** dans le code, l'API et la base. Les tables sont 
 | --- | --- | --- | --- |
 | Établissement | `Establishment` | `establishments` | Vérifié par le superadmin avant de pouvoir publier |
 | Utilisateur | `User` | `users` | Un seul établissement ; désactivable, jamais supprimé |
+| Compte | `Account` | `accounts` | Ce qui permet de se connecter ; un `User` ou un superadmin |
+| Session | `AccountSession` | `account_sessions` | Une par connexion |
+| Lien ou code à usage unique | `AccountToken` | `account_tokens` | Activation, mot de passe, code de connexion |
+| Appareil reconnu | `TrustedDevice` | `trusted_devices` | Dispense de code pendant 30 jours |
 | Rôle | `Role` | `roles` | Propre à l'établissement, renommable |
 | Permission | `Permission` | — | Énumération fixe ; seule chose vérifiée par le code |
 | Superadmin | `SuperAdmin` | — | Niveau plateforme, sans établissement |
