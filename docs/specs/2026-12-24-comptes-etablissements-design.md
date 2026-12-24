@@ -1,10 +1,10 @@
 # Design — Comptes et établissements
 
 Date : 2026-12-24
-Statut : Brouillon
+Statut : Validée (2026-12-24)
 Dépend de : `fondations`
 Branche : `feature/comptes-etablissements`
-Plan : `docs/plans/AAAA-MM-JJ-comptes-etablissements.md` (à écrire après validation)
+Plan : [`docs/plans/2026-12-24-comptes-etablissements.md`](../plans/2026-12-24-comptes-etablissements.md), qui précise le stockage des sessions
 
 ## Objectif
 
@@ -18,9 +18,9 @@ Le socle (`fondations`) filtre déjà les données par établissement et journal
 
 ## Décisions
 
-Toutes sont **proposées** ; les quatre premières sont les plus importantes.
+Validées par le propriétaire le 2026-12-24.
 
-| # | Question | Décision proposée |
+| # | Question | Décision |
 | --- | --- | --- |
 | C1 | Inscription d'un établissement | **Formulaire public**, puis décision du superadmin. La demande signée de la direction (D-03 de DA-00) est échangée **hors plateforme** ; le superadmin confirme l'avoir vérifiée. Aucun compte n'existe avant l'acceptation. |
 | C2 | Session | **Jeton JWT seul, sans cookie.** Ordinateur partagé, par défaut : déconnexion après **60 minutes** sans activité, et au plus tard après 12 heures. Avec la case « C'est mon appareil personnel » : 7 jours sans activité, 30 jours au maximum. |
