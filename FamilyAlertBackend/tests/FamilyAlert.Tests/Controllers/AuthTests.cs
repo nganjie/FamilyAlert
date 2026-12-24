@@ -10,8 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace FamilyAlert.Tests.Controllers;
 
-[Collection(DatabaseTestGroup.Name)]
-public sealed class AuthTests(TestDatabaseFixture database) : IAsyncDisposable
+public sealed class AuthTests(TestDatabaseFixture database) : IClassFixture<TestDatabaseFixture>, IAsyncDisposable
 {
     private readonly AccountApi api = new(database);
 

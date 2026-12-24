@@ -6,8 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FamilyAlert.Tests.Controllers;
 
 /// <summary>Toute route de l'API exige une connexion, sauf celles de cette liste.</summary>
-[Collection(DatabaseTestGroup.Name)]
-public sealed class AccessTests(TestDatabaseFixture database) : IAsyncDisposable
+public sealed class AccessTests(TestDatabaseFixture database) : IClassFixture<TestDatabaseFixture>, IAsyncDisposable
 {
     private static readonly string[] PublicRoutes =
     [

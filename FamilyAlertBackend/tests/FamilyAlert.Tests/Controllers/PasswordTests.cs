@@ -6,8 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FamilyAlert.Tests.Controllers;
 
-[Collection(DatabaseTestGroup.Name)]
-public sealed class PasswordTests(TestDatabaseFixture database) : IAsyncDisposable
+public sealed class PasswordTests(TestDatabaseFixture database) : IClassFixture<TestDatabaseFixture>, IAsyncDisposable
 {
     private const string NewPassword = "une autre phrase fictive";
 

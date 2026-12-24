@@ -9,8 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace FamilyAlert.Tests.Controllers;
 
-[Collection(DatabaseTestGroup.Name)]
-public sealed class UserAndRoleTests(TestDatabaseFixture database) : IAsyncDisposable
+public sealed class UserAndRoleTests(TestDatabaseFixture database) : IClassFixture<TestDatabaseFixture>, IAsyncDisposable
 {
     private readonly AccountApi api = new(database);
 

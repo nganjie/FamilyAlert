@@ -6,8 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FamilyAlert.Tests.Controllers;
 
-[Collection(DatabaseTestGroup.Name)]
-public sealed class EstablishmentTests(TestDatabaseFixture database) : IAsyncDisposable
+public sealed class EstablishmentTests(TestDatabaseFixture database) : IClassFixture<TestDatabaseFixture>, IAsyncDisposable
 {
     private readonly AccountApi api = new(database);
 

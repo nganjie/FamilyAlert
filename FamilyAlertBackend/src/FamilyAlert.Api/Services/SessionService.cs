@@ -123,6 +123,6 @@ public sealed class SessionService(
             Expires = session.ExpiresAt.UtcDateTime,
             SigningCredentials = new SigningCredentials(SigningKey(jwt.Value), SecurityAlgorithms.HmacSha256),
         });
-        return new SessionDto(token, session.ExpiresAt, session.MaxExpiresAt);
+        return new SessionDto(token, clock.GetUtcNow(), session.ExpiresAt, session.MaxExpiresAt);
     }
 }

@@ -19,7 +19,8 @@ public enum SignInStatus
     CodeRequired,
 }
 
-public sealed record SessionDto(string Token, DateTimeOffset ExpiresAt, DateTimeOffset MaxExpiresAt);
+/// <param name="IssuedAt">Heure du serveur : celle de l'appareil peut être fausse.</param>
+public sealed record SessionDto(string Token, DateTimeOffset IssuedAt, DateTimeOffset ExpiresAt, DateTimeOffset MaxExpiresAt);
 
 /// <param name="ChallengeId">À renvoyer avec le code, si celui-ci est demandé.</param>
 /// <param name="DeviceToken">À garder par l'appareil pour ne plus demander de code pendant 30 jours.</param>
