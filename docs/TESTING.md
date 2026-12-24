@@ -31,4 +31,6 @@ Toute réponse de l'espace public est comparée à une **liste blanche** de cham
 - Dates injectées (`FakeTimeProvider`). Données fictives seulement.
 - Nommage : `Méthode_Situation_RésultatAttendu`, en anglais.
 
-Une PR n'est fusionnée que si la CI est verte et qu'aucune migration n'est en attente.
+## Vérification avant fusion
+
+Le projet n'a pas d'intégration continue. `scripts/verify.sh` lance tous les contrôles en local : compilation, tests, migrations en attente, format et build du frontend. Une PR n'est fusionnée que s'il se termine sans erreur sur son dernier commit.

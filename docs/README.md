@@ -28,7 +28,7 @@ Les fichiers à la racine de `docs/` valent pour toutes les fonctionnalités. Un
 3. **Plan** (`docs/plans/AAAA-MM-JJ-<slug>.md`) : tâches ordonnées, fichiers touchés, étapes à cocher, vérification.
 4. **Branche** `feature/<slug>` créée depuis `develop`.
 5. **Implémentation** tâche par tâche, en cochant les étapes.
-6. **Pull request** vers `develop` : CI verte, plan coché, spec passée à `Implémentée`, conventions mises à jour si besoin.
+6. **Pull request** vers `develop` : `scripts/verify.sh` sans erreur, plan coché, spec passée à `Implémentée`, conventions mises à jour si besoin.
 
 Le même `<slug>` relie la spec, le plan et la branche. Modèles à copier : [`specs/_TEMPLATE.md`](specs/_TEMPLATE.md) et [`plans/_TEMPLATE.md`](plans/_TEMPLATE.md).
 
@@ -46,7 +46,7 @@ Dans l'ordre de réalisation. Chaque ligne aura sa spec et son plan.
 
 | # | Fonctionnalité (slug) | Résultat utilisable | Spec | Plan |
 | --- | --- | --- | --- | --- |
-| 0 | `fondations` | Le projet compile et tourne en local, avec l'accès aux données, les tests et la CI | [spec](specs/2026-12-24-fondations-design.md) (implémentée) | [plan](plans/2026-12-24-fondations.md) |
+| 0 | `fondations` | Le projet compile et tourne en local, avec l'accès aux données, les tests et un script de vérification | [spec](specs/2026-12-24-fondations-design.md) (implémentée) | [plan](plans/2026-12-24-fondations.md) |
 | 1 | `comptes-etablissements` | Connexion, rôles et permissions, isolation, validation des établissements par le superadmin | — | — |
 | 2 | `design-system` | Base visuelle commune, sur téléphone et ordinateur | — | — |
 | 3 | `types-de-cas` | Dictionnaire de champs, catalogue par défaut, modèles de communiqué | — | — |

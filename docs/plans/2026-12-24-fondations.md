@@ -3,7 +3,7 @@
 > Exécuter ce plan tâche par tâche, dans l'ordre, en cochant les étapes.
 
 **Statut :** implémenté.
-**Objectif :** un socle qui compile, tourne en local et est vérifié par la CI, avec l'accès aux données et l'isolation par établissement, sans fonctionnalité métier.
+**Objectif :** un socle qui compile, tourne en local et est vérifié par un script, avec l'accès aux données et l'isolation par établissement, sans fonctionnalité métier.
 **Spec :** [`docs/specs/2026-12-24-fondations-design.md`](../specs/2026-12-24-fondations-design.md)
 **Branche :** `feature/fondations` (depuis `develop`)
 **Stack :** .NET 10, EF Core 10 (Npgsql), xUnit v3, Shouldly, Angular 22, Vitest, PostgreSQL 16.
@@ -25,7 +25,8 @@
 6. **Garde élargie** : `ArchitectureTests` interdit aussi aux services le contexte EF Core, `IgnoreQueryFilters`, le SQL brut et les mises à jour en masse.
 7. **Un seul fichier d'environnement Angular** : l'adresse de production sera fixée par `mise-en-ligne`.
 8. **Tâches 2, 6 et 7** : tests écrits avec le code, sans passage rouge préalable. Pour la tâche 6, le code a ensuite été cassé volontairement pour vérifier que les tests le détectent.
-9. **`dotnet-tools.json`** fixe la version de `dotnet ef`, pour les postes et la CI.
+9. **`dotnet-tools.json`** fixe la version de `dotnet ef`, pour tous les postes.
+10. **Pas d'intégration continue** : décision du propriétaire, GitHub Actions n'étant pas disponible sur le compte. `scripts/verify.sh` lance les mêmes contrôles en local ; `ci.yml` (tâche 9) est retiré.
 
 ## Contraintes globales
 
@@ -220,4 +221,4 @@ public async Task<SaveOutcome> SaveAsync(CancellationToken ct)
 - [x] Parcours manuel : API et site lancés, page provisoire vérifiée sur téléphone et ordinateur, puis base arrêtée pour voir l'erreur.
 - [x] Recherche de secrets dans les fichiers ajoutés : aucun.
 - [x] Spec passée à `Implémentée`, écarts constatés notés en tête de ce plan.
-- [ ] Pull request de `feature/fondations` vers `develop`, CI verte. La fusion est faite par le propriétaire.
+- [x] Pull request de `feature/fondations` vers `develop`, `scripts/verify.sh` sans erreur. La fusion est faite par le propriétaire.

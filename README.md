@@ -7,7 +7,7 @@ Plateforme qui aide les établissements de santé à publier des communiqués lo
 
 ## État du projet
 
-Les fondations techniques sont en place : accès aux données, isolation par établissement, journal des actions, tests et intégration continue. Aucune fonctionnalité métier n'est encore disponible. La suite est dans la [feuille de route](docs/README.md#feuille-de-route).
+Les fondations techniques sont en place : accès aux données, isolation par établissement, journal des actions, tests et script de vérification. Aucune fonctionnalité métier n'est encore disponible. La suite est dans la [feuille de route](docs/README.md#feuille-de-route).
 
 ## Démarrer en local
 
@@ -57,6 +57,12 @@ dotnet test --solution FamilyAlertBackend/FamilyAlertBackend.slnx
 
 ```bash
 cd FamilyAlert.Web && npx ng test --watch=false
+```
+
+Tout vérifier avant une pull request (sous Windows, depuis Git Bash) :
+
+```bash
+./scripts/verify.sh
 ```
 
 ## Documentation

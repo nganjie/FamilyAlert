@@ -25,6 +25,7 @@ Plateforme de communiqués hospitaliers pour retrouver des proches : API ASP.NET
 ## Commandes
 
 ```bash
+./scripts/verify.sh      # vérification complète, obligatoire avant une PR (pas de CI)
 dotnet build FamilyAlertBackend/FamilyAlertBackend.slnx
 dotnet test --solution FamilyAlertBackend/FamilyAlertBackend.slnx      # PostgreSQL et ConnectionStrings:Tests requis
 dotnet ef migrations add <Nom> -p FamilyAlertBackend/src/FamilyAlert.Entities -s FamilyAlertBackend/src/FamilyAlert.Api -o Migrations

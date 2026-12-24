@@ -39,7 +39,7 @@ FamilyAlert/
 │       └── FamilyAlert.Tests/
 ├── FamilyAlert.Web/                 application Angular (voir FRONTEND.md)
 ├── docs/
-└── .github/workflows/               CI
+└── scripts/                         vérification avant une PR
 ```
 
 ## Projets backend
