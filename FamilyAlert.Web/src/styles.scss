@@ -1,0 +1,25 @@
+// Base provisoire, remplacée par le système « ds » (spec design-system).
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 1rem;
+  font: inherit;
+}

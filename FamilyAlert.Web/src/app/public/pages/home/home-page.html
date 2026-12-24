@@ -1,0 +1,22 @@
+<main>
+  <h1>FamilyAlert</h1>
+  <p>Le site est en cours de construction.</p>
+
+  <div role="status">
+    @switch (state()) {
+      @case ('checking') {
+        <p>Vérification du service…</p>
+      }
+      @case ('available') {
+        <p>Le service est disponible.</p>
+      }
+      @case ('unavailable') {
+        <p>Le service ne répond pas. Vérifiez votre connexion, puis réessayez.</p>
+      }
+    }
+  </div>
+
+  @if (state() === 'unavailable') {
+    <button type="button" (click)="check()">Réessayer</button>
+  }
+</main>
