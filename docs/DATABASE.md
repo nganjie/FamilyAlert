@@ -1,0 +1,59 @@
+# Conventions base de données (PostgreSQL / EF Core)
+
+## Nommage
+
+- Tables et colonnes en **snake_case**, tables au pluriel, appliqué par `EFCore.NamingConventions`. Le code C# reste en PascalCase.
+- Clés étrangères : `<entité>_id`. Index partiels ou fonctionnels nommés `ix_<table>_<colonnes>`.
+
+## Colonnes communes
+
+| Colonne | Type | Règle |
+| --- | --- | --- |
+| `id` | `uuid` | Clé primaire, `Guid.CreateVersion7()` côté application |
+| `establishment_id` | `uuid` | Sur toute donnée d'établissement ; immuable ; en tête des index de recherche |
+| `created_at` / `updated_at` | `timestamptz` | Renseignées par le contexte, en UTC |
+| `created_by` / `updated_by` | `uuid` null | Utilisateur à l'origine de l'écriture, vide pour le système ou le public |
+| `deleted_at` | `timestamptz` null | Suppression logique, seulement là où une spec la prévoit |
+| `xmin` | colonne système | Jeton de version, sur les entités modifiables par plusieurs personnes |
+
+Un utilisateur est désactivé, jamais supprimé.
+
+## Types
+
+- Énumérations stockées en **texte**, jamais en entier.
+- Contenu figé d'une version de communiqué : `jsonb`, avec son empreinte.
+- Longueur maximale imposée quand elle a un sens métier (dictionnaire de DA-03 §3).
+
+## Règles métier portées par la base
+
+Un contrôle dans le service donne un message clair ; la contrainte en base protège des actions simultanées. Il faut les deux.
+
+| Règle | Contrainte |
+| --- | --- |
+| Référence de dossier unique, jamais réutilisée (RG-01) | Index unique ; numéro pris dans un compteur par établissement et par année |
+| La première décision fait foi (RG-17) | Index unique sur la version dans `decisions` |
+| La première publication fait foi (RG-17) | Jeton de version sur la version du communiqué |
+
+## Filtres globaux
+
+Deux filtres nommés dans le contexte : l'établissement et la suppression logique. Ignorer l'un n'ignore jamais l'autre. Voir [ARCHITECTURE.md](ARCHITECTURE.md#isolation-par-établissement).
+
+## Journal des actions
+
+- Table `audit_log`, écrite par le contexte dans le même enregistrement que l'action.
+- **Non modifiable** : un déclencheur PostgreSQL refuse `UPDATE` et `DELETE`.
+- Il contient l'auteur, la date, l'action, l'entité et la **liste des champs modifiés, sans leurs valeurs** lorsqu'ils portent sur une personne. Sans cela, les données d'un patient survivraient dans le journal après leur suppression (RG-12).
+- Les lectures sensibles (révélation de coordonnées) et les connexions sont journalisées explicitement par le service.
+
+## Migrations
+
+- Une migration par branche de fonctionnalité quand c'est possible, nommée par ce qu'elle fait : `AddCases`.
+- Ne jamais modifier une migration déjà appliquée ailleurs. Relire chaque migration générée.
+- Avant chaque PR : `dotnet ef migrations has-pending-model-changes` répond « No changes ».
+- Données de référence par un seed idempotent, pas par `HasData`.
+
+## Environnements
+
+- PostgreSQL 16 partout, extérieur au dépôt.
+- Connexion par `ConnectionStrings__Default`, jamais par un fichier versionné.
+- Reprise automatique après une coupure passagère de la base (`EnableRetryOnFailure`).

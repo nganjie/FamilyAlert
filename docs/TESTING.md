@@ -1,0 +1,34 @@
+# Stratégie de tests
+
+| Niveau | Dossier | Ce qui y va |
+| --- | --- | --- |
+| Unitaire | `FamilyAlert.Tests/Services/` | Calculs purs : statut d'un dossier, composition d'un communiqué, score |
+| Service + base | `FamilyAlert.Tests/Services/` | Services qui lisent ou écrivent, sur un vrai PostgreSQL |
+| Intégration HTTP | `FamilyAlert.Tests/Controllers/` | Endpoints de bout en bout : codes HTTP, format JSON, permissions |
+| Frontend | `FamilyAlert.Web` | Services `data-access`, logique des composants non triviale |
+
+Outils : xUnit v3, Shouldly, `WebApplicationFactory`, Vitest.
+
+## Base de test
+
+- **Jamais EF InMemory** : il ignore contraintes, transactions et types PostgreSQL.
+- `ConnectionStrings__Tests` désigne un compte qui peut créer des bases, jamais celui de développement ou de production.
+- Une base temporaire `familyalert_test_<identifiant>` est créée, migrée, puis supprimée. Les tables sont vidées entre deux tests.
+
+## Tests obligatoires
+
+Toute fonctionnalité qui ajoute une donnée d'établissement teste :
+
+- **l'isolation** : un utilisateur de l'établissement A ne peut ni lire, ni modifier, ni deviner une donnée de B ;
+- **la permission** : l'action est refusée sans elle ;
+- **les actions simultanées**, quand la première doit faire foi : une réussit, l'autre reçoit 409.
+
+Toute réponse de l'espace public est comparée à une **liste blanche** de champs : un champ interne ajouté par erreur fait échouer le test.
+
+## Méthode
+
+- Test d'abord pour les règles métier et l'API. Un bug corrigé arrive avec le test qui l'aurait détecté.
+- Dates injectées (`FakeTimeProvider`). Données fictives seulement.
+- Nommage : `Méthode_Situation_RésultatAttendu`, en anglais.
+
+Une PR n'est fusionnée que si la CI est verte et qu'aucune migration n'est en attente.
