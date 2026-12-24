@@ -1,10 +1,12 @@
 using FamilyAlert.Api.Services.Interfaces;
 using FamilyAlert.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FamilyAlert.Api.Controllers;
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/health")]
 public sealed class HealthController(IHealthService health) : ControllerBase
 {

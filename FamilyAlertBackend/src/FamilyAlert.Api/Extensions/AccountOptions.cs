@@ -1,0 +1,52 @@
+namespace FamilyAlert.Api.Extensions;
+
+public sealed class JwtOptions
+{
+    public const string SectionName = "Jwt";
+    public const int MinimumKeyBytes = 32;
+
+    /// <summary>Clé secrète du serveur : signe les sessions et protège les codes.</summary>
+    public string SigningKey { get; init; } = string.Empty;
+}
+
+public sealed class EmailOptions
+{
+    public const string SectionName = "Email";
+
+    /// <summary>Vide en développement : les messages s'affichent dans la console.</summary>
+    public string Host { get; init; } = string.Empty;
+
+    public int Port { get; init; } = 587;
+
+    public string UserName { get; init; } = string.Empty;
+
+    public string Password { get; init; } = string.Empty;
+
+    public string From { get; init; } = string.Empty;
+}
+
+public sealed class SiteOptions
+{
+    public const string SectionName = "Site";
+
+    /// <summary>Adresse du site, utilisée dans les liens envoyés par e-mail.</summary>
+    public string BaseUrl { get; init; } = string.Empty;
+}
+
+public sealed class SuperAdminOptions
+{
+    public const string SectionName = "SuperAdmin";
+
+    /// <summary>Adresse du premier superadmin, créé au démarrage s'il n'en existe aucun.</summary>
+    public string Email { get; init; } = string.Empty;
+}
+
+public sealed class RateLimitOptions
+{
+    public const string SectionName = "RateLimits";
+
+    public int RegistrationsPerHour { get; init; } = 5;
+
+    /// <summary>Large, car tout un hôpital peut partager une même adresse IP.</summary>
+    public int AuthenticationsPerMinute { get; init; } = 30;
+}

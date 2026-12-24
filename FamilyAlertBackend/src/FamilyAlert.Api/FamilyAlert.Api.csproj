@@ -5,7 +5,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="MailKit" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <!-- Épingle la version corrigée d'une dépendance transitive (Directory.Packages.props). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -16,6 +20,11 @@
   <ItemGroup>
     <ProjectReference Include="..\FamilyAlert.Models\FamilyAlert.Models.csproj" />
     <ProjectReference Include="..\FamilyAlert.Entities\FamilyAlert.Entities.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Mots de passe de 10 caractères et plus parmi les 100 000 les plus courants (SecLists, xato-net). -->
+    <EmbeddedResource Include="Resources/common-passwords.txt" LogicalName="common-passwords.txt" />
   </ItemGroup>
 
 </Project>

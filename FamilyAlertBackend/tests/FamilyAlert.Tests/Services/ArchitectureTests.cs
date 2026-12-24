@@ -22,6 +22,20 @@ public sealed partial class ArchitectureTests
         callers.ShouldBe(AllowedCrossEstablishmentReaders, ignoreOrder: true);
     }
 
+    /// <summary>Un seul service agit dans un établissement qui n'est pas celui de l'utilisateur.</summary>
+    [Fact]
+    public void EstablishmentScope_IsUsedOnlyByReviewService()
+        => ServicesMatching(EstablishmentScope())
+            .Where(f => f is not ("IEstablishmentScope" or "CurrentUserService" or "ServiceCollectionExtensions"))
+            .ShouldBe(["EstablishmentReviewService"]);
+
+    /// <summary>Ces tables n'ont pas de filtre d'établissement : une lecture ailleurs contournerait l'isolation.</summary>
+    [Fact]
+    public void Accounts_AreReadOnlyByAccountServices()
+        => ServicesMatching(AccountQuery()).ShouldBe(
+            ["AccountService", "AccountTokenService", "AuthService", "MeService", "PasswordService", "SessionService", "SuperAdminService"],
+            ignoreOrder: true);
+
     [Fact]
     public void Services_NeverBypassRepository()
     {
@@ -37,6 +51,11 @@ public sealed partial class ArchitectureTests
     public void SourceFiles_AreFound()
         => SourceFiles("FamilyAlert.Api", "FamilyAlert.Entities").ShouldNotBeEmpty();
 
+    private static IEnumerable<string> ServicesMatching(Regex pattern)
+        => SourceFiles("FamilyAlert.Api", "FamilyAlert.Entities")
+            .Where(f => pattern.IsMatch(File.ReadAllText(f)))
+            .Select(f => Path.GetFileNameWithoutExtension(f));
+
     private static IEnumerable<string> SourceFiles(params string[] projects)
         => projects
             .SelectMany(p => Directory.EnumerateFiles(Path.Combine(Sources, p), "*.cs", SearchOption.AllDirectories))
@@ -46,4 +65,10 @@ public sealed partial class ArchitectureTests
 
     [GeneratedRegex(@"FamilyAlertDataContext|IgnoreQueryFilters|ExecuteUpdate|ExecuteDelete|FromSql|SqlQuery")]
     private static partial Regex Bypass();
+
+    [GeneratedRegex("IEstablishmentScope")]
+    private static partial Regex EstablishmentScope();
+
+    [GeneratedRegex(@"(Query|Track|QueryAcrossEstablishments)<(Account|AccountSession|AccountToken|TrustedDevice)>")]
+    private static partial Regex AccountQuery();
 }
