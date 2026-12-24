@@ -21,3 +21,15 @@ Plateforme de communiqués hospitaliers pour retrouver des proches : API ASP.NET
 - Frontend Angular en **`NgModule`**, sans rendu côté serveur.
 - Tests d'intégration sur un vrai PostgreSQL, jamais EF InMemory.
 - Une convention qui change est mise à jour dans `docs/` dans la même PR.
+
+## Commandes
+
+```bash
+dotnet build FamilyAlertBackend/FamilyAlertBackend.slnx
+dotnet test --solution FamilyAlertBackend/FamilyAlertBackend.slnx      # PostgreSQL et ConnectionStrings:Tests requis
+dotnet ef migrations add <Nom> -p FamilyAlertBackend/src/FamilyAlert.Entities -s FamilyAlertBackend/src/FamilyAlert.Api -o Migrations
+dotnet ef migrations has-pending-model-changes -p FamilyAlertBackend/src/FamilyAlert.Entities -s FamilyAlertBackend/src/FamilyAlert.Api
+cd FamilyAlert.Web && npx ng build && npx ng test --watch=false && npx prettier --check src
+```
+
+Installation locale : [`README.md`](README.md#démarrer-en-local).

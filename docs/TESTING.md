@@ -13,7 +13,7 @@ Outils : xUnit v3, Shouldly, `WebApplicationFactory`, Vitest.
 
 - **Jamais EF InMemory** : il ignore contraintes, transactions et types PostgreSQL.
 - `ConnectionStrings__Tests` désigne un compte qui peut créer des bases, jamais celui de développement ou de production.
-- Une base temporaire `familyalert_test_<identifiant>` est créée, migrée, puis supprimée. Les tables sont vidées entre deux tests.
+- Une base temporaire `familyalert_test_<identifiant>` est créée, migrée, puis supprimée. Chaque test utilise ses propres établissements : rien n'est partagé ni vidé entre deux tests, et l'isolation est exercée en permanence.
 
 ## Tests obligatoires
 

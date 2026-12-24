@@ -90,8 +90,8 @@ Les services qui lisent ou écrivent héritent de `BaseRepository` et passent pa
 | Lire pour modifier | `Track<T>()` : entité suivie. EF Core n'écrit que les colonnes modifiées. |
 | Écrire | `Add`, `AddRange`, `Remove` **préparent** ; seul `SaveAsync` enregistre, **une fois** à la fin de l'opération métier. Changements et journal partent dans la même transaction. |
 | Modification simultanée | `ExpectVersion` compare le jeton de version lu par l'appelant. Un conflit renvoie un refus métier (409), jamais une écriture silencieuse. |
-| Plusieurs enregistrements indispensables | `InTransactionAsync`, compatible avec la reprise après coupure. Le bloc peut être rejoué : aucun appel externe à l'intérieur. |
-| Requête réutilisée | Extension dans `Entities/Extensions/` : `Search`, `Sort`, projection, `PaginateAsync`. |
+| Plusieurs enregistrements indispensables | `InTransactionAsync`, compatible avec la reprise après coupure. Tout est annulé si un `SaveAsync` y échoue. Le bloc peut être rejoué : aucun appel externe à l'intérieur. |
+| Requête réutilisée | Extension dans `Entities/Extensions/` : `Search`, `Sort` (déclaré avec `SortMap`), projection, `PaginateAsync`. |
 
 Interdits : `.Result` et `.Wait()`, une conversion en DTO exécutée en mémoire sur une liste, une mise à jour en masse (`ExecuteUpdate`, `ExecuteDelete`) sur une entité journalisée.
 
@@ -101,6 +101,7 @@ Chaque donnée d'établissement porte `establishment_id` (RG-16). L'isolation es
 
 - **En lecture**, un filtre global nommé limite chaque requête à l'établissement de l'utilisateur connecté. Sans établissement connu, la requête ne renvoie rien.
 - **En écriture**, `establishment_id` est renseigné à la création, puis immuable. Une écriture qui vise un autre établissement est refusée.
+- **Pour relier deux données**, un identifiant reçu du client est d'abord relu par `Query` ou `Track` : une clé étrangère seule ne vérifie pas l'établissement.
 
 La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 
@@ -111,7 +112,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 | Tâches de fond | Traitement technique ; un établissement à la fois quand le métier est concerné |
 | Moteur de correspondance | Champs comparés seulement |
 
-Un test vérifie la liste des services qui l'appellent : en ajouter un exige de modifier ce test et ce tableau.
+`ArchitectureTests` vérifie la liste des services qui l'appellent, et qu'aucun service ne contourne `IRepository`. En ajouter un exige de modifier ce test et ce tableau.
 
 ## Tâches de fond et services externes
 

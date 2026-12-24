@@ -1,7 +1,7 @@
 # Design — Fondations du projet
 
 Date : 2026-12-24
-Statut : En cours
+Statut : Implémentée
 Branche : `feature/fondations`
 Plan : [`docs/plans/2026-12-24-fondations.md`](../plans/2026-12-24-fondations.md)
 

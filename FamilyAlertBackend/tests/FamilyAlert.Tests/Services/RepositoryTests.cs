@@ -164,14 +164,22 @@ public sealed class RepositoryTests(TestDatabaseFixture database)
                 repository.Add(new TestNote { Reference = "A" });
                 await repository.SaveAsync(ct);
 
-                // TimeoutException est traitée par Npgsql comme une coupure passagère.
-                return attempts == 1 ? throw new TimeoutException("Coupure simulée.") : attempts;
+                if (attempts == 1)
+                {
+                    // Préparé mais pas enregistré : ne doit pas réapparaître au second essai.
+                    // TimeoutException est traitée par Npgsql comme une coupure passagère.
+                    repository.Add(new TestNote { Reference = "fantôme" });
+                    throw new TimeoutException("Coupure simulée.");
+                }
+
+                repository.Add(new TestNote { Reference = "B" });
+                return await repository.SaveAsync(ct);
             },
             Ct);
 
         attempts.ShouldBe(2);
-        (await ReadReferencesAsync()).ShouldBe(["A"]);
-        (await ReadLogCountAsync()).ShouldBe(1);
+        (await ReadReferencesAsync()).ShouldBe(["A", "B"]);
+        (await ReadLogCountAsync()).ShouldBe(2);
     }
 
     [Fact]
