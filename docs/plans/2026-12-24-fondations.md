@@ -2,7 +2,7 @@
 
 > Exécuter ce plan tâche par tâche, dans l'ordre, en cochant les étapes.
 
-**Statut :** à valider par le propriétaire. Aucun code avant cette validation.
+**Statut :** validé le 2026-12-24, en cours.
 **Objectif :** un socle qui compile, tourne en local et est vérifié par la CI, avec l'accès aux données et l'isolation par établissement, sans fonctionnalité métier.
 **Spec :** [`docs/specs/2026-12-24-fondations-design.md`](../specs/2026-12-24-fondations-design.md)
 **Branche :** `feature/fondations` (depuis `develop`)
