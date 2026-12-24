@@ -1,7 +1,7 @@
 # Design — Fondations du projet
 
 Date : 2026-12-24
-Statut : Validée (2026-12-24)
+Statut : Implémentée
 Branche : `feature/fondations`
 Plan : [`docs/plans/2026-12-24-fondations.md`](../plans/2026-12-24-fondations.md)
 
@@ -78,12 +78,12 @@ public interface IRepository
 - Page provisoire qui affiche l'état de `/api/health`.
 - Budget de taille contrôlé par le build.
 
-### E. Intégration continue
+### E. Vérification
 
-`.github/workflows/ci.yml`, sur les pushs et PR vers `develop` et `master` :
+Pas d'intégration continue (décision du propriétaire, 2026-12-24). `scripts/verify.sh`, à lancer en local avant chaque PR :
 
-- backend : build, tests sur un service PostgreSQL 16, contrôle des migrations en attente ;
-- frontend : `npm ci`, build, tests.
+- backend : build, tests sur un vrai PostgreSQL 16, contrôle des migrations en attente ;
+- frontend : `npm ci`, format, build, tests.
 
 ### F. Documentation
 
