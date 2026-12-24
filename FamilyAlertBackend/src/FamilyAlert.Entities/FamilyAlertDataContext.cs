@@ -7,7 +7,7 @@ namespace FamilyAlert.Entities;
 
 /// <summary>
 /// Contexte de données. Il porte les règles qu'aucun service ne doit pouvoir oublier : isolation par établissement,
-/// suppression logique, dates et auteurs (docs/ARCHITECTURE.md). Les services passent par IRepository.
+/// suppression logique, dates, auteurs et journal (docs/ARCHITECTURE.md). Les services passent par IRepository.
 /// </summary>
 public class FamilyAlertDataContext(DbContextOptions options, ICurrentContext current, TimeProvider clock) : DbContext(options)
 {
@@ -19,20 +19,42 @@ public class FamilyAlertDataContext(DbContextOptions options, ICurrentContext cu
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
-        PrepareChanges();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+        var log = PrepareChanges();
+        try
+        {
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+        catch
+        {
+            Forget(log);
+            throw;
+        }
     }
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        PrepareChanges();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        var log = PrepareChanges();
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch
+        {
+            Forget(log);
+            throw;
+        }
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
         ConfigureEntities(modelBuilder);
+
+        // Le journal n'est pas une EstablishmentEntity (une action de plateforme n'a pas d'établissement),
+        // mais il se lit avec la même isolation.
+        modelBuilder.Entity<AuditLogEntry>().HasQueryFilter(
+            QueryFilters.Establishment,
+            e => e.EstablishmentId != null && e.EstablishmentId == CurrentEstablishmentId);
 
         foreach (var type in modelBuilder.Model.GetEntityTypes().Select(t => t.ClrType).ToList())
         {
@@ -69,7 +91,8 @@ public class FamilyAlertDataContext(DbContextOptions options, ICurrentContext cu
         where T : class, ISoftDeletable
         => modelBuilder.Entity<T>().HasQueryFilter(QueryFilters.SoftDelete, e => e.DeletedAt == null);
 
-    private void PrepareChanges()
+    /// <summary>Vérifie et complète les changements, puis ajoute leur journal au même enregistrement.</summary>
+    private List<AuditLogEntry> PrepareChanges()
     {
         ChangeTracker.DetectChanges();
         var now = clock.GetUtcNow();
@@ -83,8 +106,10 @@ public class FamilyAlertDataContext(DbContextOptions options, ICurrentContext cu
             EnsureSameEstablishment(entry);
         }
 
+        var log = new List<AuditLogEntry>();
         foreach (var entry in entries)
         {
+            var action = AuditTrail.ActionOf(entry.State);
             if (entry is { State: EntityState.Deleted, Entity: ISoftDeletable deleted })
             {
                 entry.State = EntityState.Unchanged;
@@ -95,7 +120,20 @@ public class FamilyAlertDataContext(DbContextOptions options, ICurrentContext cu
             if (entry.Entity is AuditableEntity auditable)
             {
                 Stamp(entry, auditable, now);
+                log.Add(AuditTrail.CreateEntry(entry, auditable, action, current, now));
             }
+        }
+
+        AddRange(log);
+        return log;
+    }
+
+    /// <summary>Après un échec, retire le journal préparé : un nouvel essai le reconstruira.</summary>
+    private void Forget(List<AuditLogEntry> log)
+    {
+        foreach (var entry in log)
+        {
+            Entry(entry).State = EntityState.Detached;
         }
     }
 

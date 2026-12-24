@@ -1,5 +1,6 @@
 using FamilyAlert.Entities;
 using FamilyAlert.Entities.Data;
+using FamilyAlert.Entities.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace FamilyAlert.Tests.Fixtures;
@@ -25,6 +26,10 @@ public sealed class TestDataContext(DbContextOptions options, ICurrentContext cu
     protected override void ConfigureEntities(ModelBuilder modelBuilder)
     {
         base.ConfigureEntities(modelBuilder);
-        modelBuilder.Entity<TestNote>(note => note.ToTable("test_notes"));
+        modelBuilder.Entity<TestNote>(note =>
+        {
+            note.ToTable("test_notes");
+            note.Property(n => n.Reference).HasAuditedValue();
+        });
     }
 }
