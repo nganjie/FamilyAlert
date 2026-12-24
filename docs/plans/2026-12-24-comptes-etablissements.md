@@ -2,7 +2,7 @@
 
 > Exécuter ce plan tâche par tâche, dans l'ordre, en cochant les étapes.
 
-**Statut :** à valider par le propriétaire. Aucun code avant cette validation.
+**Statut :** validé le 2026-12-24, en cours.
 **Objectif :** un établissement s'inscrit, le superadmin l'accepte, et ses utilisateurs se connectent avec des droits propres à leur établissement.
 **Spec :** [`docs/specs/2026-12-24-comptes-etablissements-design.md`](../specs/2026-12-24-comptes-etablissements-design.md)
 **Branche :** `feature/comptes-etablissements`, créée depuis `develop` **après la fusion de `feature/fondations`**.

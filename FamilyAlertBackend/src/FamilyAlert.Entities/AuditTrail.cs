@@ -30,24 +30,45 @@ internal static class AuditTrail
         _ => AuditAction.Updated,
     };
 
-    public static AuditLogEntry CreateEntry(
+    /// <summary>Ligne à écrire, ou rien si seuls des champs techniques ont changé.</summary>
+    public static AuditLogEntry? CreateEntry(
         EntityEntry entry, AuditableEntity entity, AuditAction action, ICurrentContext current, DateTimeOffset now)
-        => new()
+    {
+        var changes = ReadChanges(entry, action);
+        if (action == AuditAction.Updated && changes.Count == 0)
+        {
+            return null;
+        }
+
+        return new AuditLogEntry
         {
             OccurredAt = now,
             ActorType = current.ActorType,
             ActorId = current.ActorId,
-            EstablishmentId = entity is EstablishmentEntity owned ? owned.EstablishmentId : current.EstablishmentId,
+            EstablishmentId = entity switch
+            {
+                EstablishmentEntity owned => owned.EstablishmentId,
+                IBelongsToEstablishment related => related.RelatedEstablishmentId,
+                _ => current.EstablishmentId,
+            },
             EntityType = entry.Metadata.ClrType.Name,
             EntityId = entity.Id,
             Action = action,
-            Changes = action == AuditAction.Deleted ? [] : ReadChanges(entry, action),
+            Changes = changes,
         };
+    }
 
     private static List<AuditChange> ReadChanges(EntityEntry entry, AuditAction action)
         => entry.Properties
-            .Where(p => !IgnoredProperties.Contains(p.Metadata.Name))
-            .Where(p => action == AuditAction.Created ? p.CurrentValue is not null : p.IsModified)
+            .Where(p => !IgnoredProperties.Contains(p.Metadata.Name) && p.Metadata.IsAudited())
+            .Where(p => action switch
+            {
+                AuditAction.Created => p.CurrentValue is not null,
+
+                // Une suppression ne garde que les valeurs permises : elles disent ce qui a été supprimé.
+                AuditAction.Deleted => p.Metadata.IsAuditedValue() && p.OriginalValue is not null,
+                _ => p.IsModified,
+            })
             .OrderBy(p => p.Metadata.Name, StringComparer.Ordinal)
             .Select(p => ToChange(p, action))
             .ToList();
@@ -56,7 +77,11 @@ internal static class AuditTrail
     {
         var field = JsonNamingPolicy.SnakeCaseLower.ConvertName(property.Metadata.Name);
         return property.Metadata.IsAuditedValue()
-            ? new AuditChange(field, false, action == AuditAction.Created ? null : Format(property.OriginalValue), Format(property.CurrentValue))
+            ? new AuditChange(
+                field,
+                false,
+                action == AuditAction.Created ? null : Format(property.OriginalValue),
+                action == AuditAction.Deleted ? null : Format(property.CurrentValue))
             : new AuditChange(field, true);
     }
 
@@ -64,6 +89,7 @@ internal static class AuditTrail
     {
         null => null,
         DateTimeOffset date => date.ToString("O", CultureInfo.InvariantCulture),
+        System.Collections.IEnumerable list and not string => string.Join(", ", list.Cast<object>()),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => value.ToString(),
     };

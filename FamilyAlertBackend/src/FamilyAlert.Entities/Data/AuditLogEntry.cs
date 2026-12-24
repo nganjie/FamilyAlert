@@ -5,6 +5,10 @@ public enum AuditAction
     Created,
     Updated,
     Deleted,
+    SignedIn,
+    SignInFailed,
+    SignedOut,
+    PasswordChanged,
 }
 
 /// <summary>
