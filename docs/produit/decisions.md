@@ -1,0 +1,45 @@
+# Décisions
+
+Décisions du propriétaire prises après la version 1.4 des documents d'analyse. Elles l'emportent sur les DA.
+
+## Tranchées
+
+| # | Date | Sujet | Décision | Effet sur les DA |
+| --- | --- | --- | --- | --- |
+| P-01 | 2026-12-24 | Stack | Backend .NET 10, PostgreSQL, frontend Angular 22 | — |
+| P-02 | 2026-12-24 | Moteur de correspondance | Réalisé en dernier | DA-00 §7 et DA-03 §11 reportés à la fin de la feuille de route |
+| P-03 | 2026-12-24 | Rendu côté serveur | Aucun | Voir « Conséquences acceptées » |
+| P-04 | 2026-12-24 | Consentement du patient | Aucun champ dédié dans la fiche | DA-03 §3.2 inchangé |
+| P-05 | 2026-12-24 | Mineurs | Aucun blocage automatique selon l'âge | D-02 de DA-00 inchangé : pas de type de cas dédié au MVP |
+| P-06 | 2026-12-24 | Aperçu des liens partagés | Pas de page d'aperçu dédiée | Voir « Conséquences acceptées » |
+| P-07 | 2026-12-24 | Correction d'un avis publié | Le statut est porté par la **version** : la version publiée reste en ligne pendant que la suivante est préparée et validée | Précise DA-03 §4 |
+| P-08 | 2026-12-24 | Clôture ou suspension | La page publique est masquée aussitôt ; le retrait des autres canaux est proposé à l'utilisateur | Précise DA-01 D-06, DA-02 §4.5 et RP-11 ; complète DA-03 §5 pour la suspension |
+| P-09 | 2026-12-24 | Dépôt | Public, documents d'analyse compris | — |
+
+## Conséquences acceptées
+
+| Décision | Conséquence | Suite |
+| --- | --- | --- |
+| P-04 | La plateforme ne garde aucune trace de l'accord d'un patient en état de s'exprimer. Le validateur est le seul contrôle avant publication. | À confirmer avec l'établissement et un juriste avant toute donnée réelle |
+| P-05 | Un mineur peut être saisi sous un autre type de cas, puis publié. | À confirmer avec l'établissement et un juriste avant toute donnée réelle |
+| P-03, P-06 | Les liens partagés sur WhatsApp et Facebook ont un aperçu identique pour tous les avis. | — |
+| P-03 | Une page masquée répond toujours 200 : son retrait des moteurs de recherche (D-09 de DA-00) repose sur une balise `noindex` posée par le navigateur. | À traiter dans `espace-public` |
+
+DA-03 §9 interdit déjà toute donnée réelle avant autorisation formelle.
+
+## À trancher
+
+Points relevés à la lecture des DA. Chacun sera réglé dans la spec indiquée.
+
+| # | Point | Spec |
+| --- | --- | --- |
+| O-01 | Nombre de validateurs, délais, matériel, canaux réels : questions Q1 à Q10 de DA-01 | avant `types-de-cas` |
+| O-02 | Connexion des validateurs sur téléphone : mot de passe seul ou code en plus ; durée d'inactivité (DA-03 §9) | `comptes-etablissements` |
+| O-03 | Validation à deux niveaux, annoncée « activable » en DA-01 mais absente des cycles de vie de DA-03 | `validation` |
+| O-04 | RG-08 ne peut pas être garantie dans le texte libre : une donnée interne peut y être tapée à la main | `dossiers-communiques` |
+| O-05 | Un retour « Concluant » laisse le dossier à « Diffusé » : faut-il proposer la clôture ? | `retours-cloture` |
+| O-06 | Statut d'un dossier dont toutes les diffusions sont retirées, et statut à la reprise après suspension | `retours-cloture` |
+| O-07 | Durée de conservation des dossiers et des coordonnées ; hébergement ; conformité à la loi n° 2024/017 | avant `mise-en-ligne` |
+| O-08 | Score rapporté aux seuls critères comparables : deux inconnus du même âge, au même endroit et à la même période, dépassent le seuil de 60 avec 35 points sur 40 | `moteur-correspondance` |
+| O-09 | Un cas au-dessus du seuil mais au-delà de la limite de 3 propositions n'est plus réexaminé s'il n'est pas modifié | `moteur-correspondance` |
+| O-10 | Un nouveau cas attend la prochaine relance, jusqu'à 30 jours après J+30 (D-12 de DA-00) | `moteur-correspondance` |
