@@ -1,0 +1,107 @@
+<main>
+  <h1>Inscrire un établissement</h1>
+
+  @if (isSent()) {
+    <div role="status">
+      <p><strong>Votre demande est enregistrée.</strong></p>
+      <p>
+        L'équipe FamilyAlert va vous contacter pour vérifier une demande signée par la direction de
+        l'établissement. Une fois la demande acceptée, le responsable du compte recevra un e-mail
+        pour activer son accès.
+      </p>
+    </div>
+  } @else {
+    <p>
+      Réservé aux hôpitaux, cliniques et centres de santé, et aux morgues qui y sont rattachées. Une
+      demande signée par la direction vous sera demandée ensuite.
+    </p>
+    <form [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+      <fieldset>
+        <legend>L'établissement</legend>
+        <fa-field for="name" label="Nom officiel" [control]="form.controls.name">
+          <input id="name" formControlName="name" autocomplete="organization" />
+        </fa-field>
+        <fa-field for="type" label="Type" [control]="form.controls.type">
+          <select id="type" formControlName="type">
+            <option value="">Choisir…</option>
+            @for (type of types; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </fa-field>
+        <fa-field for="region" label="Région" [control]="form.controls.region">
+          <select id="region" formControlName="region">
+            <option value="">Choisir…</option>
+            @for (region of regions; track region.value) {
+              <option [value]="region.value">{{ region.label }}</option>
+            }
+          </select>
+        </fa-field>
+        <fa-field for="city" label="Ville" [control]="form.controls.city">
+          <input id="city" formControlName="city" />
+        </fa-field>
+        <fa-field
+          for="address"
+          label="Adresse ou repère (facultatif)"
+          [control]="form.controls.address"
+        >
+          <input id="address" formControlName="address" />
+        </fa-field>
+        <fa-field for="phone" label="Téléphone officiel" [control]="form.controls.phone">
+          <input id="phone" type="tel" formControlName="phone" />
+        </fa-field>
+        <fa-field for="email" label="E-mail officiel" [control]="form.controls.email">
+          <input id="email" type="email" formControlName="email" />
+        </fa-field>
+      </fieldset>
+
+      <fieldset>
+        <legend>Le responsable du compte</legend>
+        <p class="hint">
+          Cette personne administrera l'accès de l'établissement et créera les comptes de ses
+          collègues.
+        </p>
+        <fa-field
+          for="applicant-name"
+          label="Nom et prénom"
+          [control]="form.controls.applicant_name"
+        >
+          <input id="applicant-name" formControlName="applicant_name" autocomplete="name" />
+        </fa-field>
+        <fa-field for="applicant-phone" label="Téléphone" [control]="form.controls.applicant_phone">
+          <input
+            id="applicant-phone"
+            type="tel"
+            formControlName="applicant_phone"
+            autocomplete="tel"
+          />
+        </fa-field>
+        <fa-field
+          for="applicant-email"
+          label="E-mail personnel ou professionnel"
+          hint="Il servira à se connecter."
+          [control]="form.controls.applicant_email"
+        >
+          <input
+            id="applicant-email"
+            type="email"
+            formControlName="applicant_email"
+            autocomplete="email"
+          />
+        </fa-field>
+      </fieldset>
+
+      <!-- Champ piège : une personne ne le voit pas, un robot le remplit. -->
+      <div class="trap" aria-hidden="true">
+        <label for="website">Ne pas remplir</label>
+        <input id="website" formControlName="website" tabindex="-1" autocomplete="off" />
+      </div>
+
+      @if (sending.error(); as message) {
+        <p class="notice" role="alert">{{ message }}</p>
+      }
+      <button type="submit" [disabled]="sending.running()">Envoyer la demande</button>
+    </form>
+  }
+  <p><a routerLink="/connexion">Déjà inscrit ? Se connecter</a></p>
+</main>

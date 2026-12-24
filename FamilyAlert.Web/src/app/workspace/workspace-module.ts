@@ -1,10 +1,26 @@
 import { NgModule } from '@angular/core';
 import { SharedModule } from '../shared/shared-module';
+import { AccountPage } from './pages/account/account-page';
 import { WorkspaceHomePage } from './pages/home/home-page';
+import { EstablishmentSettings } from './pages/settings/establishment-settings';
+import { RolesSettings } from './pages/settings/roles-settings';
+import { SettingsPage } from './pages/settings/settings-page';
+import { UserForm } from './pages/settings/user-form';
+import { UsersSettings } from './pages/settings/users-settings';
+import { WorkspaceShell } from './shell/workspace-shell';
 import { WorkspaceRoutingModule } from './workspace-routing-module';
 
 @NgModule({
-  declarations: [WorkspaceHomePage],
+  declarations: [
+    AccountPage,
+    EstablishmentSettings,
+    RolesSettings,
+    SettingsPage,
+    UserForm,
+    UsersSettings,
+    WorkspaceHomePage,
+    WorkspaceShell,
+  ],
   imports: [SharedModule, WorkspaceRoutingModule],
 })
 export class WorkspaceModule {}
