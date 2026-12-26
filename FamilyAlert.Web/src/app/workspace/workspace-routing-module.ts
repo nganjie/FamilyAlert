@@ -5,6 +5,7 @@ import { AccountPage } from './pages/account/account-page';
 import { CasePage } from './pages/cases/case-page';
 import { CaseSheetPage, leaveSheetGuard } from './pages/cases/case-sheet-page';
 import { CasesPage } from './pages/cases/cases-page';
+import { ReviewPage } from './pages/cases/review-page';
 import { WorkspaceHomePage } from './pages/home/home-page';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
@@ -35,6 +36,7 @@ const routes: Routes = [
             title: 'Nouveau cas — FamilyAlert',
           },
           { path: ':id', component: CasePage },
+          { path: ':id/valider', component: ReviewPage, title: 'Avis à valider — FamilyAlert' },
           {
             path: ':id/modifier',
             component: CaseSheetPage,

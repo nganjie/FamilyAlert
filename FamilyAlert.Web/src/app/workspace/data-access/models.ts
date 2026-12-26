@@ -47,6 +47,7 @@ export interface EstablishmentContacts {
   address: string | null;
   phone: string;
   email: string;
+  allows_self_approval: boolean;
 }
 
 export interface EstablishmentProfileDto extends EstablishmentContacts {

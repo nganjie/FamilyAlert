@@ -10,7 +10,7 @@ import { FAMILY_TONES } from '../../data-access/case-types';
     <ul class="rows">
       @for (item of cases(); track item.id) {
         <li>
-          <a [routerLink]="['/espace/dossiers', item.id]">
+          <a [routerLink]="['/espace/dossiers', item.id].concat(step() ?? [])">
             <span class="icon-tile" [attr.data-tone]="familyTones[item.family]">
               <svg faIcon="user-round"></svg>
             </span>
@@ -35,6 +35,8 @@ import { FAMILY_TONES } from '../../data-access/case-types';
 })
 export class CaseRows {
   readonly cases = input.required<CaseListItem[]>();
+  /** Page du dossier à ouvrir directement. */
+  readonly step = input<'valider' | 'modifier'>();
 
   protected readonly personName = personName;
   protected readonly labels = STATUS_LABELS;

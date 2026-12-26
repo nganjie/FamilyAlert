@@ -43,6 +43,8 @@ describe('CaseSheetPage', () => {
       problems,
       is_text_adjusted: text !== null,
       is_text_outdated: false,
+      can_decide: false,
+      has_approver: true,
       versions: [],
       created_at: '2026-01-01T00:00:00Z',
       created_by: null,
@@ -62,6 +64,7 @@ describe('CaseSheetPage', () => {
       create: vi.fn(reply),
       save: vi.fn((_: string, request: SaveCaseRequest) => reply(request)),
       submit: vi.fn().mockResolvedValue({}),
+      toDo: vi.fn().mockResolvedValue({}),
     };
     TestBed.configureTestingModule({
       imports: [WorkspaceModule],

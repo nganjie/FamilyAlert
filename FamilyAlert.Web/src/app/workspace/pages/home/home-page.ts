@@ -3,10 +3,11 @@ import { Task } from '../../../core/api/task';
 import { AuthService } from '../../../core/auth/auth-service';
 import { CaseListItem } from '../../data-access/cases';
 import { CasesApi } from '../../data-access/cases-api';
+import { ToDoService } from '../../data-access/to-do-service';
 
 const LATEST_COUNT = 5;
 
-/** Derniers dossiers et accès aux pages. Les chiffres arriveront avec leurs fonctionnalités. */
+/** Ce qui attend la personne, derniers dossiers et accès aux pages. Les chiffres arriveront avec leurs fonctionnalités. */
 @Component({
   selector: 'fa-workspace-home-page',
   standalone: false,
@@ -23,6 +24,25 @@ const LATEST_COUNT = 5;
           </a>
         }
       </div>
+      @for (list of toDo(); track list.title) {
+        <section class="card">
+          <div class="to-do">
+            <span class="icon-tile" [attr.data-tone]="list.tone">
+              <svg [faIcon]="list.icon"></svg>
+            </span>
+            <div>
+              <h2>{{ list.title }}</h2>
+              <p class="muted">{{ list.detail }}</p>
+            </div>
+          </div>
+          <fa-case-rows [cases]="list.cases" [step]="list.step" />
+          @if (list.total > list.cases.length) {
+            <p class="muted">
+              Et {{ list.total - list.cases.length }} de plus, dans la liste des dossiers.
+            </p>
+          }
+        </section>
+      }
       @if (auth.can('read_cases')) {
         <section class="card">
           <div class="page-header">
@@ -62,9 +82,33 @@ const LATEST_COUNT = 5;
 })
 export class WorkspaceHomePage {
   private readonly api = inject(CasesApi);
+  private readonly toDoService = inject(ToDoService);
 
   protected readonly auth = inject(AuthService);
   protected readonly latest = new Task<CaseListItem[]>();
+  protected readonly toDo = computed(() => {
+    const value = this.toDoService.loading.value();
+    return value
+      ? [
+          {
+            ...value.to_approve,
+            title: 'À valider',
+            detail: 'Le plus ancien en premier',
+            icon: 'clipboard-check' as const,
+            tone: 'amber',
+            step: 'valider' as const,
+          },
+          {
+            ...value.to_correct,
+            title: 'À corriger',
+            detail: 'Le motif est indiqué dans le dossier',
+            icon: 'pencil' as const,
+            tone: 'coral',
+            step: undefined,
+          },
+        ].filter((list) => list.total > 0)
+      : [];
+  });
   protected readonly links = computed(() => [
     ...(this.auth.can('administer')
       ? [
@@ -110,6 +154,7 @@ export class WorkspaceHomePage {
   constructor() {
     if (this.auth.can('read_cases')) {
       void this.load();
+      void this.toDoService.refresh();
     }
   }
 

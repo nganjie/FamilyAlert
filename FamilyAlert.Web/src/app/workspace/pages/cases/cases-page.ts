@@ -21,6 +21,8 @@ export class CasesPage {
     { value: '', label: 'Tous' },
     { value: 'draft', label: 'Brouillons' },
     { value: 'pending_approval', label: 'En attente' },
+    { value: 'needs_correction', label: 'À corriger' },
+    { value: 'approved', label: 'À publier' },
   ];
   protected readonly loading = new Task<Page<CaseListItem>>();
   protected readonly filter = inject(NonNullableFormBuilder).group({

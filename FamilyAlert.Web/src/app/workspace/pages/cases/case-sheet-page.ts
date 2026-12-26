@@ -30,6 +30,7 @@ import {
   CIRCUMSTANCES,
   InformationSource,
   INTERNAL_FIELDS,
+  isLocked,
   PersonInfo,
   problemText,
   SaveCaseRequest,
@@ -38,6 +39,7 @@ import {
   SOURCE_LABELS,
 } from '../../data-access/cases';
 import { CasesApi } from '../../data-access/cases-api';
+import { ToDoService } from '../../data-access/to-do-service';
 
 const MAX_AGE = 120;
 const AGE = [Validators.min(0), Validators.max(MAX_AGE), Validators.pattern(/^\d+$/)];
@@ -60,6 +62,7 @@ export class CaseSheetPage {
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   private readonly toast = inject(ToastService);
+  private readonly toDo = inject(ToDoService);
   private readonly routeId = inject(ActivatedRoute).snapshot.paramMap.get('id');
   private readonly builder = inject(NonNullableFormBuilder);
 
@@ -164,7 +167,7 @@ export class CaseSheetPage {
         this.api.types(),
         this.routeId ? this.api.get(this.routeId) : null,
       ]);
-      if (detail?.status === 'pending_approval') {
+      if (detail && isLocked(detail.status)) {
         await this.open(detail.id, true);
       } else if (detail) {
         this.fill(detail);
@@ -227,6 +230,7 @@ export class CaseSheetPage {
     const { id, version } = this.detail()!;
     if (await this.submitting.run(async () => void (await this.api.submit(id, version)))) {
       this.toast.show('Avis envoyé pour validation.');
+      void this.toDo.refresh();
       await this.open(id);
     }
   }

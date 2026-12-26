@@ -1,10 +1,12 @@
 import { NgModule } from '@angular/core';
 import { SharedModule } from '../shared/shared-module';
 import { AccountPage } from './pages/account/account-page';
+import { CaseAlerts } from './pages/cases/case-alerts';
 import { CasePage } from './pages/cases/case-page';
 import { CaseRows } from './pages/cases/case-rows';
 import { CaseSheetPage } from './pages/cases/case-sheet-page';
 import { CasesPage } from './pages/cases/cases-page';
+import { ReviewPage } from './pages/cases/review-page';
 import { WorkspaceHomePage } from './pages/home/home-page';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
@@ -19,6 +21,7 @@ import { WorkspaceRoutingModule } from './workspace-routing-module';
 @NgModule({
   declarations: [
     AccountPage,
+    CaseAlerts,
     CasePage,
     CaseRows,
     CaseSheetPage,
@@ -26,6 +29,7 @@ import { WorkspaceRoutingModule } from './workspace-routing-module';
     CaseTypePage,
     CaseTypesSettings,
     EstablishmentSettings,
+    ReviewPage,
     RolesSettings,
     SettingsPage,
     UserForm,
