@@ -2,6 +2,8 @@ import { NgModule } from '@angular/core';
 import { SharedModule } from '../shared/shared-module';
 import { AccountPage } from './pages/account/account-page';
 import { WorkspaceHomePage } from './pages/home/home-page';
+import { CaseTypePage } from './pages/settings/case-type-page';
+import { CaseTypesSettings } from './pages/settings/case-types-settings';
 import { EstablishmentSettings } from './pages/settings/establishment-settings';
 import { RolesSettings } from './pages/settings/roles-settings';
 import { SettingsPage } from './pages/settings/settings-page';
@@ -13,6 +15,8 @@ import { WorkspaceRoutingModule } from './workspace-routing-module';
 @NgModule({
   declarations: [
     AccountPage,
+    CaseTypePage,
+    CaseTypesSettings,
     EstablishmentSettings,
     RolesSettings,
     SettingsPage,

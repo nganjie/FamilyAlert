@@ -3,6 +3,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { permissionGuard } from '../core/auth/auth-guards';
 import { AccountPage } from './pages/account/account-page';
 import { WorkspaceHomePage } from './pages/home/home-page';
+import { CaseTypePage } from './pages/settings/case-type-page';
+import { CaseTypesSettings } from './pages/settings/case-types-settings';
 import { EstablishmentSettings } from './pages/settings/establishment-settings';
 import { RolesSettings } from './pages/settings/roles-settings';
 import { SettingsPage } from './pages/settings/settings-page';
@@ -25,6 +27,8 @@ const routes: Routes = [
           { path: '', pathMatch: 'full', redirectTo: 'utilisateurs' },
           { path: 'utilisateurs', component: UsersSettings },
           { path: 'roles', component: RolesSettings },
+          { path: 'types-de-cas', component: CaseTypesSettings },
+          { path: 'types-de-cas/:id', component: CaseTypePage },
           { path: 'etablissement', component: EstablishmentSettings },
         ],
       },

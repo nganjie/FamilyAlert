@@ -42,3 +42,12 @@ public static class RoleErrorCodes
     public const string Inactive = "role.inactive";
     public const string NameTaken = "role.name_taken";
 }
+
+public static class CaseTypeErrorCodes
+{
+    public const string NotFound = "case_type.not_found";
+    public const string NameTaken = "case_type.name_taken";
+    public const string FieldNotAllowed = "case_type.field_not_allowed";
+    public const string RequiredFieldsInvalid = "case_type.required_fields_invalid";
+    public const string TemplateInvalid = "case_type.template_invalid";
+}

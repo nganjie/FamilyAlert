@@ -23,6 +23,8 @@ public static class ApiResults
         [UserErrorCodes.CannotDisableSelf] = StatusCodes.Status409Conflict,
         [RoleErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [RoleErrorCodes.NameTaken] = StatusCodes.Status409Conflict,
+        [CaseTypeErrorCodes.NotFound] = StatusCodes.Status404NotFound,
+        [CaseTypeErrorCodes.NameTaken] = StatusCodes.Status409Conflict,
     };
 
     /// <summary>Un code absent du tableau est une règle métier refusée : 422.</summary>

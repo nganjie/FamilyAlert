@@ -35,6 +35,12 @@ const MESSAGES: Record<string, string> = {
   'role.not_found': "Ce rôle n'existe plus. Rechargez la page.",
   'role.inactive': 'Un rôle désactivé ne peut pas être donné.',
   'role.name_taken': 'Un autre rôle porte déjà ce nom.',
+  'case_type.not_found': "Ce type de cas n'existe pas.",
+  'case_type.name_taken': 'Un autre type de cas porte déjà ce nom.',
+  'case_type.field_not_allowed': 'Une information choisie ne convient pas à ce type de cas.',
+  'case_type.required_fields_invalid': 'Rendez au moins une information obligatoire.',
+  'case_type.template_invalid':
+    "Le texte de l'avis contient une erreur. Corrigez-la, puis enregistrez.",
 };
 
 /** Texte à afficher : ce qui s'est passé, et quoi faire. */

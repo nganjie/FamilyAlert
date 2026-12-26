@@ -1,7 +1,7 @@
 # Design — Types de cas
 
 Date : 2026-12-26
-Statut : En cours
+Statut : Implémentée
 Branche : `feature/types-de-cas`
 Plan : `docs/plans/2026-12-26-types-de-cas.md`
 

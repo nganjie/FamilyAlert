@@ -55,6 +55,7 @@ public sealed class EstablishmentReviewService(
             Repository.Add(new User(account.Id) { Name = establishment.ApplicantName!, Phone = establishment.ApplicantPhone! });
             Repository.Add(administration);
             Repository.AddRange(DefaultRoles.Others());
+            Repository.AddRange(DefaultCaseTypes.All(establishment.Type));
             Repository.Add(new UserRole { UserId = account.Id, RoleId = administration.Id });
             Decide(establishment, EstablishmentStatus.Active, reason: null);
             var activationLink = await tokens.IssueLinkAsync(account.Id, AccountTokenPurpose.Activation, ct);
