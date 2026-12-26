@@ -16,6 +16,7 @@ public sealed record CaseSheet(
     string? AdjustedTitle,
     string? AdjustedBody,
     string? AdjustedFrom,
+    string? PublicCode,
     DateTimeOffset CreatedAt,
     Guid? CreatedBy,
     DateTimeOffset UpdatedAt,
@@ -29,7 +30,9 @@ public static class CaseExtensions
         c.CaseType.Name,
         c.CaseType.Family,
         c.Releases.Where(v => v.Number == c.VersionCount && v.Status != ReleaseStatus.Recalled)
-            .Select(v => (ReleaseStatus?)v.Status).FirstOrDefault() ?? ReleaseStatus.Draft,
+            .Select(v => (ReleaseStatus?)v.Status).FirstOrDefault()
+            ?? (c.Releases.Any(v => v.Status == ReleaseStatus.Published) ? ReleaseStatus.Published : ReleaseStatus.Draft),
+        c.Releases.Any(v => v.Status == ReleaseStatus.Published),
         c.FullName,
         c.Nickname,
         c.Sex,
@@ -70,6 +73,7 @@ public static class CaseExtensions
         c.AdjustedTitle,
         c.AdjustedBody,
         c.AdjustedFrom,
+        c.PublicCode,
         c.CreatedAt,
         c.CreatedBy,
         c.UpdatedAt,
@@ -92,7 +96,11 @@ public static class CaseExtensions
     public static IQueryable<Case> InStatus(this IQueryable<Case> query, ReleaseStatus? status) => status switch
     {
         null => query,
-        ReleaseStatus.Draft => query.Where(c => !c.Releases.Any(v => v.Number == c.VersionCount && v.Status != ReleaseStatus.Recalled)),
+        ReleaseStatus.Draft => query.Where(c => !c.Releases.Any(v =>
+            v.Status == ReleaseStatus.Published || (v.Number == c.VersionCount && v.Status != ReleaseStatus.Recalled))),
+
+        // Un avis reste en ligne pendant que la version suivante se prépare.
+        ReleaseStatus.Published => query.Where(c => c.Releases.Any(v => v.Status == ReleaseStatus.Published)),
         _ => query.Where(c => c.Releases.Any(v => v.Number == c.VersionCount && v.Status == status)),
     };
 

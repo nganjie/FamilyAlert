@@ -11,6 +11,9 @@ public sealed class AccessTests(TestDatabaseFixture database) : IClassFixture<Te
     private static readonly string[] PublicRoutes =
     [
         "GET api/health",
+        "GET api/public/releases",
+        "GET api/public/releases/establishments",
+        "GET api/public/releases/{code}",
         "POST api/auth/activate",
         "POST api/auth/forgot-password",
         "POST api/auth/login",

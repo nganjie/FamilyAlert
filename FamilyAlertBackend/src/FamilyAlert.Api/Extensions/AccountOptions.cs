@@ -49,6 +49,9 @@ public sealed class RateLimitOptions
 
     /// <summary>Large, car tout un hôpital peut partager une même adresse IP.</summary>
     public int AuthenticationsPerMinute { get; init; } = 30;
+
+    /// <summary>Très large : les clients d'un opérateur mobile partagent souvent une même adresse IP.</summary>
+    public int PublicReadsPerMinute { get; init; } = 600;
 }
 
 public sealed class NotificationOptions

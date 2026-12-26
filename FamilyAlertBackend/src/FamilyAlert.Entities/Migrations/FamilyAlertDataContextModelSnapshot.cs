@@ -391,6 +391,12 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("origin_service");
 
+                    b.Property<string>("PublicCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("public_code")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
                     b.Property<string>("Reference")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -427,6 +433,10 @@ namespace FamilyAlert.Entities.Migrations
 
                     b.HasIndex("CaseTypeId")
                         .HasDatabaseName("ix_cases_case_type_id");
+
+                    b.HasIndex("PublicCode")
+                        .IsUnique()
+                        .HasDatabaseName("ix_cases_public_code");
 
                     b.HasIndex("EstablishmentId", "Reference")
                         .IsUnique()
@@ -892,6 +902,21 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnName("number")
                         .HasAnnotation("FamilyAlert:AuditedValue", true);
 
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
+                    b.Property<Guid?>("PublishedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_by")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
+                    b.Property<string>("SearchText")
+                        .HasColumnType("text")
+                        .HasColumnName("search_text")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -913,11 +938,36 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<string>("WithdrawalComment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("withdrawal_comment");
+
+                    b.Property<string>("WithdrawalReason")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("withdrawal_reason")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset?>("WithdrawnAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("withdrawn_at")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
+                    b.Property<Guid?>("WithdrawnBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("withdrawn_by")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
                     b.HasKey("Id")
                         .HasName("pk_release_versions");
 
                     b.HasIndex("EstablishmentId")
                         .HasDatabaseName("ix_release_versions_establishment_id");
+
+                    b.HasIndex("PublishedAt")
+                        .HasDatabaseName("ix_release_versions_published_at")
+                        .HasFilter("status = 'Published'");
 
                     b.HasIndex("CaseId", "Number")
                         .IsUnique()
@@ -1242,19 +1292,23 @@ namespace FamilyAlert.Entities.Migrations
 
             modelBuilder.Entity("FamilyAlert.Entities.Data.ReleaseVersion", b =>
                 {
-                    b.HasOne("FamilyAlert.Entities.Data.Case", null)
+                    b.HasOne("FamilyAlert.Entities.Data.Case", "Case")
                         .WithMany("Releases")
                         .HasForeignKey("CaseId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_release_versions_cases_case_id");
 
-                    b.HasOne("FamilyAlert.Entities.Data.Establishment", null)
+                    b.HasOne("FamilyAlert.Entities.Data.Establishment", "Establishment")
                         .WithMany()
                         .HasForeignKey("EstablishmentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_release_versions_establishments_establishment_id");
+
+                    b.Navigation("Case");
+
+                    b.Navigation("Establishment");
                 });
 
             modelBuilder.Entity("FamilyAlert.Entities.Data.Role", b =>

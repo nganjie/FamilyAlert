@@ -1,0 +1,63 @@
+using FamilyAlert.Api.Services.Interfaces;
+using FamilyAlert.Entities.Data;
+using FamilyAlert.Entities.Extensions;
+using FamilyAlert.Entities.Repositories;
+using FamilyAlert.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace FamilyAlert.Api.Services;
+
+public sealed class PublicReleaseService(IRepository repository, TimeProvider clock) : BaseRepository(repository), IPublicReleaseService
+{
+    private const int MaxWords = 8;
+
+    public async Task<ApiResponse<PaginatedResponse<PublicReleaseListItemDto>>> SearchAsync(PublicReleaseFilter filter, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+        var words = TextNormalizer.Simplify(filter.Q ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(MaxWords);
+        var page = await Visible()
+            .Matching(filter, clock.GetUtcNow())
+            .WithWords(words)
+            .LatestPublishedFirst()
+            .Select(ReleaseExtensions.ToPublicListItem)
+            .PaginateAsync(filter, ct);
+        return ApiResponse<PaginatedResponse<PublicReleaseListItemDto>>.Ok(page);
+    }
+
+    public async Task<ApiResponse<PublicReleasePageDto>> GetAsync(string code, CancellationToken ct)
+    {
+        if (await Visible().Where(v => v.Case.PublicCode == code).Select(ReleaseExtensions.ToPublic).SingleOrDefaultAsync(ct) is { } release)
+        {
+            return ApiResponse<PublicReleasePageDto>.Ok(new PublicReleasePageDto(release, Contact: null));
+        }
+
+        var owner = await Repository.QueryAcrossEstablishments<Case>()
+            .Where(c => c.PublicCode == code)
+            .Select(c => (Guid?)c.EstablishmentId)
+            .SingleOrDefaultAsync(ct);
+        if (owner is null)
+        {
+            return ApiResponse<PublicReleasePageDto>.Fail(ReleaseErrorCodes.NotFound);
+        }
+
+        var contact = await Repository.Query<Establishment>()
+            .Where(e => e.Id == owner && e.Status == EstablishmentStatus.Active)
+            .Select(e => new PublicContactDto(e.Name, e.City, e.Phone))
+            .SingleOrDefaultAsync(ct);
+        return ApiResponse<PublicReleasePageDto>.Ok(new PublicReleasePageDto(Release: null, contact));
+    }
+
+    public async Task<ApiResponse<IReadOnlyList<PublicEstablishmentDto>>> ListEstablishmentsAsync(CancellationToken ct)
+    {
+        var establishments = await Visible()
+            .Select(v => new { v.Establishment.Id, v.Establishment.Name, v.Establishment.City })
+            .Distinct()
+            .OrderBy(e => e.Name)
+            .ThenBy(e => e.Id)
+            .Select(e => new PublicEstablishmentDto(e.Id, e.Name, e.City))
+            .ToListAsync(ct);
+        return ApiResponse<IReadOnlyList<PublicEstablishmentDto>>.Ok(establishments);
+    }
+
+    private IQueryable<ReleaseVersion> Visible() => Repository.QueryAcrossEstablishments<ReleaseVersion>().VisibleToPublic();
+}
