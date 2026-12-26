@@ -123,7 +123,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 
 - Notifications, publications et relances passent par une **file stockée en base**, remplie dans le même enregistrement que l'action métier. Rien n'est perdu si l'API s'arrête.
 - Une tâche de fond prend les travaux un par un, avec un nombre d'essais limité. L'échec d'un canal ne bloque pas les autres (RP-04).
-- Une notification est revérifiée au moment de l'envoi : elle est ignorée si l'avis a changé d'état, ou si la personne ou l'établissement n'a plus accès. L'essai est compté avant l'envoi ; après cinq échecs, elle est abandonnée.
+- Une notification est revérifiée au moment de l'envoi : elle est ignorée si l'avis a changé d'état, ou si la personne ou l'établissement n'a plus accès. L'essai est compté avant l'envoi ; après cinq échecs, elle est abandonnée. Un envoi aux médias suit la même règle : annulé si l'avis n'est plus en ligne.
 - Un travail peut être rejoué : il vérifie d'abord s'il a déjà été exécuté.
 
 ## Session
@@ -139,7 +139,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 - Le serveur vérifie la permission à chaque requête ; l'interface ne fait que masquer.
 - Une ressource d'un autre établissement répond 404, pas 403.
 - Jetons des réseaux sociaux chiffrés en base et jamais renvoyés (RP-07).
-- Une notification ne contient aucune donnée de patient (RG-14).
+- Une notification ne contient aucune donnée de patient (RG-14). L'e-mail à un média reprend un avis déjà public, mot pour mot ; la consigne de retrait ne donne que la référence.
 
 ## Décisions d'architecture
 

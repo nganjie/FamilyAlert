@@ -214,6 +214,12 @@ public sealed class ChannelTests(TestDatabaseFixture database) : IClassFixture<T
 
         api.Factory.Emails.To("a@media.test").ShouldHaveSingleItem().Body.ShouldContain("Bonjour à la rédaction.");
         api.Factory.Emails.To("b@media.test").ShouldBeEmpty();
+
+        var both = (await ChannelsAsync(team, published.Id)).Media.Select(m => m.Id).ToList();
+        await OkAsync(team.EditorClient, HttpMethod.Post, $"{Route(published.Id)}/media", new SendToMediaRequest(both));
+        await team.SendToMediaAsync();
+        api.Factory.Emails.To("a@media.test").ShouldHaveSingleItem();
+        api.Factory.Emails.To("b@media.test").ShouldHaveSingleItem();
     }
 
     [Fact]

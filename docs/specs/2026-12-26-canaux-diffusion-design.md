@@ -1,7 +1,7 @@
 # Design — Canaux de diffusion
 
 Date : 2026-12-26
-Statut : En cours
+Statut : Implémentée
 Branche : `feature/canaux-diffusion`
 Plan : `docs/plans/2026-12-26-canaux-diffusion.md`
 
@@ -80,6 +80,7 @@ Une version n'a qu'une diffusion en cours par canal et par média (index unique)
 | --- | --- |
 | Avis retiré ou suspendu avant l'affiche ou l'envoi | 409 `case.not_online` |
 | Envoi ou confirmation renvoyés | Aucun doublon |
+| Deux personnes envoient au même média au même instant | La seconde reçoit 409 `data.concurrent_update` et voit la liste à jour |
 | Contact supprimé pendant le choix | 404 `media_contact.not_found` |
 | Même e-mail deux fois dans les contacts | 409 `media_contact.email_taken` |
 | Plus de 50 contacts | 422 `media_contact.too_many` |

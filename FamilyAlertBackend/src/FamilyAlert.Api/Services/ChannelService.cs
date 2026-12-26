@@ -87,7 +87,9 @@ public sealed class ChannelService(
 
         var served = await ListServed(online.Id).Select(p => p.MediaEmail!).ToListAsync(ct);
         Prepare(caseId, online.Id, contacts.Where(m => !served.Contains(m.Email)));
-        return await FinishAsync(caseId, ct);
+
+        // Doublon refusé par la base : un collègue vient d'envoyer à l'un de ces médias, et rien n'est parti d'ici.
+        return await FinishAsync(caseId, ct, isDuplicateDone: false);
     }
 
     public async Task<ApiResponse<CaseChannelsDto>> RetryAsync(Guid caseId, Guid publicationId, CancellationToken ct)
@@ -215,15 +217,15 @@ public sealed class ChannelService(
                 .ToListAsync(ct)
             : [];
 
-    private async Task<ApiResponse<CaseChannelsDto>> FinishAsync(Guid caseId, CancellationToken ct)
+    /// <param name="isDuplicateDone">Un doublon refusé par la base veut dire que la même demande vient d'aboutir ailleurs.</param>
+    private async Task<ApiResponse<CaseChannelsDto>> FinishAsync(Guid caseId, CancellationToken ct, bool isDuplicateDone = true)
     {
         var outcome = await Repository.SaveAsync(ct);
-        if (outcome == SaveOutcome.ConcurrentUpdate)
+        if (outcome == SaveOutcome.ConcurrentUpdate || (outcome == SaveOutcome.UniqueViolation && !isDuplicateDone))
         {
             return Fail(CommonErrorCodes.ConcurrentUpdate);
         }
 
-        // Doublon refusé par la base : la même demande vient d'aboutir ailleurs.
         SendSoon();
         return await GetAsync(caseId, ct);
     }
