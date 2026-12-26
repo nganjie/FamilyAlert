@@ -1,7 +1,7 @@
 # Design — Dossiers et communiqués
 
 Date : 2026-12-26
-Statut : En cours
+Statut : Implémentée
 Branche : `feature/dossiers-communiques`
 Plan : `docs/plans/2026-12-26-dossiers-communiques.md`
 
@@ -26,7 +26,7 @@ Le propriétaire a demandé le 2026-12-26 d'enchaîner spec, plan, code et fusio
 | C5 | Donnée interne dans le texte libre (O-04) | L'envoi est refusé si le texte contient la valeur d'un champ interne de la fiche. Une donnée tapée autrement reste possible : la version indique au validateur que le texte a été ajusté |
 | C6 | Valeurs de remplissage (RG-03) | « Inconnu », « X », « néant »… sont enregistrées dans le brouillon, signalées, et bloquent l'envoi. Les refuser pendant la frappe gênerait la saisie de « Xavier » |
 | C7 | Changer de type | Possible tant qu'aucune version n'a été envoyée. Les informations communes restent ; les autres sont masquées et reviennent si l'on reprend l'ancien type |
-| C8 | Reprendre un avis envoyé | Permis tant qu'il n'est pas décidé. La version est conservée avec l'état « Retirée ». Sans cela, une faute vue juste après l'envoi attendrait le validateur |
+| C8 | Reprendre un avis envoyé | Permis tant qu'il n'est pas décidé. La version est conservée avec l'état « Reprise ». Sans cela, une faute vue juste après l'envoi attendrait le validateur |
 | C9 | Contenu figé | Titre, texte, référence, nom, ville et téléphone officiel de l'établissement, avec une empreinte SHA-256. Changer le téléphone officiel ne modifie donc jamais un avis déjà envoyé |
 | C10 | Notes internes | Visibles seulement de qui modifie les dossiers ou valide (DA-03 §3.2) |
 | C11 | Brouillon sans réseau | Rien n'est gardé dans le navigateur : un poste d'hôpital est partagé. L'écran réessaie seul et avertit avant de fermer |
@@ -76,6 +76,7 @@ Le propriétaire a demandé le 2026-12-26 d'enchaîner spec, plan, code et fusio
 | Fiche modifiée pendant qu'un avis attend une décision | 409 `case.locked` |
 | Envoi avec une information manquante, une date future, un numéro ou une donnée interne dans le texte | 422 `case.not_ready` ; l'écran liste quoi corriger |
 | Reprise d'un avis déjà décidé | 409 `case.not_pending` |
+| Demande renvoyée après une réponse perdue | Aucun second effet : ni second dossier, ni faux conflit |
 | Type changé après un envoi | 409 `case.type_locked` |
 | Type désactivé ou d'un autre établissement à la création | 404 `case_type.not_found` |
 | Type désactivé après la création | Le dossier continue |

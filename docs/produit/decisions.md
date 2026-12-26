@@ -17,6 +17,7 @@ Décisions du propriétaire prises après la version 1.4 des documents d'analyse
 | P-09 | 2026-12-24 | Dépôt | Public, documents d'analyse compris | — |
 | P-10 | 2026-12-24 | Connexion | Code par e-mail à la première connexion sur un appareil, pour le superadmin et pour qui valide, publie ou administre. Fin après 60 minutes sans activité, ou 7 jours sur un appareil personnel | Tranche O-02 (DA-03 §9) |
 | P-11 | 2026-12-26 | Types de cas | Six types du catalogue, à activer et à adapter ; aucun type ni champ libre. Un passage du modèle dont une information manque disparaît. Aucun numéro de téléphone dans un modèle. Pour un décès, la circonstance se limite au lieu de découverte | Précise DA-00 §4.2, DA-02 §6 et DA-03 §3 |
+| P-12 | 2026-12-26 | Dossiers et avis | Référence `HL-2026-0142`. Le texte suit la fiche tant qu'il n'est pas ajusté à la main. L'envoi est refusé si le texte ajusté contient la valeur d'un champ interne ou un numéro de téléphone ; le validateur sait que le texte a été ajusté. Un avis envoyé peut être repris tant qu'il n'est pas décidé | Tranche O-04 ; précise DA-02 §4.1 et DA-03 §3.3 |
 
 ## Conséquences acceptées
 
@@ -37,7 +38,6 @@ Points relevés à la lecture des DA. Chacun sera réglé dans la spec indiquée
 | --- | --- | --- |
 | O-01 | Nombre de validateurs, délais, matériel, canaux réels : questions Q1 à Q10 de DA-01 | avant `mise-en-ligne`. Les types et les textes fournis sont une proposition, à relire par l'établissement pilote |
 | O-03 | Validation à deux niveaux, annoncée « activable » en DA-01 mais absente des cycles de vie de DA-03 | `validation` |
-| O-04 | RG-08 ne peut pas être garantie dans le texte libre : une donnée interne peut y être tapée à la main | `dossiers-communiques` |
 | O-05 | Un retour « Concluant » laisse le dossier à « Diffusé » : faut-il proposer la clôture ? | `retours-cloture` |
 | O-06 | Statut d'un dossier dont toutes les diffusions sont retirées, et statut à la reprise après suspension | `retours-cloture` |
 | O-07 | Durée de conservation des dossiers et des coordonnées ; hébergement ; conformité à la loi n° 2024/017 | avant `mise-en-ligne` |

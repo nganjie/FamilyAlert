@@ -39,8 +39,9 @@ small {
   color: var(--fa-brand);
 
   a {
-    display: inline-block;
-    padding-block: ds.space(4);
+    display: flex;
+    align-items: center;
+    min-height: 44px;
     @include ds.text('reading');
     font-weight: 700;
   }

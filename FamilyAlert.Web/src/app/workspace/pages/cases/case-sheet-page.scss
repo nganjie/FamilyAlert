@@ -99,8 +99,12 @@ legend {
   display: grid;
   gap: ds.space(8);
 
-  .actions > * {
-    flex: 1 1 auto;
+  .actions {
+    flex-wrap: nowrap;
+  }
+
+  .actions > :last-child {
+    flex: 1;
   }
 }
 
@@ -122,7 +126,7 @@ legend {
 // L'avis suit la lecture, à côté de la fiche, dès que la place le permet.
 @container (min-width: 44rem) {
   .sheet {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
     align-items: start;
   }
 
@@ -143,6 +147,16 @@ legend {
     gap: ds.space(8) ds.space(16);
     align-items: center;
     justify-content: space-between;
+
+    .actions > :last-child {
+      flex: none;
+    }
+  }
+}
+
+@container (min-width: 60rem) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
   }
 }
 

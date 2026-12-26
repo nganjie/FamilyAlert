@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
-import { ActivatedRoute, CanDeactivateFn, Router } from '@angular/router';
+import { ActivatedRoute, CanDeactivateFn, NavigationCancel, Router } from '@angular/router';
 import { ApiError } from '../../../core/api/api-error';
 import { Task } from '../../../core/api/task';
 import { AuthService } from '../../../core/auth/auth-service';
@@ -148,6 +148,12 @@ export class CaseSheetPage {
     };
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(edited);
     this.textForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(edited);
+    // Rester sur la fiche remet l'adresse connue du routeur, celle d'avant la création.
+    this.router.events.pipe(takeUntilDestroyed()).subscribe((event) => {
+      if (event instanceof NavigationCancel) {
+        this.showAddress();
+      }
+    });
     inject(DestroyRef).onDestroy(() => this.autosave.stop());
     void this.load();
   }
@@ -178,8 +184,11 @@ export class CaseSheetPage {
     }
   }
 
+  /** Problème d'un champ rempli. Ce qui manque ou touche au texte n'est que dans la liste, avec l'avis. */
   protected problemOf(field: DictionaryField): CaseProblem | undefined {
-    return this.detail()?.problems.find((p) => p.field === field && p.kind !== 'missing_field');
+    return this.detail()?.problems.find(
+      (p) => p.field === field && !['missing_field', 'internal_value'].includes(p.kind),
+    );
   }
 
   protected isRequired(field: DictionaryField): boolean {
@@ -291,13 +300,11 @@ export class CaseSheetPage {
     this.unanswered = { id, request };
     try {
       const saved = await (id ? this.api.save(id, request) : this.api.create(request));
-      if (!id) {
-        // La page reste ouverte : seule son adresse change, pour qu'un rechargement retrouve le dossier.
-        this.location.replaceState(`/espace/dossiers/${saved.id}/modifier`);
-      }
-
       this.unanswered = null;
       this.detail.set(saved);
+      if (!id) {
+        this.showAddress();
+      }
     } catch (error) {
       const { status } = ApiError.from(error);
       if (status > 0 && status < 500) {
@@ -305,6 +312,14 @@ export class CaseSheetPage {
       }
 
       throw error;
+    }
+  }
+
+  /** La page reste ouverte après la création : seule son adresse change, pour qu'un rechargement retrouve le dossier. */
+  private showAddress(): void {
+    const id = this.detail()?.id;
+    if (id) {
+      this.location.replaceState(`/espace/dossiers/${id}/modifier`);
     }
   }
 
