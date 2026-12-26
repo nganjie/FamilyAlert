@@ -1,0 +1,11 @@
+// Sans contenu, le composant ne laisse pas de vide entre ses voisins.
+:host:empty {
+  display: none;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 12rem;
+  color: var(--fa-ink-muted);
+}

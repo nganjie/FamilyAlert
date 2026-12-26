@@ -1,0 +1,173 @@
+@use '../ds';
+
+input:not([type='checkbox'], [type='radio']),
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: ds.space(12);
+  border: 1px solid var(--fa-control-line);
+  border-radius: ds.radius('control');
+  background: var(--fa-surface);
+  // 16 px au moins : en dessous, un iPhone agrandit la page.
+  font-size: 1rem;
+  line-height: 1.375rem;
+
+  &::placeholder {
+    color: var(--fa-ink-muted);
+    opacity: 1;
+  }
+
+  &[readonly] {
+    border-color: var(--fa-line);
+    background: var(--fa-surface-soft);
+    color: var(--fa-ink-muted);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--fa-danger);
+    box-shadow: inset 0 0 0 1px var(--fa-danger);
+  }
+
+  &:focus-visible {
+    border-color: var(--fa-brand);
+    outline: 3px solid var(--fa-brand);
+    outline-offset: 0;
+    box-shadow: none;
+  }
+}
+
+select {
+  padding-right: ds.space(32);
+  appearance: none;
+  // Chevron dessiné : celui du navigateur colle au bord.
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--fa-ink-muted) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--fa-ink-muted) 50%);
+  background-position:
+    right 17px center,
+    right 12px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+textarea {
+  display: block;
+  min-height: 96px;
+  resize: vertical;
+}
+
+.field {
+  display: block;
+  min-width: 0;
+
+  > label {
+    display: flex;
+    justify-content: space-between;
+    gap: ds.space(8);
+    margin-bottom: ds.space(8);
+    @include ds.text('body');
+    font-weight: 600;
+  }
+}
+
+.optional,
+.hint {
+  @include ds.text('small');
+  color: var(--fa-ink-muted);
+}
+
+.field .hint {
+  margin: -#{ds.space(4)} 0 ds.space(8);
+}
+
+.field-error {
+  display: flex;
+  gap: ds.space(4);
+  margin-top: ds.space(8);
+  color: var(--fa-danger);
+  @include ds.text('small');
+
+  svg.icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+// Champs d'un formulaire, sur deux colonnes dès que la largeur le permet.
+.fields {
+  display: grid;
+  gap: ds.space(20) ds.space(16);
+  align-items: start;
+
+  &.is-double {
+    @include ds.up('md') {
+      grid-template-columns: 1fr 1fr;
+
+      > .is-wide {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+}
+
+// Champ avec une icône devant, un bouton derrière, ou les deux.
+.adorned {
+  position: relative;
+
+  > svg {
+    position: absolute;
+    top: 14px;
+    left: ds.space(12);
+    color: var(--fa-ink-muted);
+    pointer-events: none;
+
+    ~ input {
+      padding-left: 2.75rem;
+    }
+  }
+
+  > button {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: ds.radius('control');
+    color: var(--fa-ink-muted);
+  }
+
+  > input:not(:last-child) {
+    padding-right: 3rem;
+  }
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: ds.space(12);
+  align-items: end;
+
+  > :first-child,
+  > .btn {
+    grid-column: 1 / -1;
+  }
+
+  > .btn {
+    min-height: 48px;
+  }
+
+  @include ds.up('md') {
+    display: flex;
+
+    > .field {
+      flex: 0 1 10rem;
+    }
+
+    > :first-child {
+      flex: 1 1 12rem;
+    }
+  }
+}

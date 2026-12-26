@@ -1,0 +1,147 @@
+@use '../ds';
+@use '../tokens/type';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  // Un champ atteint au clavier ne passe pas sous la barre du bas.
+  scroll-padding-block: 1rem 6rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fa-background);
+  color: var(--fa-ink);
+  font-family: type.$family;
+  @include ds.text('body');
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+h1 {
+  @include ds.text('title');
+}
+
+h2,
+h3 {
+  @include ds.text('heading');
+}
+
+h4 {
+  margin: 0 0 0.5rem;
+  @include ds.text('body');
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3,
+p,
+dd,
+li,
+label,
+strong {
+  overflow-wrap: anywhere;
+}
+
+ul {
+  list-style: none;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+}
+
+strong {
+  font-weight: 600;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+a {
+  color: var(--fa-brand);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+small {
+  @include ds.text('small');
+  color: var(--fa-ink-muted);
+}
+
+svg.icon {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+:focus-visible {
+  @include ds.focus-ring;
+}
+
+[tabindex='-1']:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Champ piège des formulaires publics : hors de l'écran et du parcours au clavier.
+.trap {
+  position: absolute;
+  left: -100vw;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition: none !important;
+  }
+}

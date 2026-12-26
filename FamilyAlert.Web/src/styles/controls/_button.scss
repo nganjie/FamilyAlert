@@ -1,0 +1,110 @@
+@use '../ds';
+
+// Bouton ou lien d'action. Seul : action principale. En cours : `aria-busy` et `disabled`.
+.btn {
+  display: inline-flex;
+  gap: ds.space(8);
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: ds.space(8) ds.space(16);
+  border: 1px solid transparent;
+  border-radius: ds.radius('control');
+  background: var(--fa-brand);
+  color: var(--fa-on-brand);
+  @include ds.text('body');
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background: var(--fa-brand-strong);
+  }
+
+  &:disabled:not([aria-busy='true']) {
+    opacity: 0.5;
+  }
+
+  &[aria-busy='true'] {
+    cursor: progress;
+
+    // L'icône laisse sa place à l'indicateur : le bouton garde sa largeur.
+    > svg {
+      display: none;
+    }
+
+    &::before {
+      flex: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border: 2px solid currentcolor;
+      border-right-color: transparent;
+      border-radius: ds.radius('full');
+      animation: fa-turn 0.8s linear infinite;
+      content: '';
+    }
+  }
+}
+
+@keyframes fa-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.btn-secondary {
+  border-color: var(--fa-line);
+  background: var(--fa-surface);
+  color: var(--fa-ink);
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    border-color: var(--fa-control-line);
+    background: var(--fa-surface-soft);
+  }
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--fa-brand);
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background: var(--fa-brand-soft);
+  }
+
+  &.is-danger {
+    color: var(--fa-danger);
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      background: var(--fa-danger-soft);
+    }
+  }
+}
+
+.btn-danger {
+  background: var(--fa-danger);
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background: var(--fa-danger-strong);
+  }
+}
+
+.btn-block {
+  width: 100%;
+  min-height: 50px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(8);
+  align-items: center;
+}

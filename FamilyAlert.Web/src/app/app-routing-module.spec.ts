@@ -61,14 +61,14 @@ describe('Accès aux espaces', () => {
   });
 
   it.each([
-    ['/espace', ME, '/espace', 'Espace établissement'],
-    ['/espace/reglages', ME, '/espace', 'Espace établissement'],
+    ['/espace', ME, '/espace', 'Bonjour Personne fictive'],
+    ['/espace/reglages', ME, '/espace', 'Bonjour Personne fictive'],
     ['/espace/reglages', ADMIN, '/espace/reglages/utilisateurs', 'Réglages'],
-    ['/superadmin', ME, '/espace', 'Espace établissement'],
+    ['/superadmin', ME, '/espace', 'Bonjour Personne fictive'],
     ['/espace', SUPER_ADMIN, '/superadmin/etablissements', 'Établissements'],
     ['/connexion', SUPER_ADMIN, '/superadmin/etablissements', 'Établissements'],
     ['/connexion?retour=/espace/mon-compte', ME, '/espace/mon-compte', 'Mon compte'],
-    ['/connexion?retour=//autre.test', ME, '/espace', 'Espace établissement'],
+    ['/connexion?retour=//autre.test', ME, '/espace', 'Bonjour Personne fictive'],
   ])('connecté, %s mène au bon espace', async (url, me, finalUrl, title) => {
     expect(await open(url, me)).toEqual([finalUrl, title]);
   });

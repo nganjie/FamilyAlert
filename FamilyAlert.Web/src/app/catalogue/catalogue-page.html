@@ -1,0 +1,193 @@
+<main id="contenu" class="page narrow">
+  <h1>Catalogue</h1>
+
+  <section class="card">
+    <h2>Couleurs</h2>
+    <div class="swatches">
+      @for (color of colors; track color) {
+        <div>
+          <i [style.background]="'var(--fa-' + color + ')'"></i><small>{{ color }}</small>
+        </div>
+      }
+    </div>
+    <div class="actions">
+      @for (item of tones; track item.tone) {
+        <span class="pill" [attr.data-tone]="item.tone">{{ item.label }}</span>
+        <span class="icon-tile" [attr.data-tone]="item.tone"><svg faIcon="user-round"></svg></span>
+      }
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Textes</h2>
+    @for (text of texts; track text) {
+      <p [class]="'text-' + text">{{ text }} : retrouver un proche</p>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Boutons</h2>
+    <div class="actions">
+      <button type="button" class="btn"><svg faIcon="plus"></svg>Principal</button>
+      <button type="button" class="btn btn-secondary">Secondaire</button>
+      <button type="button" class="btn btn-ghost">Discret</button>
+      <button type="button" class="btn btn-ghost is-danger">Discret, coupe un accès</button>
+      <button type="button" class="btn btn-danger">Danger</button>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn" disabled>Désactivé</button>
+      <button type="button" class="btn" disabled aria-busy="true">
+        <svg faIcon="check"></svg>En cours
+      </button>
+      <button type="button" class="btn btn-secondary" disabled aria-busy="true">En cours</button>
+      <button type="button" class="btn btn-secondary" aria-label="Rechercher" title="Rechercher">
+        <svg faIcon="search"></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Champs</h2>
+    <div class="fields is-double">
+      <fa-field for="c-text" label="Texte" hint="Une précision utile." [control]="filled">
+        <input id="c-text" [formControl]="filled" />
+      </fa-field>
+      <fa-field for="c-wrong" label="En erreur" isOptional [control]="wrong">
+        <input id="c-wrong" [formControl]="wrong" />
+      </fa-field>
+      <fa-password-input inputId="c-secret" label="Mot de passe" [control]="secret" />
+      <div class="field">
+        <label for="c-search">Recherche</label>
+        <div class="adorned"><svg faIcon="search"></svg><input id="c-search" type="search" /></div>
+      </div>
+      <div class="field">
+        <label for="c-select">Liste</label>
+        <select id="c-select">
+          <option>Littoral</option>
+          <option>Centre</option>
+        </select>
+      </div>
+      <div class="field"><label for="c-date">Date</label><input id="c-date" type="date" /></div>
+      <div class="field is-wide">
+        <label for="c-area">Zone de texte</label><textarea id="c-area"></textarea>
+      </div>
+      <div class="field is-wide">
+        <label for="c-read">Lecture seule</label><input id="c-read" readonly value="Fixé" />
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Choix</h2>
+    <label class="choice"
+      ><input type="checkbox" checked /><span>Case<small>Avec une précision</small></span></label
+    >
+    <label class="choice"
+      ><input type="checkbox" role="switch" class="switch" checked /><span
+        >Interrupteur</span
+      ></label
+    >
+    <fieldset aria-label="Sexe">
+      <div class="segmented">
+        <label><input type="radio" name="segmented" checked />Homme</label>
+        <label><input type="radio" name="segmented" />Femme</label>
+        <label><input type="radio" name="segmented" />Inconnu</label>
+      </div>
+    </fieldset>
+    <fieldset aria-label="Afficher">
+      <div class="chips">
+        <label><input type="radio" name="chips" checked />Tous</label>
+        <label><input type="radio" name="chips" />À valider</label>
+        <label><input type="radio" name="chips" />À publier</label>
+        <label><input type="radio" name="chips" />En ligne</label>
+        <label><input type="radio" name="chips" />Clôturés</label>
+      </div>
+    </fieldset>
+    <fieldset aria-label="Situation">
+      <div class="fields is-double choices">
+        <label class="choice choice-card"
+          ><input type="radio" name="card" checked /><span
+            >Non identifié<small>Identité inconnue</small></span
+          ></label
+        >
+        <label class="choice choice-card"
+          ><input type="radio" name="card" /><span
+            >Sans proche<small>Identité connue</small></span
+          ></label
+        >
+      </div>
+    </fieldset>
+  </section>
+
+  <div class="stats">
+    <div class="stat" data-tone="amber">
+      <span class="icon-tile"><svg faIcon="check"></svg></span><strong>3</strong
+      ><span>À valider</span>
+    </div>
+    <div class="stat" data-tone="sky">
+      <span class="icon-tile"><svg faIcon="hospital"></svg></span><strong>12</strong
+      ><span>Avis en ligne</span>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>Liste</h2>
+    <ul class="rows">
+      <li class="row">
+        <fa-initials name="Awa Fictif" />
+        <div><strong>Awa Fictif</strong><small> Publication</small></div>
+        <span class="pill" data-tone="amber">Invitation envoyée</span>
+      </li>
+      <li class="row">
+        <span class="icon-tile" data-tone="neutral"><svg faIcon="user-round"></svg></span>
+        <div><strong>Homme, environ 30 ans</strong></div>
+        <span class="count">5</span>
+      </li>
+    </ul>
+    <fa-pager [meta]="meta" />
+  </section>
+
+  <section class="card">
+    <h2>Messages et états</h2>
+    <div class="message" data-tone="sky">
+      <svg faIcon="info"></svg>
+      <p>Information.</p>
+    </div>
+    <div class="message" data-tone="teal">
+      <svg faIcon="circle-check"></svg>
+      <p>Réussite.</p>
+    </div>
+    <div class="message" data-tone="amber">
+      <svg faIcon="triangle-alert"></svg>
+      <p>Attention.</p>
+    </div>
+    <fa-page-state [task]="failing" />
+    <fa-page-state [task]="loading" />
+    <div class="empty"><svg faIcon="search"></svg>Aucun résultat.</div>
+    <div class="inset"><p>Zone en retrait.</p></div>
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" (click)="toast.show('Enregistré.')">
+        Annonce brève
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="isConfirming.set(true)">
+        Confirmation
+      </button>
+    </div>
+  </section>
+
+  @if (isConfirming()) {
+    <fa-confirm
+      question="Désactiver ce compte ?"
+      action="Désactiver le compte"
+      isDanger
+      (confirmed)="isConfirming.set(false)"
+      (cancelled)="isConfirming.set(false)"
+    >
+      <p>Cette personne sera déconnectée aussitôt.</p>
+    </fa-confirm>
+  }
+  <div class="bottom-action">
+    <button type="button" class="btn btn-block">Action fixée en bas sur mobile</button>
+  </div>
+  <fa-toast />
+</main>

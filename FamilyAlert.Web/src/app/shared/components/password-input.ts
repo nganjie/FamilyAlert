@@ -7,7 +7,8 @@ import { FormControl } from '@angular/forms';
   standalone: false,
   template: `
     <fa-field [for]="inputId()" [label]="label()" [hint]="hint()" [control]="control()">
-      <div class="with-button">
+      <div class="adorned">
+        <svg faIcon="lock"></svg>
         <input
           [id]="inputId()"
           [type]="isVisible() ? 'text' : 'password'"
@@ -18,10 +19,16 @@ import { FormControl } from '@angular/forms';
         />
         <button
           type="button"
+          aria-label="Afficher le mot de passe"
+          title="Afficher le mot de passe"
           [attr.aria-pressed]="isVisible()"
           (click)="isVisible.set(!isVisible())"
         >
-          {{ isVisible() ? 'Masquer' : 'Afficher' }}
+          @if (isVisible()) {
+            <svg faIcon="eye-off"></svg>
+          } @else {
+            <svg faIcon="eye"></svg>
+          }
         </button>
       </div>
     </fa-field>

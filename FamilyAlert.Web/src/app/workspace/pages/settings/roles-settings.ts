@@ -5,6 +5,7 @@ import { AuthService } from '../../../core/auth/auth-service';
 import { Permission } from '../../../core/auth/models';
 import { optionsOf } from '../../../shared/establishment-labels';
 import { readyToSend } from '../../../shared/forms';
+import { ToastService } from '../../../shared/toast-service';
 import { AdminApi } from '../../data-access/admin-api';
 import { RoleDto } from '../../data-access/models';
 import { PERMISSION_LABELS } from '../../data-access/permission-labels';
@@ -13,11 +14,13 @@ import { PERMISSION_LABELS } from '../../data-access/permission-labels';
   selector: 'fa-roles-settings',
   standalone: false,
   templateUrl: './roles-settings.html',
+  styleUrl: './roles-settings.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RolesSettings {
   private readonly api = inject(AdminApi);
   private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
 
   protected readonly labels = PERMISSION_LABELS;
   protected readonly permissions = optionsOf(PERMISSION_LABELS);
@@ -91,6 +94,7 @@ export class RolesSettings {
       }
     });
     if (isSaved) {
+      this.toast.show('Rôle enregistré.');
       this.edit(null);
       await this.load();
     }

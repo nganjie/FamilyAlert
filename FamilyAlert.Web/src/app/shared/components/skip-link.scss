@@ -1,0 +1,17 @@
+@use 'ds';
+
+// Fixés à l'écran : l'hôte ne prend aucune place dans la grille du cadre.
+:host {
+  position: absolute;
+}
+
+a {
+  position: fixed;
+  top: ds.space(8);
+  left: ds.space(8);
+  z-index: 4;
+
+  &:not(:focus) {
+    translate: 0 -200%;
+  }
+}

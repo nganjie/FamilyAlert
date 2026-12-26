@@ -3,21 +3,37 @@ import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ActivationLink } from './components/activation-link';
+import { Brand } from './components/brand';
 import { ChangePassword } from './components/change-password';
 import { Confirm } from './components/confirm';
+import { ErrorMessage } from './components/error';
 import { Field } from './components/field';
+import { Icon } from './components/icon';
+import { Initials } from './components/initials';
+import { MainContent } from './components/main-content';
+import { PageState } from './components/page-state';
 import { Pager } from './components/pager';
 import { PasswordInput } from './components/password-input';
+import { SkipLink } from './components/skip-link';
 import { SpaceShell } from './components/space-shell';
+import { Toast } from './components/toast';
 
 const COMPONENTS = [
   ActivationLink,
+  Brand,
   ChangePassword,
   Confirm,
+  ErrorMessage,
   Field,
+  Icon,
+  Initials,
+  MainContent,
+  PageState,
   Pager,
   PasswordInput,
+  SkipLink,
   SpaceShell,
+  Toast,
 ];
 
 /** Briques d'interface communes aux trois espaces. */
