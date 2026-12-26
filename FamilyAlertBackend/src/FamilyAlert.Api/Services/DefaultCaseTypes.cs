@@ -4,7 +4,7 @@ using FamilyAlert.Models;
 namespace FamilyAlert.Api.Services;
 
 /// <summary>Catalogue fourni à chaque établissement (DA-00 §4.2, DA-02 §6). Il peut ensuite tout adapter, sauf la famille.</summary>
-internal static class DefaultCaseTypes
+public static class DefaultCaseTypes
 {
     private const string Contact = "\n\nToute personne qui peut aider à retrouver ses proches est priée de contacter l'établissement.";
 

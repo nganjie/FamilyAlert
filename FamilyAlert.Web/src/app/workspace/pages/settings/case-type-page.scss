@@ -8,6 +8,7 @@
 form {
   display: grid;
   gap: ds.space(20);
+  max-width: none;
 
   > * {
     min-width: 0;
@@ -23,13 +24,13 @@ form {
     > * {
       grid-column: 1;
     }
-  }
 
-  aside {
-    position: sticky;
-    top: ds.space(16);
-    grid-row: 1 / span 5;
-    grid-column: 2;
+    > aside {
+      position: sticky;
+      top: ds.space(16);
+      grid-row: 1 / span 5;
+      grid-column: 2;
+    }
   }
 }
 

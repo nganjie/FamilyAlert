@@ -73,6 +73,28 @@ public sealed class ReleaseComposerTests
     public void Compose_CauseOfDeath_IsNeverWritten(Circumstance circumstance)
         => ReleaseComposer.Compose("Corps[ {circonstance}].", new PersonValues(CaseFamily.Deceased) { Circumstance = circumstance }).ShouldBe("Corps.");
 
+    /// <summary>Les modèles fournis se lisent sans trou, pour chaque sexe, que la fiche soit complète ou minimale.</summary>
+    [Fact]
+    public void Catalog_EveryTypeAndSex_HasNoHole()
+    {
+        foreach (var type in DefaultCaseTypes.All(EstablishmentType.PublicHospital))
+        {
+            ReleaseComposer.Check(type.Title, type.Fields, type.RequiredFields).ShouldBeEmpty(type.Name);
+            ReleaseComposer.Check(type.Body, type.Fields, type.RequiredFields).ShouldBeEmpty(type.Name);
+            foreach (var sex in Enum.GetValues<Sex>())
+            {
+                var person = PersonValues.Example(type.Family, new DateOnly(2026, 12, 26)) with { Sex = sex };
+                foreach (var fields in new[] { type.Fields, type.RequiredFields })
+                {
+                    foreach (var template in new[] { type.Title, type.Body })
+                    {
+                        ReleaseComposer.Compose(template, person.Only(fields)).ShouldNotMatch(@"[\[\]{}\0]|  | [,.]|,,|\.\.|\n\n\n|^[a-z]");
+                    }
+                }
+            }
+        }
+    }
+
     [Theory]
     [InlineData("{nom} [et {surnom}]", null, null)]
     [InlineData("{personne} admis{e}", null, null)]
