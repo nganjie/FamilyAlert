@@ -35,5 +35,6 @@ export class SettingsPage {
     { path: 'types-de-cas', label: 'Types de cas', icon: 'clipboard-list' as const },
     { path: 'medias', label: 'Médias', icon: 'radio' as const },
     { path: 'etablissement', label: 'Établissement', icon: 'hospital' as const },
+    { path: 'journal', label: 'Journal', icon: 'history' as const },
   ];
 }

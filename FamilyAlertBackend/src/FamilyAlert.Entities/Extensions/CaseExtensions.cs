@@ -128,6 +128,15 @@ public static class CaseExtensions
             && (p.RemovalState == null || p.RemovalState == DeliveryState.Failed)
             && (p.Release.Status != ReleaseStatus.Published || c.Stage != CaseStage.Active))));
 
+    /// <summary>En ligne, sans retour ni action depuis cette date. Toute modification d'une de ces lignes compte.</summary>
+    public static IQueryable<Case> QuietSince(this IQueryable<Case> query, DateTimeOffset date) => query.Where(c =>
+        c.Stage == CaseStage.Active
+        && c.UpdatedAt <= date
+        && c.Releases.Any(v => v.Status == ReleaseStatus.Published)
+        && c.Releases.All(v => v.UpdatedAt <= date)
+        && c.Feedbacks.All(f => f.UpdatedAt <= date)
+        && c.Publications.All(p => p.UpdatedAt <= date));
+
     /// <summary>Dossiers dont l'avis en attente a été envoyé par une autre personne.</summary>
     public static IQueryable<Case> SentByOthers(this IQueryable<Case> query, Guid userId)
         => query.Where(c => c.Releases.Any(v => v.Number == c.VersionCount && v.CreatedBy != userId));

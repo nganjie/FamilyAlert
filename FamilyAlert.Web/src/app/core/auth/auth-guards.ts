@@ -27,11 +27,11 @@ function spaceGuard(forSuperAdmin: boolean): CanMatchFn {
 export const workspaceGuard = spaceGuard(false);
 export const superAdminGuard = spaceGuard(true);
 
-/** L'interface masque ce que la personne ne peut pas faire ; l'API reste seule juge. */
-export function permissionGuard(permission: Permission): CanMatchFn {
+/** Une seule des permissions suffit. L'interface masque ce que la personne ne peut pas faire ; l'API reste seule juge. */
+export function permissionGuard(...permissions: Permission[]): CanMatchFn {
   return () => {
     const auth = inject(AuthService);
-    return auth.can(permission) || inject(Router).parseUrl(auth.home());
+    return permissions.some((p) => auth.can(p)) || inject(Router).parseUrl(auth.home());
   };
 }
 

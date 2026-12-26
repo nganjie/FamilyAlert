@@ -38,6 +38,9 @@ export class WorkspaceShell {
           },
         ]
       : []),
+    ...(this.auth.can('read_cases') || this.auth.can('administer')
+      ? [{ path: '/espace/resultats', label: 'Résultats', icon: 'chart-column' as const }]
+      : []),
     ...(this.auth.can('administer')
       ? [{ path: '/espace/reglages', label: 'Réglages', icon: 'settings' as const }]
       : []),

@@ -36,7 +36,7 @@ public static class AuditConfigurationExtensions
         return builder;
     }
 
-    internal static bool IsAudited(this IReadOnlyEntityType type) => type.FindAnnotation(NoAuditAnnotation)?.Value is not true;
+    public static bool IsAudited(this IReadOnlyEntityType type) => type.FindAnnotation(NoAuditAnnotation)?.Value is not true;
 
     internal static bool IsAudited(this IReadOnlyProperty property) => property.FindAnnotation(NoAuditAnnotation)?.Value is not true;
 

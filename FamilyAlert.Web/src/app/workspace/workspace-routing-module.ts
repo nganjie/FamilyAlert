@@ -12,10 +12,12 @@ import { WorkspaceHomePage } from './pages/home/home-page';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
 import { EstablishmentSettings } from './pages/settings/establishment-settings';
+import { JournalSettings } from './pages/settings/journal-settings';
 import { MediaSettings } from './pages/settings/media-settings';
 import { RolesSettings } from './pages/settings/roles-settings';
 import { SettingsPage } from './pages/settings/settings-page';
 import { UsersSettings } from './pages/settings/users-settings';
+import { StatisticsPage } from './pages/statistics/statistics-page';
 import { WorkspaceShell } from './shell/workspace-shell';
 
 const routes: Routes = [
@@ -63,6 +65,12 @@ const routes: Routes = [
         ],
       },
       {
+        path: 'resultats',
+        component: StatisticsPage,
+        canMatch: [permissionGuard('read_cases', 'administer')],
+        title: 'Résultats — FamilyAlert',
+      },
+      {
         path: 'reglages',
         component: SettingsPage,
         canMatch: [permissionGuard('administer')],
@@ -75,6 +83,7 @@ const routes: Routes = [
           { path: 'types-de-cas/:id', component: CaseTypePage },
           { path: 'medias', component: MediaSettings },
           { path: 'etablissement', component: EstablishmentSettings },
+          { path: 'journal', component: JournalSettings },
         ],
       },
     ],

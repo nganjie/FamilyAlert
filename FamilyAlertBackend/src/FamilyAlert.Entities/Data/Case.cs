@@ -73,6 +73,9 @@ public sealed class Case : EstablishmentEntity, IVersioned
 
     public DateTimeOffset? StageChangedAt { get; set; }
 
+    /// <summary>Dernière fois qu'une personne a confirmé que l'avis reste d'actualité.</summary>
+    public DateTimeOffset? CheckedAt { get; set; }
+
     public ICollection<ReleaseVersion> Releases { get; } = [];
 
     public ICollection<Feedback> Feedbacks { get; } = [];

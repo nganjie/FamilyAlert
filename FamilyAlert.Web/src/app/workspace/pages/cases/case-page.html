@@ -23,6 +23,7 @@
 
       @if (item.stage === 'active') {
         <fa-case-alerts [detail]="item" />
+        <fa-case-quiet [detail]="item" (confirmed)="load()" />
         <fa-case-publication [detail]="item" (changed)="show($event)" />
       }
       @if (item.stage !== 'active') {

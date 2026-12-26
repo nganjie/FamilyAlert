@@ -26,6 +26,11 @@ public sealed class PublicReleasesController(IPublicReleaseService releases, IPu
     [ProducesResponseType<ApiResponse<PublicReleasePageDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(string code, CancellationToken ct) => (await releases.GetAsync(code, ct)).ToResult();
 
+    [HttpPost("{code}/count")]
+    [ProducesResponseType<ApiResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Count(string code, CountRequest request, CancellationToken ct)
+        => (await releases.CountAsync(code, request.Kind, ct)).ToResult();
+
     [HttpPost("{code}/feedback")]
     [EnableRateLimiting(RateLimitingExtensions.PublicFeedback)]
     [ProducesResponseType<ApiResponse>(StatusCodes.Status200OK)]

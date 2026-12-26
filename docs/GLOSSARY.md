@@ -15,7 +15,7 @@ Chaque notion a **un seul nom** dans le code, l'API et la base. Les tables sont 
 | Rôle | `Role` | `roles` | Propre à l'établissement, renommable |
 | Permission | `Permission` | — | Énumération fixe ; seule chose vérifiée par le code |
 | Superadmin | `SuperAdmin` | — | Niveau plateforme, sans établissement |
-| Journal des actions | `AuditLogEntry` | `audit_log` | Non modifiable |
+| Journal des actions | `AuditLogEntry` | `audit_log` | Non modifiable. À l'écran, rangé par sujet (`JournalTopic`) |
 
 ## Cas et communiqués
 
@@ -53,6 +53,9 @@ Quand une nouvelle version est publiée, la précédente passe à `Withdrawn` av
 | Avis public | `PublicReleaseDto` | — | Ce que le public voit d'une version en ligne |
 | Contact média | `MediaContact` | `media_contacts` | |
 | Retour | `Feedback` | `feedbacks` | Appel, message, visite ou formulaire public |
+| Compteur de page | `PageCounter` | `page_counters` | Consultations ou partages d'un avis en un jour. Rien sur le visiteur |
+| Résultats | `StatisticsDto` | — | Chiffres de l'établissement sur une période, sans nom |
+| Avis sans nouvelle | `Quiet` | `establishments.quiet_days` | En ligne sans retour ni action depuis ce délai. « Toujours d'actualité » : `cases.checked_at` |
 | Notification | `Notification` | `notifications` | Un e-mail à une personne. Jamais de donnée de patient |
 
 ## Moteur de correspondance (dernière étape)

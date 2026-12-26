@@ -20,6 +20,7 @@ public sealed class AccessTests(TestDatabaseFixture database) : IClassFixture<Te
         "POST api/auth/reset-password",
         "POST api/auth/verify-device",
         "POST api/public/establishment-requests",
+        "POST api/public/releases/{code}/count",
         "POST api/public/releases/{code}/feedback",
     ];
 
@@ -50,6 +51,7 @@ public sealed class AccessTests(TestDatabaseFixture database) : IClassFixture<Te
 
         await ShouldAllBeForbiddenAsync("api/admin/", reader);
         await ShouldAllBeForbiddenAsync("api/admin/", superAdmin);
+        (await AccountApi.SendAsync(superAdmin, HttpMethod.Get, "/api/statistics")).Status.ShouldBe(HttpStatusCode.Forbidden);
     }
 
     [Fact]

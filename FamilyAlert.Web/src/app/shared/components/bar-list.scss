@@ -1,0 +1,45 @@
+@use 'ds';
+
+ul {
+  display: grid;
+  gap: ds.space(16);
+}
+
+li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: ds.space(4) ds.space(12);
+  align-items: end;
+}
+
+.label {
+  overflow-wrap: anywhere;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  small {
+    display: block;
+  }
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: 12px;
+}
+
+.bar {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-start-end-radius: ds.radius('mark');
+  border-end-end-radius: ds.radius('mark');
+  background: var(--fa-brand);
+
+  @media (forced-colors: active) {
+    border: 1px solid;
+  }
+}

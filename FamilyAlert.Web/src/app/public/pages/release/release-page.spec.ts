@@ -37,6 +37,7 @@ const canonical = () => document.head.querySelector<HTMLLinkElement>('link[rel=c
 
 describe('ReleasePage', () => {
   async function open(get: () => Promise<ReleasePageData>) {
+    const count = vi.fn().mockResolvedValue(undefined);
     TestBed.configureTestingModule({
       imports: [PublicModule],
       providers: [
@@ -48,6 +49,7 @@ describe('ReleasePage', () => {
           provide: ReleasesApi,
           useValue: {
             get: vi.fn(get),
+            count,
             search: vi.fn().mockReturnValue(new Promise(() => undefined)),
             establishments: vi.fn().mockResolvedValue([]),
           },
@@ -56,7 +58,7 @@ describe('ReleasePage', () => {
     });
     const harness = await RouterTestingHarness.create('/avis/abc234');
     await harness.fixture.whenStable();
-    return { harness, page: harness.routeNativeElement! };
+    return { count, harness, page: harness.routeNativeElement! };
   }
 
   it("montre l'avis, le téléphone et des liens de partage sans script", async () => {
@@ -73,6 +75,22 @@ describe('ReleasePage', () => {
 
     await harness.navigateByUrl('/');
     expect(canonical()).toBeUndefined();
+  });
+
+  it("compte la consultation d'un avis en ligne et ses partages, jamais celle d'un avis fermé", async () => {
+    sessionStorage.clear();
+    const { count, page } = await open(() => Promise.resolve(ONLINE));
+    const link = page.querySelector<HTMLAnchorElement>('a[href^="https://wa.me/"]')!;
+    link.addEventListener('click', (event) => event.preventDefault());
+    link.click();
+    expect(count.mock.calls).toEqual([
+      ['abc234', 'view'],
+      ['abc234', 'whatsapp_share'],
+    ]);
+
+    TestBed.resetTestingModule();
+    sessionStorage.clear();
+    expect((await open(() => Promise.resolve(CLOSED))).count).not.toHaveBeenCalled();
   });
 
   it("ne garde que le contact d'un avis fermé, et demande de ne plus l'indexer", async () => {

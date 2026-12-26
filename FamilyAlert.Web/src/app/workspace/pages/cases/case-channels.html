@@ -61,6 +61,20 @@
       </div>
     }
 
+    @if (loading.value()?.audience; as audience) {
+      @if (audience.views + audience.shares > 0) {
+        <p class="with-icon">
+          <svg faIcon="eye"></svg>
+          <span>
+            Page de l'avis : <strong>{{ audience.views | number }}</strong>
+            {{ audience.views > 1 ? 'consultations' : 'consultation' }},
+            <strong>{{ audience.shares | number }}</strong>
+            {{ audience.shares > 1 ? 'partages' : 'partage' }}
+          </span>
+        </p>
+      }
+    }
+
     @if (online() && loading.value()) {
       <ul class="rows channels">
         <li>

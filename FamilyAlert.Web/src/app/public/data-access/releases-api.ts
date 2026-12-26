@@ -55,6 +55,9 @@ export interface PublicEstablishment {
   city: string;
 }
 
+/** Ce qui est compté sur la page d'un avis. */
+export type CountKind = 'view' | 'whatsapp_share' | 'facebook_share' | 'link_copy' | 'other_share';
+
 /** Un décès garde une couleur neutre. */
 export const SITUATION_TONES: Record<Situation, Tone> = { living: 'teal', deceased: 'neutral' };
 
@@ -73,6 +76,10 @@ export class ReleasesApi {
 
   get(code: string): Promise<ReleasePageData> {
     return this.api.get(`/public/releases/${encodeURIComponent(code)}`);
+  }
+
+  count(code: string, kind: CountKind): Promise<void> {
+    return this.api.post(`/public/releases/${encodeURIComponent(code)}/count`, { kind });
   }
 
   /** « J'ai une information ». */

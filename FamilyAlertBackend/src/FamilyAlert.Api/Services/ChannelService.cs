@@ -27,7 +27,7 @@ public sealed class ChannelService(
             .ThenBy(p => p.Id)
             .Select(PublicationExtensions.ToDto(Repository.Query<User>()))
             .ToListAsync(ct);
-        return ApiResponse<CaseChannelsDto>.Ok(new CaseChannelsDto(publications, await ListMediaAsync(caseId, ct)));
+        return ApiResponse<CaseChannelsDto>.Ok(new CaseChannelsDto(publications, await ListMediaAsync(caseId, ct), await CountAsync(caseId, ct)));
     }
 
     public async Task<ApiResponse<PosterFile>> GetPosterAsync(Guid caseId, CancellationToken ct)
@@ -168,6 +168,14 @@ public sealed class ChannelService(
     public void SendSoon() => signal.Raise();
 
     private static ApiResponse<CaseChannelsDto> Fail(string code) => ApiResponse<CaseChannelsDto>.Fail(code);
+
+    private async Task<AudienceDto> CountAsync(Guid caseId, CancellationToken ct)
+    {
+        var counters = Repository.Query<PageCounter>().Where(c => c.CaseId == caseId);
+        return new AudienceDto(
+            await counters.Where(c => c.Kind == PageCountKind.View).SumAsync(c => c.Count, ct),
+            await counters.Where(c => c.Kind != PageCountKind.View).SumAsync(c => c.Count, ct));
+    }
 
     private void Prepare(Guid caseId, Guid releaseId, IEnumerable<MediaContact> contacts)
         => Repository.AddRange(contacts.Select(m => new Publication

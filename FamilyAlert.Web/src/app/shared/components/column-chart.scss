@@ -1,0 +1,121 @@
+@use 'ds';
+
+$height: 11rem;
+
+:host {
+  display: grid;
+  gap: ds.space(8);
+  min-width: 0;
+}
+
+// Place de la bulle, sous le titre de la carte.
+.chart {
+  padding-top: ds.space(20);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: ds.space(8);
+}
+
+.axis,
+.marks {
+  display: flex;
+  justify-content: space-between;
+}
+
+// Les nombres sont centrés sur leur ligne.
+.axis {
+  flex-direction: column;
+  align-items: flex-end;
+  height: calc(#{$height} + 1.125rem);
+  margin-block: -0.5625rem;
+}
+
+.marks {
+  grid-column: 2;
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  height: $height;
+  border-block: 1px solid var(--fa-line);
+  background: linear-gradient(var(--fa-line), var(--fa-line)) 0 50% / 100% 1px no-repeat;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  padding-inline: 1px;
+
+  &.is-active {
+    background: var(--fa-surface-soft);
+  }
+}
+
+.bar {
+  width: 100%;
+  max-width: 24px;
+  border-radius: ds.radius('mark') ds.radius('mark') 0 0;
+  background: var(--fa-brand);
+
+  .is-active & {
+    background: var(--fa-brand-strong);
+  }
+
+  @media (forced-colors: active) {
+    background: CanvasText;
+  }
+}
+
+// Reste dans le cadre, même au bord.
+.tip {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: clamp(5.5rem, var(--left), calc(100% - 5.5rem));
+  z-index: 1;
+  width: max-content;
+  max-width: 11rem;
+  padding: ds.space(4) ds.space(8);
+  border-radius: ds.radius('control');
+  background: var(--fa-ink);
+  color: var(--fa-surface);
+  @include ds.text('small');
+  text-align: center;
+  translate: -50%;
+  pointer-events: none;
+}
+
+summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fa-brand);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  max-width: 24rem;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: ds.space(8) 0;
+  border-bottom: 1px solid var(--fa-line);
+  text-align: start;
+}
+
+tbody th {
+  font-weight: 500;
+}
+
+td,
+th:last-child:not([scope='row']) {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

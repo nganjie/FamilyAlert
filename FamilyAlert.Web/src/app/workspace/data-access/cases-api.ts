@@ -90,6 +90,11 @@ export class CasesApi {
     return this.api.post(`/cases/${id}/suspend`, { comment });
   }
 
+  /** L'avis en ligne reste d'actualité. */
+  confirmCurrent(id: string): Promise<void> {
+    return this.api.post(`/cases/${id}/still-current`);
+  }
+
   resume(id: string): Promise<CaseDetail> {
     return this.api.post(`/cases/${id}/resume`);
   }

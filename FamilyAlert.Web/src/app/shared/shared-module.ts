@@ -3,8 +3,10 @@ import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { ActivationLink } from './components/activation-link';
+import { BarList } from './components/bar-list';
 import { Brand } from './components/brand';
 import { ChangePassword } from './components/change-password';
+import { ColumnChart } from './components/column-chart';
 import { Confirm } from './components/confirm';
 import { ErrorMessage } from './components/error';
 import { Field } from './components/field';
@@ -21,8 +23,10 @@ import { Toast } from './components/toast';
 
 const COMPONENTS = [
   ActivationLink,
+  BarList,
   Brand,
   ChangePassword,
+  ColumnChart,
   Confirm,
   ErrorMessage,
   Field,

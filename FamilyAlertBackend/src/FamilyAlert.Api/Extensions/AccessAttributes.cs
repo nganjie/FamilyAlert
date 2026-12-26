@@ -4,12 +4,12 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace FamilyAlert.Api.Extensions;
 
-/// <summary>Exige une permission dans l'établissement de l'utilisateur.</summary>
+/// <summary>Exige une permission dans l'établissement de l'utilisateur. S'il y en a plusieurs, une seule suffit.</summary>
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
-public sealed class RequirePermissionAttribute(Permission permission)
+public sealed class RequirePermissionAttribute(params Permission[] permissions)
     : AuthorizeAttribute, IAuthorizationRequirement, IAuthorizationRequirementData
 {
-    public Permission Permission { get; } = permission;
+    public IReadOnlyList<Permission> Permissions { get; } = permissions;
 
     public IEnumerable<IAuthorizationRequirement> GetRequirements() => [this];
 }
@@ -27,7 +27,7 @@ public sealed class PermissionHandler(ICurrentUserService currentUser) : Authori
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(requirement);
-        if (currentUser.Has(requirement.Permission))
+        if (requirement.Permissions.Any(currentUser.Has))
         {
             context.Succeed(requirement);
         }

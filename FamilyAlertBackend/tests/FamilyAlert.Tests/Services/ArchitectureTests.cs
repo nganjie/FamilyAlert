@@ -8,7 +8,7 @@ public sealed partial class ArchitectureTests
 {
     /// <summary>Services autorisés à lire plusieurs établissements. À compléter avec le tableau de docs/ARCHITECTURE.md.</summary>
     private static readonly string[] AllowedCrossEstablishmentReaders = 
-        ["NotificationSender", "PublicationSender", "PublicFeedbackService", "PublicReleaseService"];
+        ["NotificationSender", "PlatformStatisticsService", "PublicationSender", "PublicFeedbackService", "PublicReleaseService"];
 
     private static readonly string Sources = Path.GetFullPath(Path.Combine(SourceDirectory(), "../../../src"));
 
@@ -36,6 +36,13 @@ public sealed partial class ArchitectureTests
         => ServicesMatching(AccountQuery()).ShouldBe(
             ["AccountService", "AccountTokenService", "AuthService", "MeService", "PasswordService", "SessionService", "SuperAdminService"],
             ignoreOrder: true);
+
+    /// <summary>Le compteur écrit en SQL, sans le contrôle d'établissement du contexte.</summary>
+    [Fact]
+    public void PageCounter_IsUsedOnlyByPublicReleaseService()
+        => ServicesMatching(PageCounterUse())
+            .Where(f => f is not ("IPageCounter" or "PageCounterStore" or "PageCounter" or "ServiceCollectionExtensions"))
+            .ShouldBe(["PublicReleaseService"]);
 
     [Fact]
     public void Services_NeverBypassRepository()
@@ -66,6 +73,9 @@ public sealed partial class ArchitectureTests
 
     [GeneratedRegex(@"FamilyAlertDataContext|IgnoreQueryFilters|ExecuteUpdate|ExecuteDelete|FromSql|SqlQuery")]
     private static partial Regex Bypass();
+
+    [GeneratedRegex("IPageCounter")]
+    private static partial Regex PageCounterUse();
 
     [GeneratedRegex("IEstablishmentScope")]
     private static partial Regex EstablishmentScope();

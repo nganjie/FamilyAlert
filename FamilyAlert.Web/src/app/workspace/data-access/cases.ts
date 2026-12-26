@@ -183,6 +183,8 @@ export interface ToDo {
   to_publish: ToDoList;
   /** Envoi en échec, ou avis à retirer d'un endroit. */
   to_check: ToDoList;
+  /** En ligne, sans retour ni action depuis longtemps. */
+  quiet: ToDoList;
   feedback: FeedbackToDo;
 }
 
@@ -353,7 +355,7 @@ export interface HistoryEntry {
   sent?: ReleaseVersion;
 }
 
-const EVENT_LABELS: Record<CaseEvent['kind'], string> = {
+export const EVENT_LABELS: Record<CaseEvent['kind'], string> = {
   closed: 'Dossier clôturé',
   reopened: 'Dossier rouvert',
   suspended: 'Dossier suspendu',

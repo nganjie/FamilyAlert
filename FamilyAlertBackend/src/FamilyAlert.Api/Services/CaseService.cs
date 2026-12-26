@@ -34,8 +34,12 @@ public sealed class CaseService(
 
     public async Task<ApiResponse<ToDoDto>> GetToDoAsync(CancellationToken ct)
     {
+        var settings = await Repository.Query<Establishment>()
+            .Where(e => e.Id == currentUser.EstablishmentId)
+            .Select(e => new { e.AllowsSelfApproval, e.QuietDays })
+            .SingleAsync(ct);
         var toApprove = Repository.Query<Case>().InStatus(ReleaseStatus.PendingApproval);
-        if (!await AllowsSelfApprovalAsync(ct))
+        if (!settings.AllowsSelfApproval)
         {
             toApprove = toApprove.SentByOthers(currentUser.AccountId);
         }
@@ -45,6 +49,8 @@ public sealed class CaseService(
             await ListToDoAsync(Permission.EditCases, Repository.Query<Case>().InStatus(ReleaseStatus.NeedsCorrection), ct),
             await ListToDoAsync(Permission.PublishReleases, Repository.Query<Case>().InStatus(ReleaseStatus.Approved), ct),
             await ListToDoAsync(Permission.PublishReleases, Repository.Query<Case>().WithChannelsToCheck(), ct),
+            await ListToDoAsync(
+                Permission.CloseCases, Repository.Query<Case>().QuietSince(clock.GetUtcNow().AddDays(-settings.QuietDays)), ct),
             await feedbacks.ListToDoAsync(ToDoCount, ct)));
     }
 
@@ -313,9 +319,6 @@ public sealed class CaseService(
                     && v.Number == edited.VersionCount
                     && (v.Status == ReleaseStatus.PendingApproval || v.Status == ReleaseStatus.Approved),
                 ct);
-
-    private Task<bool> AllowsSelfApprovalAsync(CancellationToken ct)
-        => Repository.Query<Establishment>().Where(e => e.Id == currentUser.EstablishmentId).Select(e => e.AllowsSelfApproval).SingleAsync(ct);
 
     private async Task<ToDoListDto> ListToDoAsync(Permission permission, IQueryable<Case> cases, CancellationToken ct)
     {

@@ -41,6 +41,23 @@ public sealed class CaseStageService(IRepository repository, ICurrentUserService
     public Task<ApiResponse<CaseDetailDto>> ResumeAsync(Guid id, CancellationToken ct)
         => ChangeAsync(id, CaseEventKind.Resumed, reason: null, comment: null, ct);
 
+    public async Task<ApiResponse> ConfirmCurrentAsync(Guid id, CancellationToken ct)
+    {
+        if (await Repository.Track<Case>().SingleOrDefaultAsync(c => c.Id == id, ct) is not { } confirmed)
+        {
+            return ApiResponse.Fail(CaseErrorCodes.NotFound);
+        }
+
+        if (confirmed.Stage != CaseStage.Active
+            || !await Repository.Query<ReleaseVersion>().AnyAsync(v => v.CaseId == id && v.Status == ReleaseStatus.Published, ct))
+        {
+            return ApiResponse.Fail(CaseErrorCodes.NotOnline);
+        }
+
+        confirmed.CheckedAt = clock.GetUtcNow();
+        return await Repository.SaveAsync(ct) == SaveOutcome.Saved ? ApiResponse.Ok() : ApiResponse.Fail(CommonErrorCodes.ConcurrentUpdate);
+    }
+
     private static ApiResponse<CaseDetailDto> Fail(string code) => ApiResponse<CaseDetailDto>.Fail(code);
 
     private static bool IsAllowed(CaseStage from, CaseEventKind kind) => kind switch
