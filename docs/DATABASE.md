@@ -31,6 +31,8 @@ Un contrôle dans le service donne un message clair ; la contrainte en base prot
 | Règle | Contrainte |
 | --- | --- |
 | Référence de dossier unique, jamais réutilisée (RG-01) | Index unique ; numéro pris dans un compteur par établissement et par année |
+| Une fiche modifiée pendant son envoi ne part pas | Jeton de version sur `cases`, dont `version_count` change à chaque envoi |
+| Un seul numéro par version d'un avis | Index unique sur le dossier et le numéro |
 | La première décision fait foi (RG-17) | Index unique sur la version dans `decisions` |
 | Un établissement garde un administrateur | Jeton de version sur `Establishment.RightsRevision`, incrémenté à chaque changement de droits |
 | La première publication fait foi (RG-17) | Jeton de version sur la version du communiqué |

@@ -20,6 +20,7 @@ Dans une fonctionnalité : `<nom>-module.ts`, `<nom>-routing-module.ts`, `data-a
 
 - Une fonctionnalité n'importe jamais une autre ; ce qui est partagé remonte dans `shared/`.
 - Appels par `ApiClient`, suivis par une `Task` (en cours, résultat, erreur). Tout nouveau code d'erreur de l'API reçoit son texte dans `core/api/error-messages.ts`.
+- Une saisie longue s'enregistre seule avec `Autosave` : une pause, un appel à la fois, un nouvel essai après une panne, l'arrêt sur un conflit. Rien n'est gardé dans le navigateur, car un poste d'hôpital est partagé. Une demande sans réponse est renvoyée **à l'identique** avant la suivante.
 - **Les trois espaces sont chargés à la demande.** Un visiteur ne télécharge jamais le code des établissements.
 
 ## Angular

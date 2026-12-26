@@ -1,0 +1,43 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { CaseListItem, personName, STATUS_LABELS, STATUS_TONES } from '../../data-access/cases';
+import { FAMILY_TONES } from '../../data-access/case-types';
+
+/** Lignes d'une liste de dossiers. */
+@Component({
+  selector: 'fa-case-rows',
+  standalone: false,
+  template: `
+    <ul class="rows">
+      @for (item of cases(); track item.id) {
+        <li>
+          <a [routerLink]="['/espace/dossiers', item.id]">
+            <span class="icon-tile" [attr.data-tone]="familyTones[item.family]">
+              <svg faIcon="user-round"></svg>
+            </span>
+            <span class="text">
+              <strong>{{ personName(item) }}</strong>
+              <small>{{ item.type_name }}</small>
+              <small>
+                {{ item.reference }} · modifié le {{ item.updated_at | date: "d MMM 'à' HH:mm" }}
+              </small>
+            </span>
+            <span class="pill" [attr.data-tone]="tones[item.status]">{{
+              labels[item.status]
+            }}</span>
+            <svg faIcon="chevron-right"></svg>
+          </a>
+        </li>
+      }
+    </ul>
+  `,
+  styleUrl: './case-rows.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CaseRows {
+  readonly cases = input.required<CaseListItem[]>();
+
+  protected readonly personName = personName;
+  protected readonly labels = STATUS_LABELS;
+  protected readonly tones = STATUS_TONES;
+  protected readonly familyTones = FAMILY_TONES;
+}

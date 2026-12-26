@@ -1,7 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Task } from '../../../core/api/task';
 import { AuthService } from '../../../core/auth/auth-service';
+import { CaseListItem } from '../../data-access/cases';
+import { CasesApi } from '../../data-access/cases-api';
 
-/** Accès aux pages qui existent. Les chiffres et les dossiers arriveront avec leurs fonctionnalités. */
+const LATEST_COUNT = 5;
+
+/** Derniers dossiers et accès aux pages. Les chiffres arriveront avec leurs fonctionnalités. */
 @Component({
   selector: 'fa-workspace-home-page',
   standalone: false,
@@ -12,8 +17,29 @@ import { AuthService } from '../../../core/auth/auth-service';
           <h1>Bonjour {{ auth.me()?.name }}</h1>
           <p>{{ auth.me()?.establishment_name }}</p>
         </div>
+        @if (auth.can('edit_cases')) {
+          <a class="btn" routerLink="/espace/dossiers/nouveau">
+            <svg faIcon="plus"></svg>Nouveau cas
+          </a>
+        }
       </div>
-      <ul>
+      @if (auth.can('read_cases')) {
+        <section class="card">
+          <div class="page-header">
+            <h2>Derniers dossiers</h2>
+            <a class="with-icon" routerLink="/espace/dossiers">Tous les dossiers</a>
+          </div>
+          <fa-page-state [task]="latest" (retry)="load()" />
+          @if (latest.value(); as cases) {
+            @if (cases.length > 0) {
+              <fa-case-rows [cases]="cases" />
+            } @else {
+              <p class="empty"><svg faIcon="folder-open"></svg>Aucun dossier pour l'instant.</p>
+            }
+          }
+        </section>
+      }
+      <ul class="links">
         @for (link of links(); track link.path) {
           <li>
             <a [routerLink]="link.path">
@@ -35,7 +61,10 @@ import { AuthService } from '../../../core/auth/auth-service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceHomePage {
+  private readonly api = inject(CasesApi);
+
   protected readonly auth = inject(AuthService);
+  protected readonly latest = new Task<CaseListItem[]>();
   protected readonly links = computed(() => [
     ...(this.auth.can('administer')
       ? [
@@ -77,4 +106,14 @@ export class WorkspaceHomePage {
       tone: 'neutral',
     },
   ]);
+
+  constructor() {
+    if (this.auth.can('read_cases')) {
+      void this.load();
+    }
+  }
+
+  protected load(): Promise<boolean> {
+    return this.latest.run(async () => (await this.api.search('', '', 0, LATEST_COUNT)).data);
+  }
 }

@@ -54,6 +54,14 @@ export class CataloguePage {
   protected readonly isConfirming = signal(false);
   protected readonly loading = new Task<string>();
   protected readonly failing = new Task<string>();
+  protected readonly notice = {
+    title: "Recherche des proches d'une femme d'environ 40 ans",
+    body: "Texte de l'avis.",
+    reference: 'HF-2026-0001',
+    establishment_name: 'Hôpital fictif',
+    establishment_city: 'Douala',
+    establishment_phone: '+237600000000',
+  };
   protected readonly meta = { offset: 20, limit: 20, total: 57 };
 
   constructor() {

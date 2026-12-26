@@ -45,7 +45,7 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
 | Superadmin | `/api/super-admin/…` | Superadmin |
 | Public | `/api/public/…` | Sans connexion, avec limitation des envois |
 
-- JSON en **snake_case**, énumérations en **chaînes**.
+- JSON en **snake_case**, énumérations en **chaînes**, dans l'adresse aussi (`?status=pending_approval`).
 - Toutes les réponses utilisent `ApiResponse` ou `ApiResponse<T>`.
 - Listes paginées par `limit` / `offset`, `limit` plafonné côté serveur, réponse avec `meta { offset, limit, total }`. Le tri se termine toujours par `id`, pour un ordre stable.
 

@@ -51,3 +51,14 @@ public static class CaseTypeErrorCodes
     public const string RequiredFieldsInvalid = "case_type.required_fields_invalid";
     public const string TemplateInvalid = "case_type.template_invalid";
 }
+
+public static class CaseErrorCodes
+{
+    public const string NotFound = "case.not_found";
+
+    /// <summary>Un avis attend une décision : la fiche ne change plus.</summary>
+    public const string Locked = "case.locked";
+    public const string TypeLocked = "case.type_locked";
+    public const string NotReady = "case.not_ready";
+    public const string NotPending = "case.not_pending";
+}

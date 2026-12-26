@@ -31,6 +31,8 @@ trim_trailing_whitespace = false
 # Règles d'analyse désactivées volontairement (avec la raison)
 [*.cs]
 # Fabriques ApiResponse<T>.Ok / Fail : le type générique est toujours explicite à l'appel.
+# « Case » est le terme du glossaire ; le mot-clé C# est en minuscules.
+dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.CA1000.severity = none
 # « Permission » est un terme du glossaire, sans rapport avec l'ancienne sécurité de .NET.
 dotnet_diagnostic.CA1711.severity = none

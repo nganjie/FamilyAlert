@@ -89,7 +89,7 @@ Les services qui lisent ou écrivent héritent de `BaseRepository` et passent pa
 | Lire | `Query<T>()` : sans suivi, avec les filtres globaux. Terminer par une projection en DTO **traduite en SQL**, pour ne lire que les colonnes utiles. |
 | Lire pour modifier | `Track<T>()` : entité suivie. EF Core n'écrit que les colonnes modifiées. |
 | Écrire | `Add`, `AddRange`, `Remove` **préparent** ; seul `SaveAsync` enregistre, **une fois** à la fin de l'opération métier. Changements et journal partent dans la même transaction. |
-| Modification simultanée | `ExpectVersion` compare le jeton de version lu par l'appelant. Un conflit renvoie un refus métier (409), jamais une écriture silencieuse. |
+| Modification simultanée | `ExpectVersion` compare le jeton de version lu par l'appelant. Un conflit renvoie un refus métier (409), jamais une écriture silencieuse. Si la demande ne change rien (`HasChanges`), elle réussit : c'est un renvoi après une réponse perdue. |
 | Plusieurs enregistrements indispensables | `InTransactionAsync`, compatible avec la reprise après coupure. Tout est annulé si un `SaveAsync` y échoue. Le bloc peut être rejoué : aucun appel externe à l'intérieur. |
 | Requête réutilisée | Extension dans `Entities/Extensions/` : `Search`, `Sort` (déclaré avec `SortMap`), projection, `PaginateAsync`. |
 
