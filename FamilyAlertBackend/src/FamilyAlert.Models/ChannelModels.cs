@@ -52,8 +52,9 @@ public sealed record ChannelPublicationDto(
 public sealed record MediaChoiceDto(Guid Id, string Name, bool IsServed);
 
 /// <param name="Publications">De la plus récente à la plus ancienne.</param>
+/// <param name="Audience">Consultations et partages de la page publique depuis la première publication.</param>
 /// <param name="Media">Vide pour qui ne peut pas publier.</param>
-public sealed record CaseChannelsDto(IReadOnlyList<ChannelPublicationDto> Publications, IReadOnlyList<MediaChoiceDto> Media);
+public sealed record CaseChannelsDto(IReadOnlyList<ChannelPublicationDto> Publications, IReadOnlyList<MediaChoiceDto> Media, AudienceDto Audience);
 
 public sealed record PublishReleaseRequest(bool SendToMedia = false);
 

@@ -9,6 +9,9 @@ public interface IPublicReleaseService
 
     Task<ApiResponse<PublicReleasePageDto>> GetAsync(string code, CancellationToken ct);
 
+    /// <summary>Compte une consultation ou un partage d'un avis en ligne, sans rien retenir du visiteur.</summary>
+    Task<ApiResponse> CountAsync(string code, PageCountKind kind, CancellationToken ct);
+
     /// <summary>Établissements qui ont au moins un avis en ligne.</summary>
     Task<ApiResponse<IReadOnlyList<PublicEstablishmentDto>>> ListEstablishmentsAsync(CancellationToken ct);
 }

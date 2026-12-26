@@ -14,4 +14,7 @@ public interface ICaseStageService
     Task<ApiResponse<CaseDetailDto>> SuspendAsync(Guid id, SuspendCaseRequest request, CancellationToken ct);
 
     Task<ApiResponse<CaseDetailDto>> ResumeAsync(Guid id, CancellationToken ct);
+
+    /// <summary>L'avis en ligne reste d'actualité : le délai sans activité repart de zéro.</summary>
+    Task<ApiResponse> ConfirmCurrentAsync(Guid id, CancellationToken ct);
 }

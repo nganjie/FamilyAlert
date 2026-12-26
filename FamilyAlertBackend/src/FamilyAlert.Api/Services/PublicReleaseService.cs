@@ -7,7 +7,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FamilyAlert.Api.Services;
 
-public sealed class PublicReleaseService(IRepository repository, TimeProvider clock) : BaseRepository(repository), IPublicReleaseService
+public sealed class PublicReleaseService(
+    IRepository repository, ICurrentUserService currentUser, IPageCounter counter, TimeProvider clock)
+    : BaseRepository(repository), IPublicReleaseService
 {
     private const int MaxWords = 8;
 
@@ -45,6 +47,19 @@ public sealed class PublicReleaseService(IRepository repository, TimeProvider cl
             .Select(e => new PublicContactDto(e.Name, e.City, e.Phone))
             .SingleOrDefaultAsync(ct);
         return ApiResponse<PublicReleasePageDto>.Ok(new PublicReleasePageDto(Release: null, contact));
+    }
+
+    public async Task<ApiResponse> CountAsync(string code, PageCountKind kind, CancellationToken ct)
+    {
+        // Le personnel qui vérifie un avis n'est pas son public.
+        if (currentUser.ActorId is null
+            && await Visible().Where(v => v.Case.PublicCode == code).Select(v => new { v.EstablishmentId, v.CaseId }).SingleOrDefaultAsync(ct)
+                is { } online)
+        {
+            await counter.AddAsync(online.EstablishmentId, online.CaseId, CameroonTime.Today(clock), kind, ct);
+        }
+
+        return ApiResponse.Ok();
     }
 
     public async Task<ApiResponse<IReadOnlyList<PublicEstablishmentDto>>> ListEstablishmentsAsync(CancellationToken ct)

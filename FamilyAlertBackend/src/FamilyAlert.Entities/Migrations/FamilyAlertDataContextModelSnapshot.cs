@@ -314,6 +314,10 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnName("case_type_id")
                         .HasAnnotation("FamilyAlert:AuditedValue", true);
 
+                    b.Property<DateTimeOffset?>("CheckedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("checked_at");
+
                     b.Property<string>("Circumstance")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
@@ -774,6 +778,13 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnName("phone")
                         .HasAnnotation("FamilyAlert:AuditedValue", true);
 
+                    b.Property<int>("QuietDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(7)
+                        .HasColumnName("quiet_days")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
                     b.Property<string>("Region")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1071,6 +1082,66 @@ namespace FamilyAlert.Entities.Migrations
                         .HasDatabaseName("ix_notifications_release_id");
 
                     b.ToTable("notifications", (string)null);
+
+                    b.HasAnnotation("FamilyAlert:NoAudit", true);
+                });
+
+            modelBuilder.Entity("FamilyAlert.Entities.Data.PageCounter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("case_id");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("integer")
+                        .HasColumnName("count");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<Guid>("EstablishmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("establishment_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_page_counters");
+
+                    b.HasIndex("EstablishmentId", "Day")
+                        .HasDatabaseName("ix_page_counters_establishment_id_day");
+
+                    b.HasIndex("CaseId", "Day", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ix_page_counters_case_id_day_kind");
+
+                    b.ToTable("page_counters", (string)null);
 
                     b.HasAnnotation("FamilyAlert:NoAudit", true);
                 });
@@ -1703,6 +1774,25 @@ namespace FamilyAlert.Entities.Migrations
                     b.Navigation("Recipient");
 
                     b.Navigation("Release");
+                });
+
+            modelBuilder.Entity("FamilyAlert.Entities.Data.PageCounter", b =>
+                {
+                    b.HasOne("FamilyAlert.Entities.Data.Case", "Case")
+                        .WithMany()
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_counters_cases_case_id");
+
+                    b.HasOne("FamilyAlert.Entities.Data.Establishment", null)
+                        .WithMany()
+                        .HasForeignKey("EstablishmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_page_counters_establishments_establishment_id");
+
+                    b.Navigation("Case");
                 });
 
             modelBuilder.Entity("FamilyAlert.Entities.Data.Publication", b =>

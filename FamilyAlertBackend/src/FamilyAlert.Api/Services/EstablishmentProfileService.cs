@@ -27,6 +27,7 @@ public sealed class EstablishmentProfileService(IRepository repository, ICurrent
         establishment.Phone = PhoneNumbers.Normalize(request.Phone)!;
         establishment.Email = AccountService.Normalize(request.Email);
         establishment.AllowsSelfApproval = request.AllowsSelfApproval;
+        establishment.QuietDays = request.QuietDays;
         return await Repository.SaveAsync(ct) == SaveOutcome.Saved ? ApiResponse.Ok() : ApiResponse.Fail(CommonErrorCodes.ConcurrentUpdate);
     }
 }

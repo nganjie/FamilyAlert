@@ -27,6 +27,7 @@ public sealed class EstablishmentConfiguration : IEntityTypeConfiguration<Establ
         builder.Property(e => e.ApplicantEmail).HasMaxLength(254);
         builder.Property(e => e.AllowsSelfApproval).HasAuditedValue();
         builder.Property(e => e.MediaMessage).HasMaxLength(ChannelLimits.MediaMessage).HasAuditedValue();
+        builder.Property(e => e.QuietDays).HasDefaultValue(EstablishmentLimits.DefaultQuietDays).HasAuditedValue();
         builder.Property(e => e.RightsRevision).HasNoAudit();
         builder.HasIndex(e => new { e.Status, e.CreatedAt });
     }

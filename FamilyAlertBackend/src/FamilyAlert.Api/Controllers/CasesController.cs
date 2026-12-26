@@ -104,6 +104,12 @@ public sealed class CasesController(
     public async Task<IActionResult> Resume(Guid id, CancellationToken ct)
         => (await stages.ResumeAsync(id, ct)).ToResult();
 
+    [HttpPost("{id:guid}/still-current")]
+    [RequirePermission(Permission.CloseCases)]
+    [ProducesResponseType<ApiResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ConfirmCurrent(Guid id, CancellationToken ct)
+        => (await stages.ConfirmCurrentAsync(id, ct)).ToResult();
+
     [HttpGet("{id:guid}/feedbacks")]
     [RequirePermission(Permission.ReadCases)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<FeedbackDto>>>(StatusCodes.Status200OK)]

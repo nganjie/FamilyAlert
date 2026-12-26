@@ -2,6 +2,13 @@ using System.ComponentModel.DataAnnotations;
 
 namespace FamilyAlert.Models;
 
+public static class EstablishmentLimits
+{
+    public const int DefaultQuietDays = 7;
+    public const int MinQuietDays = 2;
+    public const int MaxQuietDays = 90;
+}
+
 /// <param name="Website">Champ piège, invisible à l'écran : seul un robot le remplit.</param>
 public sealed record EstablishmentRequest(
     [Required, StringLength(150, MinimumLength = 3)] string Name,
@@ -58,7 +65,7 @@ public sealed record ActivationDto(Guid AccountId, string ActivationLink, bool E
 /// <summary>Vue de l'établissement sur lui-même. Nom et type ont été vérifiés : seul le superadmin les modifie.</summary>
 public sealed record EstablishmentProfileDto(
     Guid Id, string Name, EstablishmentType Type, Region Region, string City, string? Address, string Phone, string Email,
-    bool AllowsSelfApproval, uint Version);
+    bool AllowsSelfApproval, int QuietDays, uint Version);
 
 public sealed record UpdateEstablishmentProfileRequest(
     Region Region,
@@ -67,4 +74,5 @@ public sealed record UpdateEstablishmentProfileRequest(
     [Required, EmailAddress, StringLength(254)] string Email,
     bool AllowsSelfApproval,
     uint Version,
-    [StringLength(250)] string? Address = null);
+    [StringLength(250)] string? Address = null,
+    [Range(EstablishmentLimits.MinQuietDays, EstablishmentLimits.MaxQuietDays)] int QuietDays = EstablishmentLimits.DefaultQuietDays);
