@@ -369,6 +369,31 @@ public sealed class ChannelTests(TestDatabaseFixture database) : IClassFixture<T
         (await ChannelsAsync(team, first.Id)).Publications.ShouldAllBe(p => !p.IsToRemove);
     }
 
+    /// <summary>La nouvelle version n'est jamais arrivée : le média doit au moins arrêter l'ancienne.</summary>
+    [Fact]
+    public async Task NewVersion_FailedAtMedia_StillAllowsStop()
+    {
+        var team = await TeamAsync("a@media.test");
+        var first = await team.ApproveNewAsync();
+        await PublishWithMediaAsync(team, first.Id);
+        await team.SendToMediaAsync();
+        var edited = ReviewTeam.Read<CaseDetailDto>(await team.SaveAsync(await ReviewTeam.GetAsync(team.EditorClient, first.Id), 41));
+        await team.SubmitAsync(edited);
+        await ReviewTeam.ApproveAsync(team.FirstClient, first.Id, 2);
+        await team.PublishAsync(first.Id, 2);
+        await SendToAsync(team, first.Id, (await ChannelsAsync(team, first.Id)).Media.Single().Id);
+        await using (var context = database.CreateContext(team.Hospital.Id, api.Factory.Clock))
+        {
+            await context.Set<Publication>().Where(p => p.State == DeliveryState.Pending).ExecuteUpdateAsync(
+                s => s.SetProperty(p => p.State, DeliveryState.Failed).SetProperty(p => p.NextAttemptAt, (DateTimeOffset?)null), Ct);
+        }
+
+        await PostAsync(team, first.Id, "/media-stop");
+        await team.SendToMediaAsync();
+
+        api.Factory.Emails.To("a@media.test")[^1].Subject.ShouldContain("ne plus diffuser");
+    }
+
     public ValueTask DisposeAsync() => api.DisposeAsync();
 
     private static string Route(Guid id) => $"/api/cases/{id}/publications";

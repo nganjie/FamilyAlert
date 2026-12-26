@@ -1,0 +1,230 @@
+@if (online() || publications().length > 0 || loading.error()) {
+  <section class="card">
+    <h2>Diffusion</h2>
+    <fa-page-state [task]="loading" (retry)="load()" />
+    @if (acting.error(); as message) {
+      <fa-error [text]="message" />
+    }
+
+    @if (toRemove().length > 0) {
+      <div class="message" data-tone="coral">
+        <svg faIcon="triangle-alert"></svg>
+        <div class="removals">
+          <p>
+            {{
+              online()
+                ? "L'avis a changé. L'ancienne version circule encore :"
+                : "L'avis n'est plus en cours, mais il circule encore :"
+            }}
+          </p>
+          <ul class="rows">
+            @for (item of toRemove(); track item.id) {
+              <li>
+                <span class="place">
+                  <strong>{{ placeOf(item) }}</strong>
+                  <small>
+                    Avis n° {{ item.version_number }}, {{ item.at | date: 'd MMMM y' }}
+                    @if (item.removal === 'pending') {
+                      · consigne en cours d'envoi
+                    } @else if (item.removal === 'failed') {
+                      · consigne non envoyée
+                    }
+                  </small>
+                </span>
+                @if (canPublish()) {
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    [disabled]="acting.running()"
+                    (click)="remove(item)"
+                  >
+                    <svg faIcon="check"></svg>C'est retiré<span class="sr-only">
+                      : {{ placeOf(item) }}</span
+                    >
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+          @if (canPublish() && canWarnMedia()) {
+            <button
+              type="button"
+              class="btn"
+              [disabled]="acting.running()"
+              [attr.aria-busy]="acting.running()"
+              (click)="warnMedia()"
+            >
+              <svg faIcon="mail"></svg>Prévenir les médias
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    @if (online() && loading.value()) {
+      <ul class="rows channels">
+        <li>
+          <span class="icon-tile" data-tone="teal"><svg faIcon="printer"></svg></span>
+          <div>
+            <h3>Affiche</h3>
+            @if (places().poster; as done) {
+              <p class="muted">
+                Affichée le {{ done.at | date: 'd MMMM y' }}{{ done.by ? ' par ' + done.by : '' }}
+              </p>
+            } @else {
+              <p class="muted">Page A4 avec un QR code vers l'avis</p>
+            }
+            <div class="links">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                [disabled]="acting.running()"
+                (click)="download()"
+              >
+                <svg faIcon="download"></svg>Télécharger l'affiche
+              </button>
+              @if (canPublish() && !places().poster) {
+                <button
+                  type="button"
+                  class="btn btn-ghost"
+                  [disabled]="acting.running()"
+                  (click)="confirm('poster')"
+                >
+                  <svg faIcon="check"></svg>C'est affiché
+                </button>
+              }
+            </div>
+          </div>
+        </li>
+        <li>
+          <span class="icon-tile" data-tone="sky"><svg faIcon="message-circle"></svg></span>
+          <div>
+            <h3>WhatsApp</h3>
+            @if (places().whatsapp; as done) {
+              <p class="muted">
+                Partagé le {{ done.at | date: 'd MMMM y' }}{{ done.by ? ' par ' + done.by : '' }}
+              </p>
+            } @else {
+              <p class="muted">Le texte de l'avis et son lien</p>
+            }
+            @if (canPublish()) {
+              <div class="links">
+                <a class="btn btn-secondary" [href]="whatsapp()" target="_blank" rel="noopener">
+                  <svg faIcon="share-2"></svg>Partager sur WhatsApp
+                </a>
+                @if (!places().whatsapp) {
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    [disabled]="acting.running()"
+                    (click)="confirm('whatsapp')"
+                  >
+                    <svg faIcon="check"></svg>C'est partagé
+                  </button>
+                }
+              </div>
+            }
+          </div>
+        </li>
+        <li>
+          <span class="icon-tile" data-tone="amber"><svg faIcon="radio"></svg></span>
+          <div>
+            <h3>Médias</h3>
+            @if (sent().length > 0) {
+              <ul class="rows">
+                @for (item of sent(); track item.id) {
+                  <li>
+                    <span class="place">
+                      <strong>{{ item.media_name }}</strong>
+                      <small>
+                        {{ item.at | date: "d MMMM y 'à' HH:mm"
+                        }}{{ item.by ? ' · ' + item.by : '' }}
+                      </small>
+                    </span>
+                    <span class="pill" [attr.data-tone]="tones[item.state]">{{
+                      labels[item.state]
+                    }}</span>
+                    @if (item.is_failed && canPublish()) {
+                      <span class="links">
+                        <button
+                          type="button"
+                          class="btn btn-secondary"
+                          [disabled]="acting.running()"
+                          (click)="retry(item)"
+                        >
+                          <svg faIcon="refresh-cw"></svg>Réessayer
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-ghost"
+                          [disabled]="acting.running()"
+                          (click)="remove(item)"
+                        >
+                          Ignorer
+                        </button>
+                      </span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            @if (available().length > 0) {
+              <form class="media" (submit)="$event.preventDefault(); send()">
+                <fieldset aria-label="Médias à qui envoyer l'avis">
+                  @for (contact of available(); track contact.id) {
+                    <label class="choice">
+                      <input
+                        type="checkbox"
+                        [checked]="chosen().has(contact.id)"
+                        (change)="toggle(contact.id)"
+                      />
+                      <span>{{ contact.name }}</span>
+                    </label>
+                  }
+                </fieldset>
+                <button
+                  type="submit"
+                  class="btn btn-secondary"
+                  [disabled]="acting.running() || chosen().size === 0"
+                >
+                  <svg faIcon="send"></svg>Envoyer par e-mail
+                </button>
+              </form>
+            } @else if (canPublish() && media().length === 0) {
+              @if (auth.can('administer')) {
+                <a class="with-icon" routerLink="/espace/reglages/medias">
+                  <svg faIcon="plus"></svg>Ajouter un média
+                </a>
+              } @else {
+                <p class="muted">
+                  Aucun média enregistré. Votre administrateur peut en ajouter dans les réglages.
+                </p>
+              }
+            } @else if (sent().length === 0) {
+              <p class="muted">Avis non envoyé aux médias</p>
+            }
+          </div>
+        </li>
+      </ul>
+    }
+
+    @if (removed().length > 0) {
+      <details>
+        <summary>Voir les retraits ({{ removed().length }})</summary>
+        <ul class="rows">
+          @for (item of removed(); track item.id) {
+            <li>
+              <span class="place">
+                <strong>{{ placeOf(item) }}</strong>
+                <small>
+                  Avis n° {{ item.version_number }}, retiré le
+                  {{ item.removed_at | date: 'd MMMM y' }}
+                </small>
+              </span>
+            </li>
+          }
+        </ul>
+      </details>
+    }
+  </section>
+}

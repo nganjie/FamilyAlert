@@ -65,7 +65,7 @@
   <fa-confirm
     question="Publier cet avis ?"
     action="Publier l'avis"
-    [isBusy]="acting.running()"
+    [isBusy]="acting.running() || media.running()"
     (confirmed)="publish()"
     (cancelled)="dialog.set(null)"
   >
@@ -85,6 +85,24 @@
           : 'Il sera visible aussitôt par tous, sans compte, et pourra apparaître dans les moteurs de recherche.'
       }}
     </p>
+    @if (media.error()) {
+      <p class="muted">
+        La liste des médias n'a pas pu être chargée. Vous pourrez leur envoyer l'avis après sa
+        publication.
+      </p>
+    } @else if (mediaNames()) {
+      <label class="choice">
+        <input
+          type="checkbox"
+          [checked]="sendsToMedia()"
+          (change)="sendsToMedia.set(!sendsToMedia())"
+        />
+        <span class="names">
+          Envoyer aussi aux médias
+          <small>{{ mediaNames() }}</small>
+        </span>
+      </label>
+    }
     @if (acting.error(); as message) {
       <fa-error [text]="message" />
     }

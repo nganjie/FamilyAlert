@@ -85,7 +85,7 @@ public sealed class ChannelService(
             return Fail(MediaContactErrorCodes.NotFound);
         }
 
-        var served = await ListServedAsync(online.Id, ct);
+        var served = await ListServed(online.Id).Select(p => p.MediaEmail!).ToListAsync(ct);
         Prepare(caseId, online.Id, contacts.Where(m => !served.Contains(m.Email)));
         return await FinishAsync(caseId, ct);
     }
@@ -141,7 +141,9 @@ public sealed class ChannelService(
     public async Task<ApiResponse<CaseChannelsDto>> StopMediaAsync(Guid caseId, CancellationToken ct)
     {
         // Un média qui a reçu la version en ligne, ou va la recevoir, ne reçoit pas une consigne contraire.
-        var served = await FindOnlineAsync(caseId, ct) is { } online ? await ListServedAsync(online.Id, ct) : [];
+        var served = await FindOnlineAsync(caseId, ct) is { } online
+            ? await ListServed(online.Id).Where(p => p.State != DeliveryState.Failed).Select(p => p.MediaEmail!).ToListAsync(ct)
+            : [];
         var publications = await Repository.Track<Publication>()
             .ToRemove()
             .Where(p => p.CaseId == caseId && p.Channel == Channel.Media && p.RemovalState != DeliveryState.Pending)
@@ -193,12 +195,8 @@ public sealed class ChannelService(
             .Select(v => new Online(v.Id, v.Content, v.Case.CaseType.Family, v.PublishedAt!.Value, v.Case.PublicCode!))
             .SingleOrDefaultAsync(ct);
 
-    private Task<List<string>> ListServedAsync(Guid releaseId, CancellationToken ct)
-        => Repository.Query<Publication>()
-            .Current()
-            .Where(p => p.ReleaseId == releaseId && p.Channel == Channel.Media)
-            .Select(p => p.MediaEmail!)
-            .ToListAsync(ct);
+    private IQueryable<Publication> ListServed(Guid releaseId)
+        => Repository.Query<Publication>().Current().Where(p => p.ReleaseId == releaseId && p.Channel == Channel.Media);
 
     private async Task<IReadOnlyList<MediaChoiceDto>> ListMediaAsync(Guid caseId, CancellationToken ct)
         => currentUser.Has(Permission.PublishReleases)

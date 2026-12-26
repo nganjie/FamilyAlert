@@ -63,8 +63,10 @@ export class CasesApi {
     return this.api.post(`/cases/${id}/releases/${number}/return`, { reason, comment });
   }
 
-  publish(id: string, number: number): Promise<CaseDetail> {
-    return this.api.post(`/cases/${id}/releases/${number}/publish`);
+  publish(id: string, number: number, sendToMedia: boolean): Promise<CaseDetail> {
+    return this.api.post(`/cases/${id}/releases/${number}/publish`, {
+      send_to_media: sendToMedia,
+    });
   }
 
   withdraw(

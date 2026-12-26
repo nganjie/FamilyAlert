@@ -15,6 +15,8 @@ import { releaseUrl } from '../../../shared/release-url';
 import { ToastService } from '../../../shared/toast-service';
 import { CaseDetail, WITHDRAWAL_REASONS, WithdrawalReason } from '../../data-access/cases';
 import { CasesApi } from '../../data-access/cases-api';
+import { ChannelsApi } from '../../data-access/channels-api';
+import { MediaChoice } from '../../data-access/channels';
 import { ToDoService } from '../../data-access/to-do-service';
 
 /** Refus qui signifient que l'état affiché est dépassé. */
@@ -36,6 +38,7 @@ const OUTDATED = [
 })
 export class CasePublication {
   private readonly api = inject(CasesApi);
+  private readonly channels = inject(ChannelsApi);
   private readonly toast = inject(ToastService);
   private readonly toDo = inject(ToDoService);
 
@@ -48,6 +51,11 @@ export class CasePublication {
   );
   protected readonly acting = new Task();
   protected readonly dialog = signal<'publish' | 'withdraw' | null>(null);
+  protected readonly media = new Task<MediaChoice[]>();
+  protected readonly sendsToMedia = signal(true);
+  protected readonly mediaNames = computed(() =>
+    (this.media.value() ?? []).map((m) => m.name).join(', '),
+  );
   protected readonly missing = signal<'reason' | 'comment' | null>(null);
   protected readonly form = inject(NonNullableFormBuilder).group({
     reason: '' as WithdrawalReason | '',
@@ -69,6 +77,11 @@ export class CasePublication {
     this.missing.set(null);
     this.form.reset();
     this.dialog.set(dialog);
+    if (dialog === 'publish') {
+      this.sendsToMedia.set(true);
+      this.media.reset();
+      void this.media.run(async () => (await this.channels.get(this.detail().id)).media);
+    }
   }
 
   protected async copy(): Promise<void> {
@@ -78,7 +91,11 @@ export class CasePublication {
 
   protected publish(): Promise<void> {
     const { id, versions } = this.detail();
-    return this.act(() => this.api.publish(id, versions[0].number), 'Avis en ligne.');
+    const sendsToMedia = this.sendsToMedia() && this.mediaNames() !== '';
+    return this.act(
+      () => this.api.publish(id, versions[0].number, sendsToMedia),
+      sendsToMedia ? "Avis en ligne. E-mails aux médias en cours d'envoi." : 'Avis en ligne.',
+    );
   }
 
   protected async withdraw(): Promise<void> {

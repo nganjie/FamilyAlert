@@ -1,0 +1,23 @@
+@use 'ds';
+
+:host {
+  display: grid;
+  gap: ds.space(20);
+}
+
+.list > li {
+  padding: ds.space(16) 0;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(8) ds.space(12);
+  align-items: center;
+
+  > div:not(.actions) {
+    flex: 1 1 12rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

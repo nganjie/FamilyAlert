@@ -28,6 +28,7 @@ describe('Cadre des espaces connectés', () => {
       to_approve: list(toApprove),
       to_correct: list(toCorrect),
       to_publish: list(0),
+      to_check: list(0),
       feedback: { total: 0, feedbacks: [] },
     });
     TestBed.configureTestingModule({

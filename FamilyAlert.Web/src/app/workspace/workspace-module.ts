@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { SharedModule } from '../shared/shared-module';
 import { AccountPage } from './pages/account/account-page';
 import { CaseAlerts } from './pages/cases/case-alerts';
+import { CaseChannelsPanel } from './pages/cases/case-channels';
 import { CasePage } from './pages/cases/case-page';
 import { CasePublication } from './pages/cases/case-publication';
 import { CaseRows } from './pages/cases/case-rows';
@@ -16,6 +17,7 @@ import { CaseStagePanel } from './pages/cases/case-stage';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
 import { EstablishmentSettings } from './pages/settings/establishment-settings';
+import { MediaSettings } from './pages/settings/media-settings';
 import { RolesSettings } from './pages/settings/roles-settings';
 import { SettingsPage } from './pages/settings/settings-page';
 import { UserForm } from './pages/settings/user-form';
@@ -29,6 +31,7 @@ import { WorkspaceRoutingModule } from './workspace-routing-module';
     CallFormPage,
     CallsPage,
     CaseAlerts,
+    CaseChannelsPanel,
     CasePage,
     CasePublication,
     CaseRows,
@@ -39,6 +42,7 @@ import { WorkspaceRoutingModule } from './workspace-routing-module';
     CaseTypesSettings,
     EstablishmentSettings,
     FeedbackList,
+    MediaSettings,
     ReviewPage,
     RolesSettings,
     SettingsPage,

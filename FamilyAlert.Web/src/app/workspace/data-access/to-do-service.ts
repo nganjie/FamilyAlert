@@ -11,7 +11,9 @@ export class ToDoService {
   readonly loading = new Task<ToDo>();
   readonly count = computed(() => {
     const toDo = this.loading.value();
-    return toDo ? toDo.to_approve.total + toDo.to_correct.total + toDo.to_publish.total : 0;
+    return toDo
+      ? toDo.to_approve.total + toDo.to_correct.total + toDo.to_publish.total + toDo.to_check.total
+      : 0;
   });
 
   readonly calls = computed(() => this.loading.value()?.feedback.total ?? 0);

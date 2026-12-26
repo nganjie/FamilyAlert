@@ -140,6 +140,14 @@ export class WorkspaceHomePage {
             tone: 'sky',
             step: undefined,
           },
+          {
+            ...value.to_check,
+            title: 'Diffusion à vérifier',
+            detail: 'Envoi en échec, ou avis à retirer',
+            icon: 'radio' as const,
+            tone: 'coral',
+            step: undefined,
+          },
         ].filter((list) => list.total > 0)
       : [];
   });
@@ -170,6 +178,13 @@ export class WorkspaceHomePage {
             detail: 'Choisir les situations, les informations et le texte des avis',
             icon: 'clipboard-list' as const,
             tone: 'amber',
+          },
+          {
+            path: '/espace/reglages/medias',
+            label: 'Médias',
+            detail: 'Radios et journaux qui reçoivent vos avis',
+            icon: 'radio' as const,
+            tone: 'sky',
           },
           {
             path: '/espace/reglages/etablissement',

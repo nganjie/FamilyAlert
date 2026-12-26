@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -31,6 +31,21 @@ export class ApiClient {
     return this.read(this.http.put<ApiResponse<T>>(environment.apiBaseUrl + path, body));
   }
 
+  delete(path: string): Promise<void> {
+    return this.read(this.http.delete<ApiResponse<void>>(environment.apiBaseUrl + path));
+  }
+
+  /** Fichier produit par l'API. Un refus arrive en JSON, comme partout. */
+  async download(path: string): Promise<Blob> {
+    try {
+      return await firstValueFrom(
+        this.http.get(environment.apiBaseUrl + path, { responseType: 'blob' }),
+      );
+    } catch (error) {
+      throw ApiError.from(await withReadableBody(error));
+    }
+  }
+
   private async read<T>(request: Observable<ApiResponse<T>>): Promise<T> {
     try {
       return (await firstValueFrom(request)).data as T;
@@ -38,4 +53,24 @@ export class ApiClient {
       throw ApiError.from(error);
     }
   }
+}
+
+/** Pour un fichier, le navigateur livre aussi l'erreur sous forme de fichier. */
+async function withReadableBody(error: unknown): Promise<unknown> {
+  if (!(error instanceof HttpErrorResponse) || !(error.error instanceof Blob)) {
+    return error;
+  }
+
+  const { headers, status, statusText, url } = error;
+  const body: unknown = await error.error
+    .text()
+    .then((text) => JSON.parse(text) as unknown)
+    .catch(() => null);
+  return new HttpErrorResponse({
+    error: body,
+    headers,
+    status,
+    statusText,
+    url: url ?? undefined,
+  });
 }
