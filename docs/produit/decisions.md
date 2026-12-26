@@ -20,6 +20,7 @@ Décisions du propriétaire prises après la version 1.4 des documents d'analyse
 | P-12 | 2026-12-26 | Dossiers et avis | Référence `HL-2026-0142`. Le texte suit la fiche tant qu'il n'est pas ajusté à la main. L'envoi est refusé si le texte ajusté contient la valeur d'un champ interne ou un numéro de téléphone ; le validateur sait que le texte a été ajusté. Un avis envoyé peut être repris tant qu'il n'est pas décidé | Tranche O-04 ; précise DA-02 §4.1 et DA-03 §3.3 |
 | P-13 | 2026-12-26 | Validation | Un seul niveau de validation. L'auteur ne valide pas son avis, sauf si l'administrateur l'autorise ; le dossier l'indique alors. Motif obligatoire pour un retour. Un avis approuvé fige la fiche ; le reprendre annule l'approbation. Notifications : « À faire » dans l'application et e-mail, avec une relance après 2 heures, sans donnée de patient | Tranche O-03 ; précise P-12, DA-02 §4.2 et §8 |
 | P-14 | 2026-12-26 | Publication | Adresse `/avis/{code}`, au code tiré au hasard et gardé d'une version à l'autre. Un avis en ligne reste visible pendant la correction ; retirer un avis exige un motif. Les avis d'un établissement suspendu ne sont plus visibles. Le portail filtre par situation, vivante ou décédée, et non par type de cas | Précise P-07, DA-02 §4.3, §4.6 et §4.9, RP-11 |
+| P-15 | 2026-12-26 | Retours et clôture | Un retour concluant propose la clôture, sans jamais la décider. Un dossier est actif, suspendu ou clôturé ; il reste actif si son avis est retiré. La suspension masque l'avis, la reprise le remet en ligne avec le même texte. La clôture retire l'avis ; après une réouverture, il repasse par la validation. Les coordonnées d'un appelant s'affichent à la demande, et chaque consultation est journalisée | Tranche O-05 et O-06, précise P-08, DA-02 §4.4, §4.5 et §4.11, DA-03 §5 |
 
 ## Conséquences acceptées
 
@@ -39,8 +40,6 @@ Points relevés à la lecture des DA. Chacun sera réglé dans la spec indiquée
 | # | Point | Spec |
 | --- | --- | --- |
 | O-01 | Nombre de validateurs, délais, matériel, canaux réels : questions Q1 à Q10 de DA-01 | avant `mise-en-ligne`. Les types et les textes fournis sont une proposition, à relire par l'établissement pilote |
-| O-05 | Un retour « Concluant » laisse le dossier à « Diffusé » : faut-il proposer la clôture ? | `retours-cloture` |
-| O-06 | Statut d'un dossier dont toutes les diffusions sont retirées, et statut à la reprise après suspension | `retours-cloture` |
 | O-07 | Durée de conservation des dossiers et des coordonnées ; hébergement ; conformité à la loi n° 2024/017 | avant `mise-en-ligne` |
 | O-08 | Score rapporté aux seuls critères comparables : deux inconnus du même âge, au même endroit et à la même période, dépassent le seuil de 60 avec 35 points sur 40 | `moteur-correspondance` |
 | O-09 | Un cas au-dessus du seuil mais au-delà de la limite de 3 propositions n'est plus réexaminé s'il n'est pas modifié | `moteur-correspondance` |

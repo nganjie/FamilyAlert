@@ -8,6 +8,8 @@ import { Permission } from '../../../core/auth/models';
 import { ME } from '../../../core/auth/testing';
 import { CaseDetail, PersonInfo, Publication, ReleaseVersion } from '../../data-access/cases';
 import { CasesApi } from '../../data-access/cases-api';
+import { Feedback } from '../../data-access/feedbacks';
+import { FeedbacksApi } from '../../data-access/feedbacks-api';
 import { WorkspaceModule } from '../../workspace-module';
 import { CasePage } from './case-page';
 
@@ -64,6 +66,9 @@ const APPROVED: CaseDetail = {
   public_code: null,
   online_version: null,
   is_unchanged: false,
+  stage: 'active',
+  closure_reasons: ['relatives_found'],
+  events: [],
   versions: [VERSION],
   created_at: '2026-01-01T00:00:00Z',
   created_by: null,
@@ -87,10 +92,27 @@ const ALL: Permission[] = [
   'withdraw_publications',
 ];
 
+const INFO = {
+  id: 'f1',
+  case: {},
+  channel: 'public_form',
+  relationship: 'neighbour',
+  summary: 'Message fictif',
+  follow_up: null,
+  status: 'new',
+  note: null,
+  has_contact: true,
+  created_at: '2026-01-05T00:00:00Z',
+  created_by: null,
+  updated_at: '2026-01-05T00:00:00Z',
+  updated_by: null,
+  version: 7,
+} as unknown as Feedback;
+
 describe('CasePage', () => {
   beforeEach(stubDialog);
 
-  async function open(detail: CaseDetail, permissions = ALL) {
+  async function open(detail: CaseDetail, permissions = ALL, received: Feedback[] = []) {
     const api = {
       get: vi.fn().mockResolvedValue(detail),
       publish: vi.fn().mockResolvedValue(ONLINE),
@@ -100,13 +122,22 @@ describe('CasePage', () => {
         online_version: null,
         is_unchanged: false,
       }),
+      close: vi.fn(),
+      suspend: vi.fn(),
+      resume: vi.fn(),
       toDo: vi.fn().mockResolvedValue({}),
+    };
+    const feedbacks = {
+      list: vi.fn().mockResolvedValue(received),
+      handle: vi.fn().mockResolvedValue(received[0]),
+      contact: vi.fn().mockResolvedValue({ name: 'Visiteur fictif', phone: '+237600000002' }),
     };
     TestBed.configureTestingModule({
       imports: [WorkspaceModule],
       providers: [
         provideRouter([]),
         { provide: CasesApi, useValue: api },
+        { provide: FeedbacksApi, useValue: feedbacks },
         {
           provide: AuthService,
           useValue: { me: signal(ME), can: (p: Permission) => permissions.includes(p) },
@@ -128,7 +159,7 @@ describe('CasePage', () => {
     };
     const choose = (reason: string) =>
       [...page.querySelectorAll('label')].find((l) => l.textContent.trim() === reason)!.click();
-    return { api, page, button, click, choose };
+    return { api, feedbacks, page, button, click, choose };
   }
 
   it('publie après confirmation, puis donne le lien public', async () => {
@@ -203,5 +234,113 @@ describe('CasePage', () => {
     expect(changed.button('Envoyer pour validation')).toBeDefined();
     expect(changed.page.textContent).toContain('Prochaine version');
     expect(changed.page.textContent).toContain('La fiche a changé');
+  });
+
+  it('clôture avec un motif du type de cas, et prévient des informations à traiter', async () => {
+    const closed: CaseDetail = {
+      ...ONLINE,
+      status: 'withdrawn',
+      online_version: null,
+      stage: 'closed',
+      events: [
+        {
+          kind: 'closed',
+          at: '2026-01-06T00:00:00Z',
+          by: 'Autrice fictive',
+          reason: 'relatives_found',
+          comment: null,
+        },
+      ],
+    };
+    const { api, page, button, click, choose } = await open(
+      ONLINE,
+      [...ALL, 'close_cases'],
+      [INFO],
+    );
+    api.close.mockResolvedValue(closed);
+    await click('Clôturer…');
+    expect(page.querySelector('dialog')!.textContent).toContain('reste à traiter');
+    await click('Clôturer le dossier');
+    expect(page.querySelector('dialog')!.textContent).toContain('Choisissez un motif.');
+    choose('Autre motif');
+    await click('Clôturer le dossier');
+    expect(page.querySelector('dialog')!.textContent).toContain('Expliquez pourquoi.');
+    expect(api.close).not.toHaveBeenCalled();
+
+    choose('Des proches se sont manifestés');
+    await click('Clôturer le dossier');
+
+    expect(api.close).toHaveBeenCalledExactlyOnceWith('c1', 'relatives_found', null);
+    expect(page.querySelector('dialog')).toBeNull();
+    expect(page.textContent).toContain('Dossier clôturé');
+    expect(page.querySelector('.history li')!.textContent).toContain('Dossier clôturé');
+    expect(button('Rouvrir…')).toBeDefined();
+    expect(button('Modifier la fiche')).toBeUndefined();
+  });
+
+  it("suspend avec une explication, et ne dit plus que l'avis est visible", async () => {
+    const { api, page, click } = await open(ONLINE, [...ALL, 'close_cases']);
+    api.suspend.mockResolvedValue({
+      ...ONLINE,
+      stage: 'suspended',
+      events: [
+        {
+          kind: 'suspended',
+          at: '2026-01-06T00:00:00Z',
+          by: null,
+          reason: null,
+          comment: 'Raison',
+        },
+      ],
+    });
+    await click('Suspendre…');
+    await click('Suspendre le dossier');
+    expect(api.suspend).not.toHaveBeenCalled();
+    const comment = page.querySelector<HTMLTextAreaElement>('#stage-comment')!;
+    comment.value = ' Raison ';
+    comment.dispatchEvent(new Event('input'));
+    await click('Suspendre le dossier');
+
+    expect(api.suspend).toHaveBeenCalledExactlyOnceWith('c1', 'Raison');
+    expect(page.textContent).toContain("Le public ne voit plus l'avis.");
+    expect(page.textContent).not.toContain("Le public voit l'avis");
+  });
+
+  it("propose la clôture après une information concluante, sans l'imposer", async () => {
+    const conclusive: Feedback = { ...INFO, status: 'conclusive' };
+    const allowed = await open(ONLINE, [...ALL, 'close_cases'], [conclusive]);
+    expect(allowed.page.textContent).toContain('Une information est concluante');
+    expect(allowed.api.close).not.toHaveBeenCalled();
+    TestBed.resetTestingModule();
+    const reader = await open(ONLINE, ['read_cases'], [conclusive]);
+    expect(reader.page.textContent).not.toContain('Une information est concluante');
+    expect(reader.button('Clôturer…')).toBeUndefined();
+  });
+
+  it('montre les coordonnées seulement à la demande, et enregistre la suite', async () => {
+    const can: Permission[] = ['record_feedback', 'view_caller_contacts'];
+    const { feedbacks, page, click } = await open(ONLINE, can, [INFO]);
+    expect(page.textContent).toContain('Message fictif');
+    expect(feedbacks.contact).not.toHaveBeenCalled();
+    await click('Voir les coordonnées');
+    expect(page.querySelector('a[href="tel:+237600000002"]')).not.toBeNull();
+
+    await click('Traiter…');
+    [...page.querySelectorAll('label')]
+      .find((l) => l.textContent.trim().startsWith('Non concluant'))!
+      .click();
+    await click('Enregistrer');
+
+    expect(feedbacks.handle).toHaveBeenCalledExactlyOnceWith('f1', {
+      status: 'inconclusive',
+      follow_up: 'call_back',
+      note: null,
+      version: 7,
+    });
+    expect(feedbacks.list).toHaveBeenCalledTimes(2);
+    TestBed.resetTestingModule();
+    const reader = await open(ONLINE, ['read_cases'], [INFO]);
+    expect(reader.button('Voir les coordonnées')).toBeUndefined();
+    expect(reader.button('Traiter…')).toBeUndefined();
   });
 });

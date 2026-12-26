@@ -1,7 +1,15 @@
 import { formatDate } from '@angular/common';
 import { NoticeContent } from '../../shared/components/notice';
 import { Tone } from '../../shared/tone';
-import { CaseFamily, DictionaryField, FIELD_LABELS, ReleaseText } from './case-types';
+import {
+  CaseFamily,
+  ClosureReason,
+  DictionaryField,
+  FIELD_LABELS,
+  REASON_LABELS,
+  ReleaseText,
+} from './case-types';
+import { FeedbackToDo } from './feedbacks';
 
 export type Sex = 'male' | 'female' | 'undetermined';
 export type Circumstance =
@@ -16,6 +24,25 @@ export type ReleaseStatus =
   | 'published'
   | 'withdrawn'
   | 'recalled';
+
+export type CaseStage = 'active' | 'suspended' | 'closed';
+
+/** Suspension ou clôture d'un dossier, et leur retour en arrière. */
+export interface CaseEvent {
+  kind: 'closed' | 'reopened' | 'suspended' | 'resumed';
+  at: string;
+  by: string | null;
+  reason: ClosureReason | null;
+  comment: string | null;
+}
+
+export interface CaseCriteria {
+  q?: string;
+  status?: ReleaseStatus | '';
+  stage?: CaseStage | '';
+  offset?: number;
+  limit?: number;
+}
 
 export interface PersonInfo {
   full_name: string | null;
@@ -72,7 +99,8 @@ export interface Decision {
   is_self_approved: boolean;
 }
 
-export type WithdrawalReason = 'replaced' | 'mistake' | 'requested' | 'no_longer_needed' | 'other';
+export type WithdrawalReason =
+  'replaced' | 'mistake' | 'requested' | 'no_longer_needed' | 'other' | 'case_closed';
 
 export interface Publication {
   published_at: string;
@@ -115,6 +143,10 @@ export interface CaseDetail {
   online_version: number | null;
   /** L'avis composé par la fiche est exactement celui en ligne. */
   is_unchanged: boolean;
+  stage: CaseStage;
+  closure_reasons: ClosureReason[];
+  /** Du plus récent au plus ancien. */
+  events: CaseEvent[];
   versions: ReleaseVersion[];
   created_at: string;
   created_by: string | null;
@@ -134,6 +166,8 @@ export interface CaseListItem extends PersonSummary {
   family: CaseFamily;
   status: ReleaseStatus;
   is_online: boolean;
+  stage: CaseStage;
+  pending_feedbacks: number;
   updated_at: string;
 }
 
@@ -147,6 +181,7 @@ export interface ToDo {
   to_approve: ToDoList;
   to_correct: ToDoList;
   to_publish: ToDoList;
+  feedback: FeedbackToDo;
 }
 
 export interface SaveCaseRequest {
@@ -177,6 +212,11 @@ export const STATUS_TONES: Record<ReleaseStatus, Tone> = {
   recalled: 'neutral',
 };
 
+export const STAGE_LABELS: Record<Exclude<CaseStage, 'active'>, string> = {
+  suspended: 'Suspendu',
+  closed: 'Clôturé',
+};
+
 export const CORRECTION_REASONS: Record<CorrectionReason, string> = {
   missing_information: 'Information manquante',
   wording: 'Formulation à revoir',
@@ -190,6 +230,7 @@ export const WITHDRAWAL_REASONS: Record<WithdrawalReason, string> = {
   requested: 'Demande de la personne ou de sa famille',
   no_longer_needed: "L'avis n'est plus utile",
   other: 'Autre',
+  case_closed: 'Dossier clôturé',
 };
 
 /** Un avis envoyé ou approuvé fige la fiche. */
@@ -298,4 +339,82 @@ export function fieldValue(person: PersonInfo, field: DictionaryField): string |
     default:
       return person[field];
   }
+}
+
+export interface HistoryEntry {
+  title: string;
+  at: string;
+  by: string | null;
+  text?: string;
+  hint?: string;
+  /** Texte figé à l'envoi. */
+  sent?: ReleaseVersion;
+}
+
+const EVENT_LABELS: Record<CaseEvent['kind'], string> = {
+  closed: 'Dossier clôturé',
+  reopened: 'Dossier rouvert',
+  suspended: 'Dossier suspendu',
+  resumed: 'Dossier repris',
+};
+
+const withComment = (label: string, comment: string | null) =>
+  comment ? `${label} : ${comment}` : label;
+
+/** Tout ce qui est arrivé au dossier, du plus récent au plus ancien. */
+export function historyOf(item: CaseDetail): HistoryEntry[] {
+  const entries: HistoryEntry[] = item.events.map((event) => ({
+    title: EVENT_LABELS[event.kind],
+    at: event.at,
+    by: event.by,
+    text: event.reason
+      ? withComment(REASON_LABELS[event.reason], event.comment)
+      : (event.comment ?? undefined),
+  }));
+  for (const version of item.versions) {
+    const name = `Avis n° ${version.number}`;
+    const { publication, decision } = version;
+    if (version.ended_at) {
+      entries.push({ title: `${name} repris`, at: version.ended_at, by: version.ended_by });
+    }
+
+    if (publication?.withdrawn_at) {
+      entries.push({
+        title: `${name} retiré`,
+        at: publication.withdrawn_at,
+        by: publication.withdrawn_by,
+        text: withComment(WITHDRAWAL_REASONS[publication.reason!], publication.comment),
+      });
+    }
+
+    if (publication) {
+      entries.push({
+        title: `${name} publié`,
+        at: publication.published_at,
+        by: publication.published_by,
+      });
+    }
+
+    if (decision) {
+      entries.push({
+        title: `${name} ${decision.reason ? 'à corriger' : 'approuvé'}`,
+        at: decision.decided_at,
+        by: decision.decided_by,
+        hint: decision.is_self_approved ? "Validé par la personne qui l'a envoyé" : undefined,
+        text: decision.reason
+          ? withComment(CORRECTION_REASONS[decision.reason], decision.comment)
+          : undefined,
+      });
+    }
+
+    entries.push({
+      title: `${name} envoyé pour validation`,
+      at: version.submitted_at,
+      by: version.submitted_by,
+      sent: version,
+    });
+  }
+
+  entries.push({ title: 'Dossier ouvert', at: item.created_at, by: item.created_by });
+  return entries.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
 }

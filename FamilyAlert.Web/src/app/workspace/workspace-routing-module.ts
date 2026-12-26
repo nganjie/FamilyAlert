@@ -6,6 +6,8 @@ import { CasePage } from './pages/cases/case-page';
 import { CaseSheetPage, leaveSheetGuard } from './pages/cases/case-sheet-page';
 import { CasesPage } from './pages/cases/cases-page';
 import { ReviewPage } from './pages/cases/review-page';
+import { CallFormPage } from './pages/feedback/call-form-page';
+import { CallsPage } from './pages/feedback/calls-page';
 import { WorkspaceHomePage } from './pages/home/home-page';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
@@ -42,6 +44,20 @@ const routes: Routes = [
             component: CaseSheetPage,
             canMatch: [permissionGuard('edit_cases')],
             canDeactivate: [leaveSheetGuard],
+          },
+        ],
+      },
+      {
+        path: 'appels',
+        canMatch: [permissionGuard('read_cases')],
+        title: 'Appels — FamilyAlert',
+        children: [
+          { path: '', component: CallsPage },
+          {
+            path: 'nouveau',
+            component: CallFormPage,
+            canMatch: [permissionGuard('record_feedback')],
+            title: 'Nouvel appel — FamilyAlert',
           },
         ],
       },

@@ -26,7 +26,8 @@ Chaque notion a **un seul nom** dans le code, l'API et la base. Les tables sont 
 | Champ du dictionnaire | `DictionaryField` | — | Liste fixe dans le code, règles dans `CaseDictionary` ; publiable ou interne |
 | Dossier, cas | `Case` | `cases` | Porte la fiche de la personne et le brouillon de l'avis. `Case` s'écrit sans difficulté en C# (`case` est réservé, pas `Case`) |
 | Référence d'un dossier | `CaseReference` | `case_counters` | `HL-2026-0142` ; le dernier numéro par établissement et par année est dans `CaseCounter` |
-| Statut du dossier | `CaseStatus` | — | `Open`, `Published`, `UnderVerification`, `Closed`, `Suspended` |
+| État du dossier | `CaseStage` | `cases` | Actif, suspendu ou clôturé. Ouvert, diffusé ou en vérification se déduisent de l'avis et des retours |
+| Événement du dossier | `CaseEvent` | `case_events` | Suspension, reprise, clôture ou réouverture |
 | Fiche, informations sur la personne | `PersonInfoDto` | `cases` | Une colonne par champ du dictionnaire |
 | Communiqué | `ReleaseContent` | `release_versions` | « Avis » à l'écran. Texte, référence et contact officiel |
 | Texte ajusté | `AdjustedText` | `cases` | Texte écrit à la main, qui ne suit plus la fiche |

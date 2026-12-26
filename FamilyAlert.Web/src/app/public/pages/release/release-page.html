@@ -62,11 +62,19 @@
             >
               <svg faIcon="map-pin"></svg>Itinéraire
             </a>
+            <a class="btn btn-secondary btn-block" routerLink="information">
+              <svg faIcon="message-circle"></svg>J'ai une information
+            </a>
           </div>
         </section>
-        <section #sharing class="card" tabindex="-1" aria-labelledby="share-title">
+        <section class="card" aria-labelledby="share-title">
           <h2 id="share-title">Partager cet avis</h2>
           <div class="share">
+            @if (canShare) {
+              <button type="button" class="btn btn-secondary" (click)="share()">
+                <svg faIcon="send"></svg>Partager…
+              </button>
+            }
             <a
               class="btn btn-secondary"
               [href]="links().whatsapp"
@@ -95,9 +103,9 @@
       <a class="btn" [href]="'tel:' + item.content.establishment_phone">
         <svg faIcon="phone"></svg>Appeler
       </a>
-      <button type="button" class="btn btn-secondary" (click)="share(sharing)">
-        <svg faIcon="share-2"></svg>Partager
-      </button>
+      <a class="btn btn-secondary" routerLink="information">
+        <svg faIcon="message-circle"></svg>J'ai une info
+      </a>
     </div>
   } @else if (loading.value()) {
     <div class="card narrow">

@@ -22,6 +22,7 @@ const OUTDATED = [
   'case.already_published',
   'case.not_approved',
   'case.not_online',
+  'case.not_active',
   'data.concurrent_update',
 ];
 
@@ -43,7 +44,7 @@ export class CasePublication {
 
   protected readonly auth = inject(AuthService);
   protected readonly reasons = Object.entries(WITHDRAWAL_REASONS).filter(
-    ([reason]) => reason !== 'replaced',
+    ([reason]) => reason !== 'replaced' && reason !== 'case_closed',
   );
   protected readonly acting = new Task();
   protected readonly dialog = signal<'publish' | 'withdraw' | null>(null);

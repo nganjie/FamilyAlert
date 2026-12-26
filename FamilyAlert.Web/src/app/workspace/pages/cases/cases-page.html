@@ -8,14 +8,9 @@
   <form class="stack" role="search" [formGroup]="filter" (ngSubmit)="load(0)">
     <fieldset aria-label="Afficher">
       <div class="chips">
-        @for (choice of choices; track choice.value) {
+        @for (choice of choices; track choice.label) {
           <label>
-            <input
-              type="radio"
-              formControlName="status"
-              [value]="choice.value"
-              (change)="load(0)"
-            />
+            <input type="radio" formControlName="choice" [value]="$index" (change)="load(0)" />
             {{ choice.label }}
           </label>
         }

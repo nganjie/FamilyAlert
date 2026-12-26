@@ -22,7 +22,7 @@ Le propriétaire a demandé le 2026-12-26 de réaliser cette étape jusqu'à la 
 | R1 | Statuts d'un retour | Nouveau, à vérifier, concluant, non concluant. Traiter un retour, c'est choisir une suite (rappeler, convoquer, transmettre, aucune) et un statut. Une conclusion peut être corrigée |
 | R2 | Retour « Concluant » (O-05) | Le dossier propose la clôture. Elle n'est jamais automatique : un retour ne confirme pas une identité (RG-07) |
 | R3 | État d'un dossier (O-06) | Trois états enregistrés : actif, suspendu, clôturé. Le reste se déduit de l'avis et des retours. Un dossier dont l'avis est retiré reste actif |
-| R4 | Suspension (P-08) | Motif écrit obligatoire. L'avis est masqué aussitôt, mais garde sa place : à la reprise, il est de nouveau visible sans nouvelle validation, car son texte n'a pas changé. Rien d'autre ne bouge pendant la suspension, sauf retirer l'avis et noter un appel |
+| R4 | Suspension (P-08) | Motif écrit obligatoire. L'avis est masqué aussitôt, mais garde sa place : à la reprise, il est de nouveau visible sans nouvelle validation, car son texte n'a pas changé. Pendant la suspension, on peut seulement noter un appel, retirer l'avis (API) ou clôturer |
 | R5 | Clôture | Motif parmi ceux du type de cas, ou « autre » avec un commentaire. L'avis en ligne est retiré, l'avis en attente ou approuvé est annulé. Pas d'avis de fin de recherche : la page dit seulement qu'il n'est plus en cours |
 | R6 | Clôture par erreur | « Rouvrir » le dossier. L'avis ne revient pas seul : il repasse par la validation |
 | R7 | Retours non traités à la clôture | Ils quittent la liste « À traiter » et restent dans le dossier. Un retour reçu après la clôture y apparaît |

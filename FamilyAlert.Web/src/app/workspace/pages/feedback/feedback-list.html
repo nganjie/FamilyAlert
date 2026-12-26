@@ -1,0 +1,115 @@
+<ul class="rows">
+  @for (item of feedbacks(); track item.id) {
+    <li>
+      <span class="icon-tile" [attr.data-tone]="isPending(item) ? 'coral' : 'neutral'">
+        <svg [faIcon]="icons[item.channel]"></svg>
+      </span>
+      <div class="content">
+        <div class="heading">
+          <div>
+            @if (hidesCase()) {
+              <strong>{{ channels[item.channel] }}</strong>
+            } @else {
+              <a [routerLink]="['/espace/dossiers', item.case.id]">
+                <strong>{{ personName(item.case) }}</strong>
+              </a>
+              <small>{{ item.case.reference }} · {{ channels[item.channel] }}</small>
+            }
+            <small>
+              {{ item.created_at | date: "d MMM 'à' HH:mm" }}
+              @if (item.created_by) {
+                · noté par {{ item.created_by }}
+              }
+              @if (item.relationship) {
+                · {{ relationships[item.relationship] }}
+              }
+            </small>
+          </div>
+          <span class="pill" [attr.data-tone]="tones[item.status]">{{ labels[item.status] }}</span>
+        </div>
+        <p class="text">{{ item.summary }}</p>
+        @if (item.follow_up && item.follow_up !== 'none') {
+          <p class="muted">Suite : {{ followUps[item.follow_up] }}</p>
+        }
+        @if (item.note) {
+          <p class="inset text">{{ item.note }}</p>
+        }
+        @if (contacts()[item.id]; as contact) {
+          <p class="contact">
+            {{ contact.name }}
+            @if (contact.phone; as phone) {
+              <a class="with-icon" [href]="'tel:' + phone">
+                <svg faIcon="phone"></svg>{{ readablePhone(phone) }}
+              </a>
+            }
+          </p>
+        }
+        <div class="actions">
+          @if (auth.can('record_feedback')) {
+            <button
+              type="button"
+              class="btn"
+              [class.btn-secondary]="!isPending(item)"
+              (click)="open(item)"
+            >
+              {{ isPending(item) ? 'Traiter…' : 'Modifier…' }}
+            </button>
+          }
+          @if (item.has_contact && !contacts()[item.id] && auth.can('view_caller_contacts')) {
+            <button
+              type="button"
+              class="btn btn-ghost"
+              [disabled]="revealing.running()"
+              (click)="reveal(item.id)"
+            >
+              <svg faIcon="eye"></svg>Voir les coordonnées
+            </button>
+          }
+        </div>
+      </div>
+    </li>
+  }
+</ul>
+@if (revealing.error(); as message) {
+  <fa-error [text]="message" />
+}
+
+@if (handled()) {
+  <fa-confirm
+    question="Où en est cette information ?"
+    action="Enregistrer"
+    [isBusy]="acting.running()"
+    (confirmed)="save()"
+    (cancelled)="handled.set(null)"
+  >
+    <form class="stack" [formGroup]="form" (submit)="$event.preventDefault(); save()">
+      <p class="muted">Un appel ne confirme pas une identité : le service habilité vérifie.</p>
+      <fieldset aria-label="État">
+        @for (status of statuses; track status.value) {
+          <label class="choice">
+            <input type="radio" formControlName="status" [value]="status.value" />
+            <span>
+              {{ status.label }}
+              <small>{{ status.detail }}</small>
+            </span>
+          </label>
+        }
+      </fieldset>
+      <div class="field">
+        <label for="handled-follow-up">Suite à donner</label>
+        <select id="handled-follow-up" formControlName="follow_up">
+          @for (option of followUpOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="handled-note">Note <span class="optional">Facultatif</span></label>
+        <textarea id="handled-note" formControlName="note" rows="3" maxlength="500"></textarea>
+      </div>
+      @if (acting.error(); as message) {
+        <fa-error [text]="message" />
+      }
+    </form>
+  </fa-confirm>
+}

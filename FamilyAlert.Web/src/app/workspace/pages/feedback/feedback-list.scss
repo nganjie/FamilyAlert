@@ -1,0 +1,51 @@
+@use 'ds';
+
+li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: ds.space(12);
+  padding: ds.space(16) 0;
+}
+
+.content {
+  display: grid;
+  gap: ds.space(8);
+  min-width: 0;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(4) ds.space(12);
+  align-items: flex-start;
+
+  > div {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--fa-ink);
+  }
+}
+
+small {
+  display: block;
+}
+
+.text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 ds.space(16);
+  align-items: center;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

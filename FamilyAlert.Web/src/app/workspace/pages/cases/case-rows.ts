@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { CaseListItem, personName, STATUS_LABELS, STATUS_TONES } from '../../data-access/cases';
+import {
+  CaseListItem,
+  personName,
+  STAGE_LABELS,
+  STATUS_LABELS,
+  STATUS_TONES,
+} from '../../data-access/cases';
 import { FAMILY_TONES } from '../../data-access/case-types';
 
 /** Lignes d'une liste de dossiers. */
@@ -25,9 +31,19 @@ import { FAMILY_TONES } from '../../data-access/case-types';
               @if (item.is_online && item.status !== 'published') {
                 <span class="pill" data-tone="teal">En ligne</span>
               }
-              <span class="pill" [attr.data-tone]="tones[item.status]">{{
-                labels[item.status]
-              }}</span>
+              @if (item.pending_feedbacks > 0) {
+                <span class="pill" data-tone="coral">
+                  {{ item.pending_feedbacks }}
+                  {{ item.pending_feedbacks > 1 ? 'appels' : 'appel' }} à traiter
+                </span>
+              }
+              @if (item.stage === 'active') {
+                <span class="pill" [attr.data-tone]="tones[item.status]">
+                  {{ labels[item.status] }}
+                </span>
+              } @else {
+                <span class="pill" data-tone="neutral">{{ stages[item.stage] }}</span>
+              }
             </span>
             <svg faIcon="chevron-right"></svg>
           </a>
@@ -45,6 +61,7 @@ export class CaseRows {
 
   protected readonly personName = personName;
   protected readonly labels = STATUS_LABELS;
+  protected readonly stages = STAGE_LABELS;
   protected readonly tones = STATUS_TONES;
   protected readonly familyTones = FAMILY_TONES;
 }

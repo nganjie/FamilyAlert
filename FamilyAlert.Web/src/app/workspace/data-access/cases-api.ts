@@ -1,12 +1,13 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiClient } from '../../core/api/api-client';
 import { Page } from '../../shared/page';
+import { ClosureReason } from './case-types';
 import {
+  CaseCriteria,
   CaseDetail,
   CaseListItem,
   CaseSheetType,
   CorrectionReason,
-  ReleaseStatus,
   SaveCaseRequest,
   ToDo,
   WithdrawalReason,
@@ -17,13 +18,8 @@ import {
 export class CasesApi {
   private readonly api = inject(ApiClient);
 
-  search(
-    q: string,
-    status: ReleaseStatus | '',
-    offset: number,
-    limit?: number,
-  ): Promise<Page<CaseListItem>> {
-    return this.api.get('/cases', { q, status, offset, limit });
+  search(criteria: CaseCriteria): Promise<Page<CaseListItem>> {
+    return this.api.get('/cases', { ...criteria });
   }
 
   toDo(): Promise<ToDo> {
@@ -78,5 +74,21 @@ export class CasesApi {
     comment: string | null,
   ): Promise<CaseDetail> {
     return this.api.post(`/cases/${id}/releases/${number}/withdraw`, { reason, comment });
+  }
+
+  close(id: string, reason: ClosureReason, comment: string | null): Promise<CaseDetail> {
+    return this.api.post(`/cases/${id}/close`, { reason, comment });
+  }
+
+  reopen(id: string): Promise<CaseDetail> {
+    return this.api.post(`/cases/${id}/reopen`);
+  }
+
+  suspend(id: string, comment: string): Promise<CaseDetail> {
+    return this.api.post(`/cases/${id}/suspend`, { comment });
+  }
+
+  resume(id: string): Promise<CaseDetail> {
+    return this.api.post(`/cases/${id}/resume`);
   }
 }

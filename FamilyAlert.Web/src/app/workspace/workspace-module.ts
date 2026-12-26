@@ -8,7 +8,11 @@ import { CaseRows } from './pages/cases/case-rows';
 import { CaseSheetPage } from './pages/cases/case-sheet-page';
 import { CasesPage } from './pages/cases/cases-page';
 import { ReviewPage } from './pages/cases/review-page';
+import { CallFormPage } from './pages/feedback/call-form-page';
+import { CallsPage } from './pages/feedback/calls-page';
+import { FeedbackList } from './pages/feedback/feedback-list';
 import { WorkspaceHomePage } from './pages/home/home-page';
+import { CaseStagePanel } from './pages/cases/case-stage';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
 import { EstablishmentSettings } from './pages/settings/establishment-settings';
@@ -22,15 +26,19 @@ import { WorkspaceRoutingModule } from './workspace-routing-module';
 @NgModule({
   declarations: [
     AccountPage,
+    CallFormPage,
+    CallsPage,
     CaseAlerts,
     CasePage,
     CasePublication,
     CaseRows,
     CaseSheetPage,
     CasesPage,
+    CaseStagePanel,
     CaseTypePage,
     CaseTypesSettings,
     EstablishmentSettings,
+    FeedbackList,
     ReviewPage,
     RolesSettings,
     SettingsPage,

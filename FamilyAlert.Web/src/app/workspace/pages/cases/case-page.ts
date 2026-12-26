@@ -6,17 +6,19 @@ import { ToastService } from '../../../shared/toast-service';
 import { FAMILY_TONES, FIELD_LABELS } from '../../data-access/case-types';
 import {
   CaseDetail,
-  CORRECTION_REASONS,
   fieldValue,
+  historyOf,
   INTERNAL_FIELDS,
   isLocked,
   personName,
   problemText,
+  STAGE_LABELS,
   STATUS_LABELS,
   STATUS_TONES,
-  WITHDRAWAL_REASONS,
 } from '../../data-access/cases';
 import { CasesApi } from '../../data-access/cases-api';
+import { Feedback, isPending } from '../../data-access/feedbacks';
+import { FeedbacksApi } from '../../data-access/feedbacks-api';
 import { ToDoService } from '../../data-access/to-do-service';
 
 @Component({
@@ -28,20 +30,21 @@ import { ToDoService } from '../../data-access/to-do-service';
 })
 export class CasePage {
   private readonly api = inject(CasesApi);
+  private readonly feedbacksApi = inject(FeedbacksApi);
   private readonly toast = inject(ToastService);
   private readonly toDo = inject(ToDoService);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
 
   protected readonly auth = inject(AuthService);
   protected readonly labels = STATUS_LABELS;
-  protected readonly reasons = CORRECTION_REASONS;
-  protected readonly withdrawalReasons = WITHDRAWAL_REASONS;
+  protected readonly stages = STAGE_LABELS;
   protected readonly tones = STATUS_TONES;
   protected readonly familyTones = FAMILY_TONES;
   protected readonly personName = personName;
   protected readonly problemText = problemText;
 
   protected readonly loading = new Task<CaseDetail>();
+  protected readonly feedbacks = new Task<Feedback[]>();
   protected readonly acting = new Task();
   protected readonly isRecalling = signal(false);
 
@@ -84,12 +87,25 @@ export class CasePage {
       .filter((row) => row.value);
   });
 
+  protected readonly history = computed(() => historyOf(this.loading.value()!));
+  protected readonly pendingCount = computed(
+    () => this.feedbacks.value()?.filter(isPending).length ?? 0,
+  );
+  protected readonly isConclusive = computed(
+    () => this.feedbacks.value()?.some((f) => f.status === 'conclusive') ?? false,
+  );
+
   constructor() {
     void this.load();
+    void this.loadFeedbacks();
   }
 
   protected load(): Promise<boolean> {
     return this.loading.run(() => this.api.get(this.id));
+  }
+
+  protected loadFeedbacks(): Promise<boolean> {
+    return this.feedbacks.run(() => this.feedbacksApi.list(this.id));
   }
 
   protected show(item: CaseDetail): void {

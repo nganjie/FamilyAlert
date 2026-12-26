@@ -28,7 +28,15 @@ export class WorkspaceShell {
       count: this.toDo.count(),
     },
     ...(this.auth.can('read_cases')
-      ? [{ path: '/espace/dossiers', label: 'Dossiers', icon: 'folder-open' as const }]
+      ? [
+          { path: '/espace/dossiers', label: 'Dossiers', icon: 'folder-open' as const },
+          {
+            path: '/espace/appels',
+            label: 'Appels',
+            icon: 'phone' as const,
+            count: this.toDo.calls(),
+          },
+        ]
       : []),
     ...(this.auth.can('administer')
       ? [{ path: '/espace/reglages', label: 'Réglages', icon: 'settings' as const }]
