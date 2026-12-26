@@ -2,7 +2,7 @@ namespace FamilyAlert.Entities.Repositories;
 
 /// <summary>
 /// Agit dans un établissement qui n'est pas celui de l'utilisateur. Réservé à l'acceptation d'un établissement par le
-/// superadmin ; ses appelants sont contrôlés par un test (docs/ARCHITECTURE.md).
+/// superadmin et à l'envoi des notifications ; ses appelants sont contrôlés par un test (docs/ARCHITECTURE.md).
 /// </summary>
 public interface IEstablishmentScope
 {

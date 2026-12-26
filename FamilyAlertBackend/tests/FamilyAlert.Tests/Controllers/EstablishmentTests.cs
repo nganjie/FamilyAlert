@@ -160,13 +160,14 @@ public sealed class EstablishmentTests(TestDatabaseFixture database) : IClassFix
         var admin = await api.SignedInAsync(hospital.Admin);
         var before = (await AccountApi.SendAsync(admin, HttpMethod.Get, "/api/admin/establishment")).Data;
         var request = new UpdateEstablishmentProfileRequest(
-            Region.West, "Autre ville", "699999999", "contact@exemple.test", before.GetProperty("version").GetUInt32());
+            Region.West, "Autre ville", "699999999", "contact@exemple.test", true, before.GetProperty("version").GetUInt32());
 
         (await AccountApi.SendAsync(admin, HttpMethod.Put, "/api/admin/establishment", request)).Status.ShouldBe(HttpStatusCode.OK);
         (await AccountApi.SendAsync(admin, HttpMethod.Put, "/api/admin/establishment", request)).ErrorCode.ShouldBe("data.concurrent_update");
 
         var after = await FindAsync(hospital.Id);
-        (after.City, after.Phone, after.Name).ShouldBe(("Autre ville", "+237699999999", before.GetProperty("name").GetString()!));
+        (after.City, after.Phone, after.Name, after.AllowsSelfApproval)
+            .ShouldBe(("Autre ville", "+237699999999", before.GetProperty("name").GetString()!, true));
     }
 
     public ValueTask DisposeAsync() => api.DisposeAsync();

@@ -27,6 +27,17 @@ public static class AuditConfigurationExtensions
         return builder;
     }
 
+    /// <summary>Exclut du journal une table technique, dont les lignes ne sont pas des actions.</summary>
+    public static EntityTypeBuilder<T> HasNoAudit<T>(this EntityTypeBuilder<T> builder)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.Metadata.SetAnnotation(NoAuditAnnotation, true);
+        return builder;
+    }
+
+    internal static bool IsAudited(this IReadOnlyEntityType type) => type.FindAnnotation(NoAuditAnnotation)?.Value is not true;
+
     internal static bool IsAudited(this IReadOnlyProperty property) => property.FindAnnotation(NoAuditAnnotation)?.Value is not true;
 
     internal static bool IsAuditedValue(this IReadOnlyProperty property) => property.FindAnnotation(Annotation)?.Value is true;

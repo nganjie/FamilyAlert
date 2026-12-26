@@ -7,12 +7,17 @@ namespace FamilyAlert.Api.Controllers;
 
 [ApiController]
 [Route("api/cases")]
-public sealed class CasesController(ICaseService cases) : ControllerBase
+public sealed class CasesController(ICaseService cases, IReleaseReviewService reviews) : ControllerBase
 {
     [HttpGet]
     [RequirePermission(Permission.ReadCases)]
     [ProducesResponseType<ApiResponse<PaginatedResponse<CaseListItemDto>>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Search([FromQuery] CaseFilter filter, CancellationToken ct) => (await cases.SearchAsync(filter, ct)).ToResult();
+
+    [HttpGet("to-do")]
+    [RequirePermission(Permission.ReadCases)]
+    [ProducesResponseType<ApiResponse<ToDoDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetToDo(CancellationToken ct) => (await cases.GetToDoAsync(ct)).ToResult();
 
     [HttpGet("types")]
     [RequirePermission(Permission.EditCases)]
@@ -45,4 +50,15 @@ public sealed class CasesController(ICaseService cases) : ControllerBase
     [RequirePermission(Permission.SubmitReleases)]
     [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Recall(Guid id, CancellationToken ct) => (await cases.RecallAsync(id, ct)).ToResult();
+
+    [HttpPost("{id:guid}/releases/{number:int}/approve")]
+    [RequirePermission(Permission.ApproveReleases)]
+    [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Approve(Guid id, int number, CancellationToken ct) => (await reviews.ApproveAsync(id, number, ct)).ToResult();
+
+    [HttpPost("{id:guid}/releases/{number:int}/return")]
+    [RequirePermission(Permission.ApproveReleases)]
+    [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Return(Guid id, int number, ReturnReleaseRequest request, CancellationToken ct)
+        => (await reviews.ReturnAsync(id, number, request, ct)).ToResult();
 }

@@ -29,7 +29,7 @@ public static class EstablishmentExtensions
         e.Version);
 
     public static Expression<Func<Establishment, EstablishmentProfileDto>> ToProfile { get; } = e => new EstablishmentProfileDto(
-        e.Id, e.Name, e.Type, e.Region, e.City, e.Address, e.Phone, e.Email, e.Version);
+        e.Id, e.Name, e.Type, e.Region, e.City, e.Address, e.Phone, e.Email, e.AllowsSelfApproval, e.Version);
 
     public static IQueryable<Establishment> Search(this IQueryable<Establishment> query, string? text)
     {

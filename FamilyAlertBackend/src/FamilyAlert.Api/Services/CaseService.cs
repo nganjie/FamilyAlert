@@ -7,11 +7,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FamilyAlert.Api.Services;
 
-public sealed class CaseService(IRepository repository, ICurrentUserService currentUser, TimeProvider clock)
+public sealed class CaseService(
+    IRepository repository, ICurrentUserService currentUser, INotificationService notifications, TimeProvider clock)
     : BaseRepository(repository), ICaseService
 {
     /// <summary>Essais pour obtenir un numéro quand plusieurs dossiers s'ouvrent au même instant.</summary>
     private const int MaxNumberAttempts = 10;
+    private const int ToDoCount = 5;
 
     public async Task<ApiResponse<PaginatedResponse<CaseListItemDto>>> SearchAsync(CaseFilter filter, CancellationToken ct)
     {
@@ -19,10 +21,23 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
         var page = await Repository.Query<Case>()
             .Search(filter.Q)
             .InStatus(filter.Status)
-            .LatestFirst()
+            .InWorkOrder(filter.Status)
             .Select(CaseExtensions.ToListItem)
             .PaginateAsync(filter, ct);
         return ApiResponse<PaginatedResponse<CaseListItemDto>>.Ok(page);
+    }
+
+    public async Task<ApiResponse<ToDoDto>> GetToDoAsync(CancellationToken ct)
+    {
+        var toApprove = Repository.Query<Case>().InStatus(ReleaseStatus.PendingApproval);
+        if (!await AllowsSelfApprovalAsync(ct))
+        {
+            toApprove = toApprove.SentByOthers(currentUser.AccountId);
+        }
+
+        return ApiResponse<ToDoDto>.Ok(new ToDoDto(
+            await ListToDoAsync(Permission.ApproveReleases, toApprove, ct),
+            await ListToDoAsync(Permission.EditCases, Repository.Query<Case>().InStatus(ReleaseStatus.NeedsCorrection), ct)));
     }
 
     public async Task<ApiResponse<IReadOnlyList<CaseSheetTypeDto>>> ListTypesAsync(CancellationToken ct)
@@ -83,7 +98,7 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
             return Fail(CaseErrorCodes.NotFound);
         }
 
-        if (await IsPendingAsync(edited, ct))
+        if (await IsLockedAsync(edited, ct))
         {
             return Fail(CaseErrorCodes.Locked);
         }
@@ -120,7 +135,7 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
             return Fail(CaseErrorCodes.NotFound);
         }
 
-        if (detail.Status == ReleaseStatus.PendingApproval)
+        if (detail.Status is ReleaseStatus.PendingApproval or ReleaseStatus.Approved)
         {
             return Fail(CaseErrorCodes.Locked);
         }
@@ -139,15 +154,19 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
         var submitted = await Repository.Track<Case>().SingleAsync(c => c.Id == id, ct);
         Repository.ExpectVersion(submitted, request.Version);
         submitted.VersionCount++;
-        Repository.Add(new ReleaseVersion
+        var release = new ReleaseVersion
         {
             CaseId = id,
             Number = submitted.VersionCount,
             Content = detail.Preview,
             Fingerprint = CaseReview.Fingerprint(detail.Preview),
             IsTextAdjusted = detail.IsTextAdjusted,
-        });
-        return await FinishAsync(id, ct);
+        };
+        Repository.Add(release);
+        await notifications.PrepareSubmittedAsync(release, ct);
+        var reply = await FinishAsync(id, ct);
+        notifications.SendSoon();
+        return reply;
     }
 
     public async Task<ApiResponse<CaseDetailDto>> RecallAsync(Guid id, CancellationToken ct)
@@ -158,12 +177,13 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
         }
 
         if (await Repository.Track<ReleaseVersion>()
-                .SingleOrDefaultAsync(v => v.CaseId == id && v.Status == ReleaseStatus.PendingApproval, ct) is not { } pending)
+                .SingleOrDefaultAsync(
+                    v => v.CaseId == id && (v.Status == ReleaseStatus.PendingApproval || v.Status == ReleaseStatus.Approved), ct) is not { } current)
         {
             return Fail(CaseErrorCodes.NotPending);
         }
 
-        pending.Status = ReleaseStatus.Recalled;
+        current.Status = ReleaseStatus.Recalled;
         return await FinishAsync(id, ct);
     }
 
@@ -262,9 +282,27 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
     private Task<CaseType?> FindTypeAsync(Guid id, CancellationToken ct)
         => Repository.Query<CaseType>().SingleOrDefaultAsync(t => t.Id == id, ct);
 
-    private Task<bool> IsPendingAsync(Case edited, CancellationToken ct)
+    private Task<bool> IsLockedAsync(Case edited, CancellationToken ct)
         => Repository.Query<ReleaseVersion>()
-            .AnyAsync(v => v.CaseId == edited.Id && v.Number == edited.VersionCount && v.Status == ReleaseStatus.PendingApproval, ct);
+            .AnyAsync(
+                v => v.CaseId == edited.Id
+                    && v.Number == edited.VersionCount
+                    && (v.Status == ReleaseStatus.PendingApproval || v.Status == ReleaseStatus.Approved),
+                ct);
+
+    private Task<bool> AllowsSelfApprovalAsync(CancellationToken ct)
+        => Repository.Query<Establishment>().Where(e => e.Id == currentUser.EstablishmentId).Select(e => e.AllowsSelfApproval).SingleAsync(ct);
+
+    private async Task<ToDoListDto> ListToDoAsync(Permission permission, IQueryable<Case> cases, CancellationToken ct)
+    {
+        if (!currentUser.Has(permission))
+        {
+            return new ToDoListDto(0, []);
+        }
+
+        var page = await cases.OldestFirst().Select(CaseExtensions.ToListItem).PaginateAsync(new PageRequest(0, ToDoCount), ct);
+        return new ToDoListDto(page.Meta.Total, page.Data);
+    }
 
     /// <summary>Prépare le numéro suivant ; il n'est pris qu'à l'enregistrement du dossier.</summary>
     private async Task<int> TakeNumberAsync(int year, CancellationToken ct)
@@ -291,33 +329,43 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
         var releases = await Repository.Query<ReleaseVersion>().Where(v => v.CaseId == id).OrderByDescending(v => v.Number).ToListAsync(ct);
         var establishment = await Repository.Query<Establishment>()
             .Where(e => e.Id == currentUser.EstablishmentId)
-            .Select(e => new { e.Name, e.City, e.Phone })
+            .Select(e => new { e.Name, e.City, e.Phone, e.AllowsSelfApproval })
             .SingleAsync(ct);
-        var authorIds = releases.SelectMany(v => new[] { v.CreatedBy, v.UpdatedBy }).Append(sheet.CreatedBy).Distinct().ToList();
+        var authorIds = releases.SelectMany(v => new[] { v.CreatedBy, v.UpdatedBy, v.DecidedBy }).Append(sheet.CreatedBy).Distinct().ToList();
         var authors = await Repository.Query<User>().Where(u => authorIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.Name, ct);
 
         var automatic = Compose(sheet.TitleTemplate, sheet.BodyTemplate, PersonValues.From(sheet.Person, sheet.Type.Family).Only(sheet.Type.Fields));
         var adjusted = sheet.AdjustedTitle is null ? null : new AdjustedText(sheet.AdjustedTitle, sheet.AdjustedBody!);
         var text = adjusted ?? automatic;
+        var latest = releases.FirstOrDefault();
+        var isPending = latest?.Status == ReleaseStatus.PendingApproval;
+        var senderId = isPending ? latest!.CreatedBy : currentUser.AccountId;
+        var hasApprover = await Repository.Query<User>()
+            .AllowedTo(Permission.ApproveReleases)
+            .AnyAsync(u => establishment.AllowsSelfApproval || u.Id != senderId, ct);
         var canReadNotes = currentUser.Has(Permission.EditCases) || currentUser.Has(Permission.ApproveReleases);
         return new CaseDetailDto(
             sheet.Id,
             sheet.Reference,
-            releases.FirstOrDefault() is { Status: not ReleaseStatus.Recalled } latest ? latest.Status : ReleaseStatus.Draft,
+            latest is { Status: not ReleaseStatus.Recalled } ? latest.Status : ReleaseStatus.Draft,
             sheet.Type,
             canReadNotes ? sheet.Person : sheet.Person with { InternalNotes = null },
             new ReleaseContent(text.Title, text.Body, sheet.Reference, establishment.Name, establishment.City, establishment.Phone),
             CaseReview.Check(sheet.Type, sheet.Person, adjusted, CameroonTime.Today(clock)),
             adjusted is not null,
             adjusted is not null && sheet.AdjustedFrom != CaseReview.Fingerprint(automatic),
-            releases.ConvertAll(v => ToDto(v, authors)),
+            isPending
+                && currentUser.Has(Permission.ApproveReleases)
+                && (establishment.AllowsSelfApproval || senderId != currentUser.AccountId),
+            hasApprover,
+            releases.ConvertAll(v => ToDto(v, authors, canReadNotes)),
             sheet.CreatedAt,
             NameOf(sheet.CreatedBy, authors),
             sheet.UpdatedAt,
             sheet.Version);
     }
 
-    private static ReleaseVersionDto ToDto(ReleaseVersion version, Dictionary<Guid, string> authors)
+    private static ReleaseVersionDto ToDto(ReleaseVersion version, Dictionary<Guid, string> authors, bool canReadNotes)
     {
         var isEnded = version.Status == ReleaseStatus.Recalled;
         return new ReleaseVersionDto(
@@ -328,6 +376,14 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
             version.IsTextAdjusted,
             version.CreatedAt,
             NameOf(version.CreatedBy, authors),
+            version.DecidedAt is { } decidedAt
+                ? new DecisionDto(
+                    decidedAt,
+                    NameOf(version.DecidedBy, authors),
+                    version.CorrectionReason,
+                    canReadNotes ? version.CorrectionComment : null,
+                    version.IsSelfApproved)
+                : null,
             isEnded ? version.UpdatedAt : null,
             isEnded ? NameOf(version.UpdatedBy, authors) : null);
     }

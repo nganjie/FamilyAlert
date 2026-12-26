@@ -64,6 +64,11 @@ public sealed class ReleaseVersionConfiguration : IEntityTypeConfiguration<Relea
             json => JsonSerializer.Deserialize<ReleaseContent>(json, JsonDefaults.Options)!);
         builder.Property(v => v.Fingerprint).HasMaxLength(64).HasAuditedValue();
         builder.Property(v => v.IsTextAdjusted).HasAuditedValue();
+        builder.Property(v => v.DecidedAt).HasNoAudit();
+        builder.Property(v => v.DecidedBy).HasNoAudit();
+        builder.Property(v => v.CorrectionReason).HasConversion<string>().HasMaxLength(20).HasAuditedValue();
+        builder.Property(v => v.CorrectionComment).HasMaxLength(CaseLimits.Comment);
+        builder.Property(v => v.IsSelfApproved).HasAuditedValue();
         builder.HasOne<Establishment>().WithMany().HasForeignKey(v => v.EstablishmentId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Case>().WithMany(c => c.Releases).HasForeignKey(v => v.CaseId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(v => new { v.CaseId, v.Number }).IsUnique();

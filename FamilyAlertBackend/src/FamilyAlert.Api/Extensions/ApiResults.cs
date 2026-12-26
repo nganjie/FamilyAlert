@@ -27,6 +27,7 @@ public static class ApiResults
         [CaseErrorCodes.Locked] = StatusCodes.Status409Conflict,
         [CaseErrorCodes.TypeLocked] = StatusCodes.Status409Conflict,
         [CaseErrorCodes.NotPending] = StatusCodes.Status409Conflict,
+        [CaseErrorCodes.AlreadyDecided] = StatusCodes.Status409Conflict,
         [CaseTypeErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [CaseTypeErrorCodes.NameTaken] = StatusCodes.Status409Conflict,
     };

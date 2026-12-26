@@ -53,4 +53,8 @@ public static class UserExtensions
     public static IQueryable<User> Administrators(this IQueryable<User> query, Guid? exceptRoleId = null)
         => query.InState(UserState.Active).Where(u => u.Roles.Any(r =>
             r.RoleId != exceptRoleId && r.Role.IsActive && r.Role.Permissions.Contains(Permission.Administer)));
+
+    /// <summary>Utilisateurs dont le compte est actif et dont un rôle actif donne cette permission.</summary>
+    public static IQueryable<User> AllowedTo(this IQueryable<User> query, Permission permission)
+        => query.InState(UserState.Active).Where(u => u.Roles.Any(r => r.Role.IsActive && r.Role.Permissions.Contains(permission)));
 }
