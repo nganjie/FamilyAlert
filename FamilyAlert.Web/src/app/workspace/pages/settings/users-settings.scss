@@ -1,0 +1,36 @@
+@use 'ds';
+
+.list > li {
+  padding: ds.space(16) 0;
+}
+
+// Empilé à côté des initiales sur mobile, aligné en colonnes quand la carte est assez large.
+.user {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: ds.space(8) ds.space(12);
+
+  > :not(fa-initials) {
+    grid-column: 2;
+  }
+
+  .actions {
+    margin-left: -#{ds.space(4)};
+  }
+
+  @media (min-width: 1280px) {
+    grid-template-columns: 40px minmax(0, 1.5fr) minmax(0, 1fr) 9.5rem 9.5rem;
+    gap: ds.space(16);
+    align-items: center;
+
+    > :not(fa-initials) {
+      grid-column: auto;
+    }
+
+    .actions {
+      display: grid;
+      justify-items: stretch;
+      margin: 0;
+    }
+  }
+}

@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, UrlMatcher } from '@angular/router';
+import { catalogueRoutes } from './catalogue-routes';
 import { superAdminGuard, workspaceGuard } from './core/auth/auth-guards';
 
 const ACCOUNT_PAGES = ['connexion', 'activation', 'nouveau-mot-de-passe', 'mot-de-passe-oublie'];
@@ -10,6 +11,7 @@ const accountMatcher: UrlMatcher = (segments) =>
 
 /** Chaque espace est téléchargé à la demande : le public ne charge jamais le code des établissements. */
 export const routes: Routes = [
+  ...catalogueRoutes,
   {
     path: 'espace',
     canMatch: [workspaceGuard],
@@ -32,7 +34,7 @@ export const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
 export class AppRoutingModule {}

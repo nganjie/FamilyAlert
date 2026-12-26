@@ -1,131 +1,167 @@
-<h2>Utilisateurs</h2>
-
-@if (activation(); as link) {
-  <fa-activation-link [activation]="link" />
-}
-
-@if (loading.value(); as page) {
-  @if (editing() === 'new') {
-    <fa-user-form [roles]="page.roles" (saved)="onSaved($event)" (cancelled)="edit(null)" />
-  } @else {
-    <button type="button" (click)="edit('new')">Ajouter un utilisateur</button>
-  }
-}
-
-<form class="filters" role="search" [formGroup]="filter" (ngSubmit)="load(0)">
-  <div class="field">
-    <label for="q">Nom ou e-mail</label>
-    <input id="q" type="search" formControlName="q" />
-  </div>
-  <div class="field">
-    <label for="state">Compte</label>
-    <select id="state" formControlName="state" (change)="load(0)">
-      <option value="">Tous</option>
-      <option value="active">Actifs</option>
-      <option value="invited">À activer</option>
-      <option value="disabled">Désactivés</option>
-    </select>
-  </div>
-  <div class="field">
-    <label for="role">Rôle</label>
-    <select id="role" formControlName="role" (change)="load(0)">
-      <option value="">Tous</option>
-      @for (role of loading.value()?.roles; track role.id) {
-        <option [value]="role.id">{{ role.name }}</option>
+<section class="card">
+  <div class="page-header">
+    <div>
+      <h2>Utilisateurs</h2>
+      @if (loading.value(); as page) {
+        <p>
+          {{ page.users.meta.total }} {{ page.users.meta.total > 1 ? 'personnes' : 'personne' }}
+        </p>
       }
-    </select>
+    </div>
+    @if (loading.value() && editing() !== 'new') {
+      <button type="button" class="btn" (click)="edit('new')">
+        <svg faIcon="plus"></svg>Ajouter un utilisateur
+      </button>
+    }
   </div>
-  <button type="submit" class="quiet">Rechercher</button>
-</form>
 
-@if (loading.error(); as message) {
-  <div class="notice" role="alert">
-    <p>{{ message }}</p>
-    <button type="button" (click)="load()">Réessayer</button>
-  </div>
-}
-@if (acting.error(); as message) {
-  <p class="notice" role="alert">{{ message }}</p>
-}
+  @if (activation(); as link) {
+    <fa-activation-link [activation]="link" />
+  }
+  @if (editing() === 'new') {
+    <fa-user-form
+      [roles]="loading.value()!.roles"
+      (saved)="onSaved($event)"
+      (cancelled)="edit(null)"
+    />
+  }
 
-@if (loading.value(); as page) {
-  <ul class="list">
-    @for (user of page.users.data; track user.id) {
-      <li>
-        @if (editing() === user.id) {
-          <fa-user-form
-            [user]="user"
-            [roles]="page.roles"
-            (saved)="onSaved($event)"
-            (cancelled)="edit(null)"
-          />
-        } @else {
-          <h3>{{ user.name }}</h3>
-          <p>
-            {{ user.email }}<br />
-            {{ user.phone }}
-          </p>
-          <p>
-            @for (role of user.roles; track role.id; let isLast = $last) {
-              {{ role.name }}{{ role.is_active ? '' : ' (désactivé)' }}{{ isLast ? '' : ', ' }}
-            }
-          </p>
-          <p>
-            {{ states[user.state] }}
-            @if (user.last_sign_in_at) {
-              · dernière connexion le {{ user.last_sign_in_at | date: "d MMMM y 'à' HH:mm" }}
-            }
-          </p>
-          @if (disabling() === user.id) {
-            <fa-confirm
-              [question]="
-                'Désactiver le compte de ' +
-                user.name +
-                ' ? Cette personne sera déconnectée aussitôt. Vous pourrez la réactiver.'
-              "
-              action="Désactiver le compte"
-              [isBusy]="acting.running()"
-              (confirmed)="setDisabled(user.id, true)"
-              (cancelled)="disabling.set(null)"
+  <form class="filters" role="search" [formGroup]="filter" (ngSubmit)="load(0)">
+    <div class="field">
+      <label for="q">Nom ou e-mail</label>
+      <div class="adorned">
+        <svg faIcon="search"></svg>
+        <input id="q" type="search" formControlName="q" enterkeyhint="search" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="state">Compte</label>
+      <select id="state" formControlName="state" (change)="load(0)">
+        <option value="">Tous</option>
+        <option value="active">Actifs</option>
+        <option value="invited">À activer</option>
+        <option value="disabled">Désactivés</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="role">Rôle</label>
+      <select id="role" formControlName="role" (change)="load(0)">
+        <option value="">Tous</option>
+        @for (role of loading.value()?.roles; track role.id) {
+          <option [value]="role.id">{{ role.name }}</option>
+        }
+      </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">Rechercher</button>
+  </form>
+
+  <fa-page-state [task]="loading" (retry)="load()" />
+  @if (acting.error(); as message) {
+    <fa-error [text]="message" />
+  }
+
+  @if (loading.value(); as page) {
+    <ul class="rows list">
+      @for (user of page.users.data; track user.id) {
+        <li>
+          @if (editing() === user.id) {
+            <fa-user-form
+              [user]="user"
+              [roles]="page.roles"
+              (saved)="onSaved($event)"
+              (cancelled)="edit(null)"
             />
           } @else {
-            <div class="actions">
-              <button type="button" class="quiet" (click)="edit(user.id)">
-                Modifier<span class="sr-only"> {{ user.name }}</span>
-              </button>
-              @if (user.state === 'invited') {
-                <button
-                  type="button"
-                  class="quiet"
-                  [disabled]="acting.running()"
-                  (click)="renewLink(user.id)"
-                >
-                  Nouveau lien d'activation<span class="sr-only"> pour {{ user.name }}</span>
+            <div class="user">
+              <fa-initials [name]="user.name" />
+              <div>
+                <h3>{{ user.name }}</h3>
+                <p class="muted">
+                  {{ user.email }}<br />
+                  {{ user.phone }}
+                </p>
+              </div>
+              <p>
+                @for (role of user.roles; track role.id; let isLast = $last) {
+                  {{ role.name }}{{ role.is_active ? '' : ' (désactivé)' }}{{ isLast ? '' : ', ' }}
+                }
+              </p>
+              <div class="state">
+                @if (user.state === 'active') {
+                  <span class="muted">
+                    @if (user.last_sign_in_at) {
+                      Connexion le {{ user.last_sign_in_at | date: "d MMM y 'à' HH:mm" }}
+                    } @else {
+                      {{ states.active }}
+                    }
+                  </span>
+                } @else {
+                  <span class="pill" [attr.data-tone]="tones[user.state]">{{
+                    states[user.state]
+                  }}</span>
+                }
+              </div>
+              <div class="actions">
+                <button type="button" class="btn btn-secondary" (click)="edit(user.id)">
+                  <svg faIcon="pencil"></svg>Modifier<span class="sr-only"> {{ user.name }}</span>
                 </button>
-              }
-              @if (user.state === 'disabled') {
-                <button
-                  type="button"
-                  class="quiet"
-                  [disabled]="acting.running()"
-                  (click)="setDisabled(user.id, false)"
-                >
-                  Réactiver<span class="sr-only"> {{ user.name }}</span>
-                </button>
-              } @else if (user.id !== me()?.id) {
-                <button type="button" class="quiet" (click)="askDisable(user.id)">
-                  Désactiver<span class="sr-only"> {{ user.name }}</span>
-                </button>
-              }
+                @if (user.state === 'invited') {
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    [disabled]="acting.running()"
+                    (click)="renewLink(user.id)"
+                  >
+                    <svg faIcon="mail"></svg>Nouveau lien<span class="sr-only">
+                      d'activation pour {{ user.name }}</span
+                    >
+                  </button>
+                }
+                @if (user.state === 'disabled') {
+                  <button
+                    type="button"
+                    class="btn btn-ghost"
+                    [disabled]="acting.running()"
+                    (click)="setDisabled(user, false)"
+                  >
+                    <svg faIcon="rotate-ccw"></svg>Réactiver<span class="sr-only">
+                      {{ user.name }}</span
+                    >
+                  </button>
+                } @else if (user.id !== me()?.id) {
+                  <button
+                    type="button"
+                    class="btn btn-ghost is-danger"
+                    (click)="askDisable(user.id)"
+                  >
+                    <svg faIcon="ban"></svg>Désactiver<span class="sr-only"> {{ user.name }}</span>
+                  </button>
+                }
+              </div>
             </div>
+            @if (disabling() === user.id) {
+              <fa-confirm
+                [question]="'Désactiver le compte de ' + user.name + ' ?'"
+                action="Désactiver le compte"
+                isDanger
+                [isBusy]="acting.running()"
+                (confirmed)="setDisabled(user, true)"
+                (cancelled)="disabling.set(null)"
+              >
+                <p>Cette personne sera déconnectée aussitôt. Vous pourrez la réactiver.</p>
+                @if (acting.error(); as message) {
+                  <fa-error [text]="message" />
+                }
+              </fa-confirm>
+            }
           }
-        }
-      </li>
-    } @empty {
-      <li>Aucun utilisateur ne correspond à cette recherche.</li>
-    }
-  </ul>
-  <fa-pager [meta]="page.users.meta" (moved)="load($event)" />
-} @else if (loading.running()) {
-  <p role="status">Chargement…</p>
-}
+        </li>
+      } @empty {
+        <li class="empty">
+          <svg faIcon="search"></svg>Aucun utilisateur ne correspond à cette recherche.
+        </li>
+      }
+    </ul>
+    <fa-pager [meta]="page.users.meta" (moved)="load($event)" />
+  }
+</section>

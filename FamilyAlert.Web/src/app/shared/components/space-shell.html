@@ -1,0 +1,92 @@
+<fa-skip-link />
+
+<aside #side tabindex="-1" id="menu" aria-label="Menu" [class.is-open]="isMenuOpen()">
+  <fa-brand />
+  <div class="place">
+    @if (badge(); as text) {
+      <span class="pill" data-tone="sky">{{ text }}</span>
+    } @else {
+      <span class="icon-tile" data-tone="sky"><svg faIcon="building-2"></svg></span>
+      <strong>{{ heading() }}</strong>
+    }
+  </div>
+
+  <nav aria-label="Menu principal">
+    @for (item of items(); track item.path) {
+      <a
+        [routerLink]="item.path"
+        routerLinkActive="is-current"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+      >
+        <svg [faIcon]="item.icon"></svg>
+        {{ item.label }}
+        @if (item.count) {
+          <span class="count">{{ item.count }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="person">
+    <a [routerLink]="accountPath()" routerLinkActive="is-current" ariaCurrentWhenActive="page">
+      <fa-initials [name]="person()" />
+      <span>
+        {{ person() }}
+        <small>Mon compte</small>
+      </span>
+    </a>
+    <button type="button" (click)="auth.logout()">
+      <svg faIcon="log-out"></svg>Se déconnecter
+    </button>
+  </div>
+</aside>
+
+<main faMain [attr.inert]="isMenuOpen() ? '' : null">
+  @if (inactivity.isEnding()) {
+    <div class="message ending" data-tone="amber" role="alert">
+      <svg faIcon="triangle-alert"></svg>
+      <div>
+        @if (inactivity.isFinal()) {
+          <p>
+            Votre session se termine dans moins de 2 minutes. Enregistrez votre travail, puis
+            reconnectez-vous.
+          </p>
+        } @else {
+          <p>Sans action de votre part, vous serez déconnecté dans moins de 2 minutes.</p>
+          <button type="button" class="btn" (click)="inactivity.stay()">Rester connecté</button>
+        }
+      </div>
+    </div>
+  }
+  <router-outlet />
+</main>
+
+<nav class="bar" aria-label="Accès rapides">
+  @for (item of barItems(); track item.path) {
+    <a
+      [routerLink]="item.path"
+      routerLinkActive="is-current"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+    >
+      <svg [faIcon]="item.icon"></svg>
+      <span>{{ item.label }}</span>
+      @if (item.count) {
+        <span class="count">{{ item.count }}</span>
+      }
+    </a>
+  }
+  <button
+    #menuButton
+    type="button"
+    aria-controls="menu"
+    [attr.aria-expanded]="isMenuOpen()"
+    (click)="toggleMenu()"
+  >
+    <svg faIcon="menu"></svg>
+    <span>Menu</span>
+  </button>
+</nav>
+
+<fa-toast />

@@ -11,7 +11,7 @@ import {
 } from '../../../shared/establishment-labels';
 import { readyToSend } from '../../../shared/forms';
 import { EstablishmentsApi } from '../../data-access/establishments-api';
-import { EstablishmentDetailDto, STATUS_LABELS } from '../../data-access/models';
+import { EstablishmentDetailDto, STATUS_LABELS, STATUS_TONES } from '../../data-access/models';
 
 type Action = 'approve' | 'reject' | 'suspend' | 'reactivate' | 'identity';
 
@@ -19,6 +19,7 @@ type Action = 'approve' | 'reject' | 'suspend' | 'reactivate' | 'identity';
   selector: 'fa-establishment-page',
   standalone: false,
   templateUrl: './establishment-page.html',
+  styleUrl: './establishment-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EstablishmentPage {
@@ -27,6 +28,7 @@ export class EstablishmentPage {
   private readonly forms = inject(NonNullableFormBuilder);
 
   protected readonly statuses = STATUS_LABELS;
+  protected readonly tones = STATUS_TONES;
   protected readonly regions = REGIONS;
   protected readonly types = ESTABLISHMENT_TYPES;
   protected readonly typeOptions = optionsOf(ESTABLISHMENT_TYPES);

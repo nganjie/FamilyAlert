@@ -1,0 +1,44 @@
+@use 'ds';
+
+:host {
+  display: grid;
+  gap: ds.space(16);
+  align-content: center;
+  justify-items: center;
+  min-height: 100dvh;
+  padding: ds.space(16);
+  background: var(--fa-brand);
+  color: var(--fa-on-brand);
+  text-align: center;
+}
+
+.box {
+  display: grid;
+  gap: ds.space(24);
+  justify-items: center;
+  width: 100%;
+  max-width: 28rem;
+  padding: ds.space(24) ds.space(16);
+  border-radius: ds.radius('card-large');
+  background: var(--fa-surface);
+  color: var(--fa-ink);
+
+  @include ds.up('md') {
+    padding: ds.space(32);
+  }
+}
+
+.home {
+  border-radius: ds.radius('control');
+  text-decoration: none;
+}
+
+main {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}
+
+p a {
+  color: inherit;
+}

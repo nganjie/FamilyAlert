@@ -4,12 +4,16 @@ import { NavItem } from '../../shared/components/space-shell';
 @Component({
   selector: 'fa-super-admin-shell',
   standalone: false,
-  template: `<fa-space-shell heading="Administration de la plateforme" [items]="items" />`,
+  template: `<fa-space-shell
+    heading="Administration de la plateforme"
+    [items]="items"
+    accountPath="/superadmin/mon-compte"
+    badge="Superadmin"
+  />`,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SuperAdminShell {
   protected readonly items: NavItem[] = [
-    { path: '/superadmin/etablissements', label: 'Établissements' },
-    { path: '/superadmin/mon-compte', label: 'Mon compte' },
+    { path: '/superadmin/etablissements', label: 'Établissements', icon: 'building-2' as const },
   ];
 }

@@ -1,23 +1,37 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { AuthService } from '../../../core/auth/auth-service';
 
 @Component({
   selector: 'fa-settings-page',
   standalone: false,
   template: `
-    <main class="wide">
-      <h1>Réglages</h1>
-      <nav class="tabs" aria-label="Réglages">
-        <a routerLink="utilisateurs" routerLinkActive="current" ariaCurrentWhenActive="page"
-          >Utilisateurs</a
-        >
-        <a routerLink="roles" routerLinkActive="current" ariaCurrentWhenActive="page">Rôles</a>
-        <a routerLink="etablissement" routerLinkActive="current" ariaCurrentWhenActive="page"
-          >Établissement</a
-        >
-      </nav>
-      <router-outlet />
-    </main>
+    <div class="page">
+      <div class="page-header">
+        <div>
+          <h1>Réglages</h1>
+          <p>{{ auth.me()?.establishment_name }}</p>
+        </div>
+      </div>
+      <div class="columns">
+        <nav aria-label="Réglages">
+          @for (item of items; track item.path) {
+            <a [routerLink]="item.path" routerLinkActive="is-current" ariaCurrentWhenActive="page">
+              <svg [faIcon]="item.icon"></svg>{{ item.label }}
+            </a>
+          }
+        </nav>
+        <div><router-outlet /></div>
+      </div>
+    </div>
   `,
+  styleUrl: './settings-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SettingsPage {}
+export class SettingsPage {
+  protected readonly auth = inject(AuthService);
+  protected readonly items = [
+    { path: 'utilisateurs', label: 'Utilisateurs', icon: 'users-round' as const },
+    { path: 'roles', label: 'Rôles', icon: 'shield-check' as const },
+    { path: 'etablissement', label: 'Établissement', icon: 'hospital' as const },
+  ];
+}

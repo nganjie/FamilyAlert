@@ -1,0 +1,20 @@
+@use 'ds';
+
+:host {
+  display: inline-flex;
+  gap: ds.space(12);
+  align-items: center;
+  min-height: 44px;
+  color: var(--fa-ink);
+  @include ds.text('heading');
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: ds.radius('control');
+  background: var(--fa-brand);
+  color: var(--fa-on-brand);
+}

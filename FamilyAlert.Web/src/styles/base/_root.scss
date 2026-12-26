@@ -1,0 +1,25 @@
+@use '../tokens/colors';
+
+:root {
+  @each $name, $value in colors.$colors {
+    --fa-#{$name}: #{$value};
+  }
+}
+
+// Couleur de repère : `data-tone` choisit la paire, `--tone` et `--tone-soft` la portent.
+[data-tone] {
+  --tone: var(--fa-ink-muted);
+  --tone-soft: var(--fa-surface-soft);
+}
+
+[data-tone='teal'] {
+  --tone: var(--fa-brand);
+  --tone-soft: var(--fa-brand-soft);
+}
+
+@each $tone in ('amber', 'sky', 'coral', 'danger') {
+  [data-tone='#{$tone}'] {
+    --tone: var(--fa-#{$tone});
+    --tone-soft: var(--fa-#{$tone}-soft);
+  }
+}

@@ -1,7 +1,7 @@
 # Design — Système de design
 
 Date : 2026-12-26
-Statut : Validée
+Statut : Implémentée
 Dépend de : `comptes-etablissements`
 Branche : `feature/design-system`
 Plan : [`docs/plans/2026-12-26-design-system.md`](../plans/2026-12-26-design-system.md), qui précise certains choix
@@ -31,7 +31,7 @@ Validées par le propriétaire le 2026-12-26.
 | S2 | Web et mobile | Chaque écran est conçu dans les deux formats | validée |
 | S3 | Forme du mobile | **Le même site Angular**, adapté au téléphone. Aucune application à installer | validée |
 | S4 | Police | **Figtree**, servie par le site (licence libre OFL), graisses 400 à 700. Aucun appel à Google Fonts | validée |
-| S5 | Icônes | **Lucide** (`@lucide/angular`), importées une par une | validée |
+| S5 | Icônes | **Lucide** (paquet `lucide`), importées une par une | validée |
 | S6 | Bibliothèque de composants | **Aucune.** Éléments natifs du navigateur (`<dialog>`, `<select>`, `<input type="date">`), habillés par le système : plus légers et accessibles | validée |
 | S7 | Thème sombre | Pas maintenant. Toutes les couleurs passent par des jetons, ce qui permettra de l'ajouter | validée |
 | S8 | Arrondis | 8 à 24 px selon l'élément, comme dans la maquette | validée |

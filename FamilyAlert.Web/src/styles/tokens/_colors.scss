@@ -1,0 +1,26 @@
+// Seul fichier où une couleur est écrite. `scripts/check-styles.mjs` contrôle les contrastes et refuse
+// toute couleur en dur ailleurs.
+$colors: (
+  'background': #eaf2f0,
+  'surface': #ffffff,
+  'surface-soft': #f4f8f7,
+  'ink': #14231f,
+  'ink-muted': #5a6b66,
+  'line': #dfe8e5,
+  'control-line': #74847f,
+  'on-brand': #ffffff,
+  'brand': #097568,
+  'brand-strong': #086358,
+  'brand-soft': #ddf3ee,
+  'danger': #b3261e,
+  'danger-strong': #8f1d17,
+  'danger-soft': #fdecea,
+  'amber': #855600,
+  'amber-soft': #fff1cc,
+  'sky': #1f5fae,
+  'sky-soft': #e3effd,
+  'coral': #ba3d17,
+  'coral-soft': #ffebe3,
+  'shadow': #14231f14,
+  'backdrop': #14231f80,
+);

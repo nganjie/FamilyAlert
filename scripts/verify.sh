@@ -21,10 +21,15 @@ ConnectionStrings__Default="Host=inutilise" dotnet ef migrations has-pending-mod
   -p "$backend/src/FamilyAlert.Entities" -s "$backend/src/FamilyAlert.Api"
 
 echo "== Frontend"
+node scripts/check-styles.mjs
 cd FamilyAlert.Web
 npm ci
 npx prettier --check src
 npx ng build
+if grep -rqs "fa-catalogue-page" dist/family-alert-web; then
+  echo "Le catalogue de développement est dans le site publié." >&2
+  exit 1
+fi
 npx ng test --watch=false
 
 echo "== Tout est vert."

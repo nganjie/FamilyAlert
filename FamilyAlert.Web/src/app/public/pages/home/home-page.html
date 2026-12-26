@@ -1,25 +1,43 @@
-<main>
+<div class="page narrow">
   <h1>FamilyAlert</h1>
-  <p>Le site est en cours de construction.</p>
+  <div class="card">
+    <div>
+      <h2>Le site est en cours de construction</h2>
+      <p class="muted">Vous pourrez bientôt y chercher un proche hospitalisé.</p>
+    </div>
 
-  <div role="status">
-    @switch (state()) {
-      @case ('checking') {
-        <p>Vérification du service…</p>
+    <div role="status">
+      @switch (state()) {
+        @case ('checking') {
+          <p class="muted">Vérification du service…</p>
+        }
+        @case ('available') {
+          <div class="message" data-tone="teal">
+            <svg faIcon="circle-check"></svg>
+            <p>Le service est disponible.</p>
+          </div>
+        }
+        @case ('unavailable') {
+          <div class="message" data-tone="danger">
+            <svg faIcon="triangle-alert"></svg>
+            <p>Le service ne répond pas. Vérifiez votre connexion, puis réessayez.</p>
+          </div>
+        }
       }
-      @case ('available') {
-        <p>Le service est disponible.</p>
+    </div>
+
+    <div class="actions">
+      @if (state() === 'unavailable') {
+        <button type="button" class="btn" (click)="check()">
+          <svg faIcon="refresh-cw"></svg>Réessayer
+        </button>
       }
-      @case ('unavailable') {
-        <p>Le service ne répond pas. Vérifiez votre connexion, puis réessayez.</p>
-      }
-    }
+      <a class="btn btn-secondary" routerLink="/connexion">
+        <svg faIcon="hospital"></svg>Espace établissement
+      </a>
+      <a class="btn btn-secondary" routerLink="/inscrire-un-etablissement">
+        Inscrire un établissement
+      </a>
+    </div>
   </div>
-
-  @if (state() === 'unavailable') {
-    <button type="button" (click)="check()">Réessayer</button>
-  }
-
-  <p><a routerLink="/connexion">Espace des établissements</a></p>
-  <p><a routerLink="/inscrire-un-etablissement">Inscrire un établissement</a></p>
-</main>
+</div>

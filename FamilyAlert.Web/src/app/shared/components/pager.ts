@@ -7,27 +7,28 @@ import { PageMeta } from '../page';
   standalone: false,
   template: `
     @if (meta().total > meta().limit) {
-      <nav class="actions" aria-label="Pages">
+      <nav class="actions pages" aria-label="Pages">
         <button
           type="button"
-          class="quiet"
+          class="btn btn-secondary"
           [disabled]="meta().offset === 0"
           (click)="moved.emit(previous())"
         >
-          Précédents
+          <svg faIcon="chevron-left"></svg>Précédents
         </button>
         <span>{{ meta().offset + 1 }} à {{ last() }} sur {{ meta().total }}</span>
         <button
           type="button"
-          class="quiet"
+          class="btn btn-secondary"
           [disabled]="last() === meta().total"
           (click)="moved.emit(meta().offset + meta().limit)"
         >
-          Suivants
+          Suivants<svg faIcon="chevron-right"></svg>
         </button>
       </nav>
     }
   `,
+  styles: '.pages { justify-content: space-between; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Pager {

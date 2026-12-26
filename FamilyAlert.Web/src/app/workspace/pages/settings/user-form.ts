@@ -19,49 +19,59 @@ import { RoleDto, UserListItemDto } from '../../data-access/models';
   selector: 'fa-user-form',
   standalone: false,
   template: `
-    <form class="panel" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <form class="inset" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
       <h3>{{ user() ? 'Modifier ' + user()!.name : 'Ajouter un utilisateur' }}</h3>
-      <fa-field for="user-name" label="Nom et prénom" [control]="form.controls.name">
-        <input id="user-name" formControlName="name" autocomplete="off" />
-      </fa-field>
-      <fa-field for="user-phone" label="Téléphone" [control]="form.controls.phone">
-        <input id="user-phone" type="tel" formControlName="phone" autocomplete="off" />
-      </fa-field>
-      <fa-field
-        for="user-email"
-        label="Adresse e-mail"
-        [hint]="emailHint()"
-        [control]="form.controls.email"
-      >
-        <input
-          id="user-email"
-          type="email"
-          formControlName="email"
-          autocomplete="off"
-          [readOnly]="isEmailLocked()"
-        />
-      </fa-field>
-      <fieldset>
-        <legend>Rôles</legend>
-        @for (role of choices(); track role.id) {
-          <label class="choice">
-            <input
-              type="checkbox"
-              [checked]="selected.has(role.id)"
-              (change)="toggle(role.id, $any($event.target).checked)"
-            />
-            <span>{{ role.name }}{{ role.is_active ? '' : ' (désactivé)' }}</span>
-          </label>
-        }
+      <div class="fields is-double">
+        <fa-field for="user-name" label="Nom et prénom" [control]="form.controls.name">
+          <input id="user-name" formControlName="name" autocomplete="off" />
+        </fa-field>
+        <fa-field for="user-phone" label="Téléphone" [control]="form.controls.phone">
+          <input id="user-phone" type="tel" formControlName="phone" autocomplete="off" />
+        </fa-field>
+        <fa-field
+          for="user-email"
+          label="Adresse e-mail"
+          class="is-wide"
+          [hint]="emailHint()"
+          [control]="form.controls.email"
+        >
+          <input
+            id="user-email"
+            type="email"
+            formControlName="email"
+            autocomplete="off"
+            [readOnly]="isEmailLocked()"
+          />
+        </fa-field>
+      </div>
+      <fieldset aria-labelledby="user-roles">
+        <h4 id="user-roles">Rôles</h4>
+        <div class="fields is-double choices">
+          @for (role of choices(); track role.id) {
+            <label class="choice choice-card">
+              <input
+                type="checkbox"
+                [checked]="selected.has(role.id)"
+                (change)="toggle(role.id, $any($event.target).checked)"
+              />
+              <span>{{ role.name }}{{ role.is_active ? '' : ' (désactivé)' }}</span>
+            </label>
+          }
+        </div>
       </fieldset>
       @if (saving.error(); as message) {
-        <p class="notice" role="alert">{{ message }}</p>
+        <fa-error [text]="message" />
       }
       <div class="actions">
-        <button type="submit" [disabled]="saving.running()">
+        <button
+          type="submit"
+          class="btn"
+          [disabled]="saving.running()"
+          [attr.aria-busy]="saving.running()"
+        >
           {{ user() ? 'Enregistrer' : 'Créer le compte' }}
         </button>
-        <button type="button" class="quiet" (click)="cancelled.emit()">Annuler</button>
+        <button type="button" class="btn btn-secondary" (click)="cancelled.emit()">Annuler</button>
       </div>
     </form>
   `,

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { Task } from '../../../core/api/task';
 import {
@@ -8,6 +8,7 @@ import {
   REGIONS,
 } from '../../../shared/establishment-labels';
 import { EMAIL, PHONE, readyToSend } from '../../../shared/forms';
+import { ToastService } from '../../../shared/toast-service';
 import { AdminApi } from '../../data-access/admin-api';
 import { EstablishmentProfileDto } from '../../data-access/models';
 
@@ -15,66 +16,74 @@ import { EstablishmentProfileDto } from '../../data-access/models';
   selector: 'fa-establishment-settings',
   standalone: false,
   template: `
-    <h2>Établissement</h2>
-    @if (loading.error(); as message) {
-      <div class="notice" role="alert">
-        <p>{{ message }}</p>
-        <button type="button" (click)="load()">Réessayer</button>
-      </div>
-    }
-    @if (loading.value(); as profile) {
-      <p>
-        <strong>{{ profile.name }}</strong><br />{{ types[profile.type] }}
-      </p>
-      <p class="hint">
-        Le nom et le type ont été vérifiés. Pour les corriger, adressez-vous à l'équipe FamilyAlert.
-      </p>
-      <form [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
-        <fa-field for="region" label="Région" [control]="form.controls.region">
-          <select id="region" formControlName="region">
-            @for (region of regions; track region.value) {
-              <option [value]="region.value">{{ region.label }}</option>
-            }
-          </select>
-        </fa-field>
-        <fa-field for="city" label="Ville" [control]="form.controls.city">
-          <input id="city" formControlName="city" />
-        </fa-field>
-        <fa-field
-          for="address"
-          label="Adresse ou repère (facultatif)"
-          [control]="form.controls.address"
-        >
-          <input id="address" formControlName="address" />
-        </fa-field>
-        <fa-field for="phone" label="Téléphone officiel" [control]="form.controls.phone">
-          <input id="phone" type="tel" formControlName="phone" />
-        </fa-field>
-        <fa-field for="email" label="E-mail officiel" [control]="form.controls.email">
-          <input id="email" type="email" formControlName="email" />
-        </fa-field>
-        @if (saving.error(); as message) {
-          <p class="notice" role="alert">{{ message }}</p>
-        }
-        @if (isSaved()) {
-          <p role="status">Informations enregistrées.</p>
-        }
-        <button type="submit" [disabled]="saving.running()">Enregistrer</button>
-      </form>
-    } @else if (loading.running()) {
-      <p role="status">Chargement…</p>
-    }
+    <section class="card">
+      <h2>Établissement</h2>
+      <fa-page-state [task]="loading" (retry)="load()" />
+      @if (loading.value(); as profile) {
+        <div class="inset">
+          <p>
+            <strong>{{ profile.name }}</strong><br />{{ types[profile.type] }}
+          </p>
+          <p class="hint">
+            Le nom et le type ont été vérifiés. Pour les corriger, adressez-vous à l'équipe
+            FamilyAlert.
+          </p>
+        </div>
+        <form class="stack" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+          <div class="fields is-double">
+            <fa-field for="region" label="Région" [control]="form.controls.region">
+              <select id="region" formControlName="region">
+                @for (region of regions; track region.value) {
+                  <option [value]="region.value">{{ region.label }}</option>
+                }
+              </select>
+            </fa-field>
+            <fa-field for="city" label="Ville" [control]="form.controls.city">
+              <input id="city" formControlName="city" />
+            </fa-field>
+            <fa-field
+              class="is-wide"
+              for="address"
+              label="Adresse ou repère"
+              isOptional
+              [control]="form.controls.address"
+            >
+              <input id="address" formControlName="address" />
+            </fa-field>
+            <fa-field for="phone" label="Téléphone officiel" [control]="form.controls.phone">
+              <input id="phone" type="tel" formControlName="phone" />
+            </fa-field>
+            <fa-field for="email" label="E-mail officiel" [control]="form.controls.email">
+              <input id="email" type="email" formControlName="email" />
+            </fa-field>
+          </div>
+          @if (saving.error(); as message) {
+            <fa-error [text]="message" />
+          }
+          <div class="actions">
+            <button
+              type="submit"
+              class="btn"
+              [disabled]="saving.running()"
+              [attr.aria-busy]="saving.running()"
+            >
+              Enregistrer
+            </button>
+          </div>
+        </form>
+      }
+    </section>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EstablishmentSettings {
   private readonly api = inject(AdminApi);
+  private readonly toast = inject(ToastService);
 
   protected readonly types = ESTABLISHMENT_TYPES;
   protected readonly regions = optionsOf(REGIONS);
   protected readonly loading = new Task<EstablishmentProfileDto>();
   protected readonly saving = new Task();
-  protected readonly isSaved = signal(false);
   protected readonly form = inject(NonNullableFormBuilder).group({
     region: ['littoral' as Region, Validators.required],
     city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
@@ -95,7 +104,6 @@ export class EstablishmentSettings {
   }
 
   protected async submit(event: Event): Promise<void> {
-    this.isSaved.set(false);
     if (!readyToSend(this.form, event)) {
       return;
     }
@@ -104,7 +112,7 @@ export class EstablishmentSettings {
     if (
       await this.saving.run(() => this.api.updateEstablishment(this.form.getRawValue(), version))
     ) {
-      this.isSaved.set(true);
+      this.toast.show('Informations enregistrées.');
       await this.load();
     }
   }

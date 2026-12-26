@@ -1,0 +1,14 @@
+// Mesures en px. Les espacements s'écrivent `ds.space(4)`.
+$spaces: 4, 8, 12, 16, 20, 24, 32, 48;
+$radii: (
+  'small': 8px,
+  'control': 12px,
+  'zone': 16px,
+  'card': 20px,
+  'card-large': 24px,
+  'full': 999px,
+);
+$breakpoints: (
+  'md': 640px,
+  'lg': 1024px,
+);

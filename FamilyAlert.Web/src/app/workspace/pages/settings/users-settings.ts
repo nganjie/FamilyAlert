@@ -4,26 +4,33 @@ import { Task } from '../../../core/api/task';
 import { AuthService } from '../../../core/auth/auth-service';
 import { ActivationDto } from '../../../shared/components/activation-link';
 import { Page } from '../../../shared/page';
+import { ToastService } from '../../../shared/toast-service';
+import { Tone } from '../../../shared/tone';
 import { AdminApi } from '../../data-access/admin-api';
 import { RoleDto, UserListItemDto, UserState } from '../../data-access/models';
 
 const STATES: Record<UserState, string> = {
-  invited: "N'a pas encore activé son compte",
+  invited: 'Invitation envoyée',
   active: 'Actif',
   disabled: 'Désactivé',
 };
+
+const TONES: Record<UserState, Tone> = { invited: 'amber', active: 'teal', disabled: 'neutral' };
 
 @Component({
   selector: 'fa-users-settings',
   standalone: false,
   templateUrl: './users-settings.html',
+  styleUrl: './users-settings.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsersSettings {
   private readonly api = inject(AdminApi);
   private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
 
   protected readonly states = STATES;
+  protected readonly tones = TONES;
   protected readonly me = this.auth.me;
   protected readonly loading = new Task<{ users: Page<UserListItemDto>; roles: RoleDto[] }>();
   protected readonly acting = new Task();
@@ -67,6 +74,10 @@ export class UsersSettings {
     const wasMe = this.editing() === this.me()?.id;
     this.edit(null);
     this.activation.set(activation);
+    if (activation === null) {
+      this.toast.show('Modifications enregistrées.');
+    }
+
     if (wasMe) {
       // Ses propres droits ont pu changer : le menu doit suivre.
       await this.auth.reloadMe();
@@ -75,9 +86,10 @@ export class UsersSettings {
     await this.load();
   }
 
-  protected async setDisabled(id: string, isDisabled: boolean): Promise<void> {
-    if (await this.acting.run(() => this.api.setDisabled(id, isDisabled))) {
+  protected async setDisabled(user: UserListItemDto, isDisabled: boolean): Promise<void> {
+    if (await this.acting.run(() => this.api.setDisabled(user.id, isDisabled))) {
       this.disabling.set(null);
+      this.toast.show(`Compte de ${user.name} ${isDisabled ? 'désactivé' : 'réactivé'}.`);
       await this.load();
     }
   }

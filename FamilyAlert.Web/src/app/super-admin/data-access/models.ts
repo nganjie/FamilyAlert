@@ -1,4 +1,5 @@
 import { EstablishmentStatus, EstablishmentType, Region } from '../../shared/establishment-labels';
+import { Tone } from '../../shared/tone';
 
 export interface EstablishmentListItemDto {
   id: string;
@@ -27,4 +28,11 @@ export const STATUS_LABELS: Record<EstablishmentStatus, string> = {
   active: 'Actif',
   suspended: 'Suspendu',
   rejected: 'Refusé',
+};
+
+export const STATUS_TONES: Record<EstablishmentStatus, Tone> = {
+  pending: 'amber',
+  active: 'teal',
+  suspended: 'coral',
+  rejected: 'neutral',
 };

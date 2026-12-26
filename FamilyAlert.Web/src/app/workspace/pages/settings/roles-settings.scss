@@ -1,0 +1,40 @@
+@use 'ds';
+
+.list > li {
+  padding: ds.space(16) 0;
+}
+
+.role {
+  display: grid;
+  gap: ds.space(8) ds.space(16);
+  justify-items: start;
+
+  @include ds.up('md') {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+
+    > .btn {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+  }
+}
+
+.role-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(4) ds.space(12);
+  align-items: center;
+}
+
+.rights {
+  color: var(--fa-ink-muted);
+
+  li {
+    display: inline;
+
+    &:not(:last-child)::after {
+      content: ' · ';
+    }
+  }
+}

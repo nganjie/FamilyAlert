@@ -1,55 +1,99 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { NavigationStart, Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth-service';
 import { InactivityService } from '../../core/auth/inactivity-service';
+import { IconName } from '../icons';
 
 export interface NavItem {
   path: string;
   label: string;
+  icon: IconName;
   exact?: boolean;
+  /** Nombre de choses à traiter, affiché s'il n'est pas nul. */
+  count?: number;
 }
 
-/** Cadre d'un espace connecté : menu, déconnexion et avertissement avant la fin de la session. */
+/** Accueil et trois entrées : avec « Menu », cinq cases au plus. */
+const BAR_ITEMS = 4;
+const WEB_WIDTH = 1024;
+
+/**
+ * Cadre d'un espace connecté : menu latéral sur le web, barre du bas et menu plein écran en dessous de 1024 px,
+ * avertissement avant la fin de la session.
+ */
 @Component({
   selector: 'fa-space-shell',
   standalone: false,
-  template: `
-    <header class="top">
-      <strong>{{ heading() }}</strong>
-      <nav aria-label="Menu principal">
-        @for (item of items(); track item.path) {
-          <a
-            [routerLink]="item.path"
-            routerLinkActive="current"
-            ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
-            >{{ item.label }}</a
-          >
-        }
-        <button type="button" class="quiet" (click)="auth.logout()">Se déconnecter</button>
-      </nav>
-    </header>
-    @if (inactivity.isEnding()) {
-      <div class="notice" role="alert">
-        @if (inactivity.isFinal()) {
-          <p>
-            Votre session se termine dans moins de 2 minutes. Enregistrez votre travail, puis
-            reconnectez-vous.
-          </p>
-        } @else {
-          <p>Sans action de votre part, vous serez déconnecté dans moins de 2 minutes.</p>
-          <button type="button" (click)="inactivity.stay()">Rester connecté</button>
-        }
-      </div>
-    }
-    <router-outlet />
-  `,
+  templateUrl: './space-shell.html',
+  styleUrl: './space-shell.scss',
   providers: [InactivityService],
+  host: {
+    '(document:keydown.escape)': 'closeMenu(true)',
+    '(window:resize)': 'onResize()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SpaceShell {
   protected readonly auth = inject(AuthService);
   protected readonly inactivity = inject(InactivityService);
+  private readonly injector = inject(Injector);
 
+  /** Établissement, ou nom de l'espace. */
   readonly heading = input.required<string>();
   readonly items = input.required<NavItem[]>();
+  readonly accountPath = input.required<string>();
+  readonly badge = input<string>();
+
+  protected readonly barItems = computed(() => this.items().slice(0, BAR_ITEMS));
+  protected readonly person = computed(() => this.auth.me()?.name ?? this.auth.me()?.email ?? '');
+  protected readonly isMenuOpen = signal(false);
+  private readonly side = viewChild.required<ElementRef<HTMLElement>>('side');
+  private readonly menuButton = viewChild.required<ElementRef<HTMLElement>>('menuButton');
+
+  constructor() {
+    const subscription = inject(Router).events.subscribe((event) => {
+      if (event instanceof NavigationStart) {
+        this.closeMenu();
+      }
+    });
+    inject(DestroyRef).onDestroy(() => subscription.unsubscribe());
+  }
+
+  protected toggleMenu(): void {
+    if (this.isMenuOpen()) {
+      this.closeMenu(true);
+      return;
+    }
+
+    this.isMenuOpen.set(true);
+    afterNextRender(() => this.side().nativeElement.focus(), { injector: this.injector });
+  }
+
+  protected closeMenu(returnsFocus = false): void {
+    if (this.isMenuOpen()) {
+      this.isMenuOpen.set(false);
+      if (returnsFocus) {
+        this.menuButton().nativeElement.focus();
+      }
+    }
+  }
+
+  /** Téléphone tourné ou fenêtre agrandie : la page ne doit pas rester bloquée derrière un menu devenu latéral. */
+  protected onResize(): void {
+    if (window.innerWidth >= WEB_WIDTH) {
+      this.closeMenu();
+    }
+  }
 }

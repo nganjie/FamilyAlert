@@ -12,19 +12,22 @@ import { NEW_PASSWORD, readyToSend } from '../../shared/forms';
   selector: 'fa-set-password-page',
   standalone: false,
   template: `
-    <main>
+    <div class="page">
       <h1>{{ isActivation ? 'Activer votre compte' : 'Nouveau mot de passe' }}</h1>
       @if (isDone()) {
-        <p role="status">Votre mot de passe est enregistré.</p>
-        <p><a routerLink="/connexion">Se connecter</a></p>
+        <div class="message" data-tone="teal" role="status">
+          <svg faIcon="circle-check"></svg>
+          <p>Votre mot de passe est enregistré.</p>
+        </div>
+        <a class="btn btn-block" routerLink="/connexion">Se connecter</a>
       } @else if (isLinkInvalid()) {
-        <p class="notice" role="alert">Ce lien a expiré, a déjà servi, ou est incomplet.</p>
+        <fa-error text="Ce lien a expiré, a déjà servi, ou est incomplet." />
         @if (isActivation) {
           <p>Demandez un nouveau lien à votre administrateur, ou recevez-en un vous-même :</p>
         }
-        <p><a routerLink="/mot-de-passe-oublie">Recevoir un nouveau lien</a></p>
+        <a class="btn btn-block" routerLink="/mot-de-passe-oublie">Recevoir un nouveau lien</a>
       } @else {
-        <form [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+        <form class="stack" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
           <fa-password-input
             inputId="new-password"
             label="Choisissez votre mot de passe"
@@ -32,12 +35,19 @@ import { NEW_PASSWORD, readyToSend } from '../../shared/forms';
             [control]="form.controls.password"
           />
           @if (sending.error(); as message) {
-            <p class="notice" role="alert">{{ message }}</p>
+            <fa-error [text]="message" />
           }
-          <button type="submit" [disabled]="sending.running()">Enregistrer</button>
+          <button
+            type="submit"
+            class="btn btn-block"
+            [disabled]="sending.running()"
+            [attr.aria-busy]="sending.running()"
+          >
+            Enregistrer
+          </button>
         </form>
       }
-    </main>
+    </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

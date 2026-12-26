@@ -1,0 +1,39 @@
+@use 'ds';
+
+ul {
+  display: grid;
+  gap: ds.space(12);
+
+  @include ds.up('md') {
+    grid-template-columns: 1fr 1fr;
+    gap: ds.space(16);
+  }
+}
+
+a {
+  display: flex;
+  gap: ds.space(12);
+  align-items: center;
+  height: 100%;
+  padding: ds.space(16);
+  @include ds.card;
+  color: var(--fa-ink);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--fa-surface-soft);
+  }
+
+  > :nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  > svg {
+    color: var(--fa-ink-muted);
+  }
+
+  small {
+    display: block;
+  }
+}
