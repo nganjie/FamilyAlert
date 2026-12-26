@@ -1,7 +1,7 @@
 # Design — Retours et clôture
 
 Date : 2026-12-26
-Statut : En cours
+Statut : Implémentée
 Branche : `feature/retours-cloture`
 Plan : `docs/plans/2026-12-26-retours-cloture.md`
 
