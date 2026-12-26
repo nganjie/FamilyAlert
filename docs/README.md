@@ -56,7 +56,7 @@ Dans l'ordre de réalisation. Chaque ligne aura sa spec et son plan.
 | 7 | `retours-cloture` | Formulaire « J'ai une information », appels, suspension, clôture | [spec](specs/2026-12-26-retours-cloture-design.md) (implémentée) | [plan](plans/2026-12-26-retours-cloture.md) |
 | 8 | `canaux-diffusion` | PDF avec QR code, e-mail aux médias, partage WhatsApp assisté | [spec](specs/2026-12-26-canaux-diffusion-design.md) (implémentée) | [plan](plans/2026-12-26-canaux-diffusion.md) |
 | 9 | `facebook` | Publication directe sur la page de l'établissement, sous réserve de l'examen Meta | — | — |
-| 10 | `pilotage` | Tableau de bord, indicateurs, consultation du journal | — | — |
+| 10 | `pilotage` | Tableau de bord, indicateurs, consultation du journal | [spec](specs/2026-12-26-pilotage-design.md) (implémentée) | [plan](plans/2026-12-26-pilotage.md) |
 | 11 | `mise-en-ligne` | Déploiement, HTTPS, sauvegardes, test de restauration | — | — |
 | 12 | `moteur-correspondance` | Demandes de recherche, code SMS, analyse, relances, modération | — | — |
 

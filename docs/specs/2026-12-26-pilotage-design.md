@@ -1,7 +1,7 @@
 # Design — Pilotage
 
 Date : 2026-12-26
-Statut : En cours
+Statut : Implémentée
 Branche : `feature/pilotage`
 Plan : `docs/plans/2026-12-26-pilotage.md`
 

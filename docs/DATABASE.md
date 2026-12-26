@@ -44,6 +44,7 @@ Deux filtres nommés dans le contexte : l'établissement et la suppression logiq
 ## Journal des actions
 
 - Table `audit_log`, écrite par le contexte dans le même enregistrement que l'action.
+- Une nouvelle entité journalisée est rangée dans `JournalExtensions`, ou déclarée technique : un test le vérifie.
 - **Non modifiable** : un déclencheur PostgreSQL refuse `UPDATE`, `DELETE` et `TRUNCATE`.
 - Il contient l'auteur, la date, l'action, l'entité et la **liste des champs modifiés, sans leurs valeurs**. Sinon, les données d'un patient survivraient dans le journal après leur suppression (RG-12).
 - Un champ sans donnée personnelle peut faire écrire ses valeurs, avec `HasAuditedValue()` dans la configuration de l'entité. Un oubli masque une valeur au lieu de la divulguer.

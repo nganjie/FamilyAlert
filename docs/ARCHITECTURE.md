@@ -109,11 +109,13 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 | --- | --- |
 | Espace public | Versions publiées de dossiers en cours, champs publiés seulement (`PublicReleaseService`, filtre `VisibleToPublic`) |
 | « J'ai une information » | L'avis visible dont on connaît l'adresse, pour trouver son dossier ; le retour est ensuite écrit dans le périmètre de cet établissement (`PublicFeedbackService`) |
-| Superadmin et session | Établissements, comptes et statistiques agrégées, jamais le contenu des dossiers |
+| Superadmin et session | Établissements, comptes et statistiques agrégées (`PlatformStatisticsService`), jamais le contenu des dossiers |
 | Tâches de fond | Traitement technique ; un établissement à la fois quand le métier est concerné |
 | Moteur de correspondance | Champs comparés seulement |
 
 `IEstablishmentScope.RunAsync` sert le cas inverse : agir **au nom d'un seul établissement** quand l'appelant n'en a pas, par exemple pour créer ses rôles à l'acceptation ou envoyer une notification. L'isolation reste active pendant le bloc.
+
+`IPageCounter` écrit les compteurs d'un avis en une instruction SQL, sans passer par `IRepository` : deux visiteurs au même instant comptent tous les deux. Le filtre d'établissement ne le protège pas ; seul `PublicReleaseService` l'appelle, pour un avis qu'il vient de relire.
 
 `Account`, `AccountSession`, `AccountToken` et `TrustedDevice` ne portent pas d'établissement : le filtre ne les protège pas. Seuls les services de compte les interrogent. Ailleurs, un compte s'atteint à travers son `User`, qui est filtré.
 
