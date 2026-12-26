@@ -26,6 +26,18 @@ import { NavigationStart, Router } from '@angular/router';
         </button>
         <nav id="menu-public" aria-label="Menu principal" [class.is-open]="isOpen()">
           <a
+            routerLink="/"
+            routerLinkActive="is-current"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{
+              paths: 'exact',
+              queryParams: 'ignored',
+              fragment: 'ignored',
+              matrixParams: 'ignored',
+            }"
+            ><svg faIcon="search"></svg>Avis en cours</a
+          >
+          <a
             routerLink="/inscrire-un-etablissement"
             routerLinkActive="is-current"
             ariaCurrentWhenActive="page"
@@ -39,6 +51,7 @@ import { NavigationStart, Router } from '@angular/router';
     <footer>
       <p>FamilyAlert, les avis des hôpitaux pour retrouver un proche.</p>
     </footer>
+    <fa-toast />
   `,
   styleUrl: './public-shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

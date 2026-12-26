@@ -50,8 +50,8 @@ describe('Accès aux espaces', () => {
   }
 
   it.each([
-    ['/', '/', 'FamilyAlert'],
-    ['/adresse-inconnue', '/', 'FamilyAlert'],
+    ['/', '/', 'Rechercher un proche'],
+    ['/adresse-inconnue', '/', 'Rechercher un proche'],
     ['/inscrire-un-etablissement', '/inscrire-un-etablissement', 'Inscrire un établissement'],
     ['/mot-de-passe-oublie', '/mot-de-passe-oublie', 'Mot de passe oublié'],
     ['/espace/mon-compte', '/connexion?retour=%2Fespace%2Fmon-compte', 'Connexion'],

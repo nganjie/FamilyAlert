@@ -37,7 +37,8 @@ public sealed class CaseService(
 
         return ApiResponse<ToDoDto>.Ok(new ToDoDto(
             await ListToDoAsync(Permission.ApproveReleases, toApprove, ct),
-            await ListToDoAsync(Permission.EditCases, Repository.Query<Case>().InStatus(ReleaseStatus.NeedsCorrection), ct)));
+            await ListToDoAsync(Permission.EditCases, Repository.Query<Case>().InStatus(ReleaseStatus.NeedsCorrection), ct),
+            await ListToDoAsync(Permission.PublishReleases, Repository.Query<Case>().InStatus(ReleaseStatus.Approved), ct)));
     }
 
     public async Task<ApiResponse<IReadOnlyList<CaseSheetTypeDto>>> ListTypesAsync(CancellationToken ct)
@@ -149,6 +150,11 @@ public sealed class CaseService(
         if (detail.Problems.Count > 0)
         {
             return Fail(CaseErrorCodes.NotReady);
+        }
+
+        if (detail.IsUnchanged)
+        {
+            return Fail(CaseErrorCodes.Unchanged);
         }
 
         var submitted = await Repository.Track<Case>().SingleAsync(c => c.Id == id, ct);
@@ -331,13 +337,15 @@ public sealed class CaseService(
             .Where(e => e.Id == currentUser.EstablishmentId)
             .Select(e => new { e.Name, e.City, e.Phone, e.AllowsSelfApproval })
             .SingleAsync(ct);
-        var authorIds = releases.SelectMany(v => new[] { v.CreatedBy, v.UpdatedBy, v.DecidedBy }).Append(sheet.CreatedBy).Distinct().ToList();
+        var authorIds = releases.SelectMany(v => new[] { v.CreatedBy, v.UpdatedBy, v.DecidedBy, v.PublishedBy, v.WithdrawnBy }).Append(sheet.CreatedBy).Distinct().ToList();
         var authors = await Repository.Query<User>().Where(u => authorIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.Name, ct);
 
         var automatic = Compose(sheet.TitleTemplate, sheet.BodyTemplate, PersonValues.From(sheet.Person, sheet.Type.Family).Only(sheet.Type.Fields));
         var adjusted = sheet.AdjustedTitle is null ? null : new AdjustedText(sheet.AdjustedTitle, sheet.AdjustedBody!);
         var text = adjusted ?? automatic;
         var latest = releases.FirstOrDefault();
+        var online = releases.Find(v => v.Status == ReleaseStatus.Published);
+        var preview = new ReleaseContent(text.Title, text.Body, sheet.Reference, establishment.Name, establishment.City, establishment.Phone);
         var isPending = latest?.Status == ReleaseStatus.PendingApproval;
         var senderId = isPending ? latest!.CreatedBy : currentUser.AccountId;
         var hasApprover = await Repository.Query<User>()
@@ -347,10 +355,10 @@ public sealed class CaseService(
         return new CaseDetailDto(
             sheet.Id,
             sheet.Reference,
-            latest is { Status: not ReleaseStatus.Recalled } ? latest.Status : ReleaseStatus.Draft,
+            latest is { Status: not ReleaseStatus.Recalled } ? latest.Status : online?.Status ?? ReleaseStatus.Draft,
             sheet.Type,
             canReadNotes ? sheet.Person : sheet.Person with { InternalNotes = null },
-            new ReleaseContent(text.Title, text.Body, sheet.Reference, establishment.Name, establishment.City, establishment.Phone),
+            preview,
             CaseReview.Check(sheet.Type, sheet.Person, adjusted, CameroonTime.Today(clock)),
             adjusted is not null,
             adjusted is not null && sheet.AdjustedFrom != CaseReview.Fingerprint(automatic),
@@ -358,14 +366,17 @@ public sealed class CaseService(
                 && currentUser.Has(Permission.ApproveReleases)
                 && (establishment.AllowsSelfApproval || senderId != currentUser.AccountId),
             hasApprover,
-            releases.ConvertAll(v => ToDto(v, authors, canReadNotes)),
+            sheet.PublicCode,
+            online?.Number,
+            online is not null && online.Fingerprint == CaseReview.Fingerprint(preview),
+            releases.ConvertAll(v => ToDto(v, authors, canReadNotes, canReadNotes || currentUser.Has(Permission.WithdrawPublications))),
             sheet.CreatedAt,
             NameOf(sheet.CreatedBy, authors),
             sheet.UpdatedAt,
             sheet.Version);
     }
 
-    private static ReleaseVersionDto ToDto(ReleaseVersion version, Dictionary<Guid, string> authors, bool canReadNotes)
+    private static ReleaseVersionDto ToDto(ReleaseVersion version, Dictionary<Guid, string> authors, bool canReadNotes, bool canReadWithdrawal)
     {
         var isEnded = version.Status == ReleaseStatus.Recalled;
         return new ReleaseVersionDto(
@@ -383,6 +394,15 @@ public sealed class CaseService(
                     version.CorrectionReason,
                     canReadNotes ? version.CorrectionComment : null,
                     version.IsSelfApproved)
+                : null,
+            version.PublishedAt is { } publishedAt
+                ? new PublicationDto(
+                    publishedAt,
+                    NameOf(version.PublishedBy, authors),
+                    version.WithdrawnAt,
+                    NameOf(version.WithdrawnBy, authors),
+                    version.WithdrawalReason,
+                    canReadWithdrawal ? version.WithdrawalComment : null)
                 : null,
             isEnded ? version.UpdatedAt : null,
             isEnded ? NameOf(version.UpdatedBy, authors) : null);

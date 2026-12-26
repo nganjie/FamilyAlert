@@ -23,6 +23,8 @@ public sealed class ReviewTeam
         InternalNotes = "Note fictive",
     };
 
+    private Guid editingRoleId;
+
     private ReviewTeam(AccountApi api, TestHospital hospital)
     {
         Api = api;
@@ -65,14 +67,21 @@ public sealed class ReviewTeam
 
         var team = new ReviewTeam(api, hospital)
         {
+            editingRoleId = editing.Id,
             Editor = await api.AddMemberAsync(hospital.Id, editing.Id),
             First = await api.AddMemberAsync(hospital.Id, approval.Id),
             Second = await api.AddMemberAsync(hospital.Id, approval.Id),
         };
-        team.EditorClient = await api.SignedInAsync(team.Editor);
-        team.FirstClient = await api.SignedInAsync(team.First);
-        team.SecondClient = await api.SignedInAsync(team.Second);
+        await team.SignInAgainAsync();
         return team;
+    }
+
+    /// <summary>Nouvelles sessions, utiles après avoir avancé l'horloge.</summary>
+    public async Task SignInAgainAsync()
+    {
+        EditorClient = await Api.SignedInAsync(Editor);
+        FirstClient = await Api.SignedInAsync(First);
+        SecondClient = await Api.SignedInAsync(Second);
     }
 
     public static T Read<T>(ApiReply reply)
@@ -91,6 +100,51 @@ public sealed class ReviewTeam
 
     public async Task<CaseDetailDto> SubmitAsync(CaseDetailDto seen) => Read<CaseDetailDto>(
         await AccountApi.SendAsync(EditorClient, HttpMethod.Post, $"{Route}/{seen.Id}/submit", new SubmitCaseRequest(seen.Version)));
+
+    public async Task<CaseDetailDto> ApproveNewAsync()
+    {
+        var pending = await SubmitNewAsync();
+        return Read<CaseDetailDto>(await ApproveAsync(FirstClient, pending.Id));
+    }
+
+    public async Task<CaseDetailDto> PublishNewAsync()
+        => Read<CaseDetailDto>(await PublishAsync((await ApproveNewAsync()).Id));
+
+    public Task<ApiReply> PublishAsync(Guid id, int number = 1, HttpClient? client = null)
+        => AccountApi.SendAsync(client ?? EditorClient, HttpMethod.Post, $"{Route}/{id}/releases/{number}/publish");
+
+    public Task<ApiReply> WithdrawAsync(Guid id, WithdrawalReason reason, string? comment = null, int number = 1, HttpClient? client = null)
+        => AccountApi.SendAsync(
+            client ?? EditorClient, HttpMethod.Post, $"{Route}/{id}/releases/{number}/withdraw", new WithdrawReleaseRequest(reason, comment));
+
+    /// <summary>Autre personne qui a les mêmes droits que l'auteur.</summary>
+    public async Task<HttpClient> AddEditorAsync() => await Api.SignedInAsync(await Api.AddMemberAsync(Hospital.Id, editingRoleId));
+
+    public async Task<PublicReleasePageDto> GetPageAsync(string code)
+        => Read<PublicReleasePageDto>(await AccountApi.SendAsync(Api.Anonymous(), HttpMethod.Get, $"/api/public/releases/{code}"));
+
+    public async Task<IReadOnlyList<CaseListItemDto>> FindAsync(string status)
+        => Read<PaginatedResponse<CaseListItemDto>>(
+            await AccountApi.SendAsync(EditorClient, HttpMethod.Get, $"{Route}?status={status}")).Data;
+
+    /// <summary>Contenu changé hors de l'application, sans nouvelle approbation.</summary>
+    public async Task AlterContentAsync(TestDatabaseFixture database, Guid caseId)
+    {
+        await using var context = database.CreateContext(Hospital.Id, Api.Factory.Clock);
+        var release = await context.Set<ReleaseVersion>().SingleAsync(v => v.CaseId == caseId, Ct);
+        context.Entry(release).Property(v => v.Content).CurrentValue = release.Content with { Body = "Autre texte" };
+        await context.SaveChangesAsync(Ct);
+    }
+
+    /// <summary>Journal des versions d'un dossier, en un seul texte.</summary>
+    public async Task<string> ReadReleaseLogAsync(Guid caseId)
+    {
+        var ids = await Api.ReadAsync(
+            c => c.Set<ReleaseVersion>().Where(v => v.CaseId == caseId).Select(v => v.Id).ToListAsync(Ct), Hospital.Id);
+        var lines = await Api.ReadLogAsync(ids.ShouldHaveSingleItem());
+        lines.Count.ShouldBeGreaterThan(2);
+        return JsonSerializer.Serialize(lines);
+    }
 
     public Task<ApiReply> SaveAsync(CaseDetailDto seen, int age) => AccountApi.SendAsync(
         EditorClient, HttpMethod.Put, $"{Route}/{seen.Id}", new SaveCaseRequest(seen.Type.Id, Person with { AgeFrom = age }, null, seen.Version));

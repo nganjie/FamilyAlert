@@ -30,6 +30,8 @@ public sealed class CaseConfiguration : IEntityTypeConfiguration<Case>
         builder.Property(c => c.AdjustedBody).HasMaxLength(CaseTypeLimits.Body);
         builder.Property(c => c.AdjustedFrom).HasMaxLength(64).HasNoAudit();
         builder.Property(c => c.VersionCount).HasAuditedValue();
+        builder.Property(c => c.PublicCode).HasMaxLength(CaseLimits.PublicCode).HasAuditedValue();
+        builder.HasIndex(c => c.PublicCode).IsUnique();
         builder.HasOne<Establishment>().WithMany().HasForeignKey(c => c.EstablishmentId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(c => c.CaseType).WithMany().HasForeignKey(c => c.CaseTypeId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(c => new { c.EstablishmentId, c.Reference }).IsUnique();
@@ -69,8 +71,16 @@ public sealed class ReleaseVersionConfiguration : IEntityTypeConfiguration<Relea
         builder.Property(v => v.CorrectionReason).HasConversion<string>().HasMaxLength(20).HasAuditedValue();
         builder.Property(v => v.CorrectionComment).HasMaxLength(CaseLimits.Comment);
         builder.Property(v => v.IsSelfApproved).HasAuditedValue();
-        builder.HasOne<Establishment>().WithMany().HasForeignKey(v => v.EstablishmentId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Case>().WithMany(c => c.Releases).HasForeignKey(v => v.CaseId).OnDelete(DeleteBehavior.Restrict);
+        builder.Property(v => v.PublishedAt).HasNoAudit();
+        builder.Property(v => v.PublishedBy).HasNoAudit();
+        builder.Property(v => v.SearchText).HasNoAudit();
+        builder.Property(v => v.WithdrawnAt).HasNoAudit();
+        builder.Property(v => v.WithdrawnBy).HasNoAudit();
+        builder.Property(v => v.WithdrawalReason).HasConversion<string>().HasMaxLength(20).HasAuditedValue();
+        builder.Property(v => v.WithdrawalComment).HasMaxLength(CaseLimits.Comment);
+        builder.HasOne(v => v.Establishment).WithMany().HasForeignKey(v => v.EstablishmentId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(v => v.Case).WithMany(c => c.Releases).HasForeignKey(v => v.CaseId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(v => new { v.CaseId, v.Number }).IsUnique();
+        builder.HasIndex(v => v.PublishedAt).HasFilter("status = 'Published'");
     }
 }

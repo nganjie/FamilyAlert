@@ -1,0 +1,140 @@
+<div class="page">
+  <form role="search" [formGroup]="form" (ngSubmit)="search()">
+    <div class="hero">
+      <h1>Rechercher un proche</h1>
+      <p>Les avis en cours des hôpitaux et des centres de santé.</p>
+      <div class="search">
+        <label class="sr-only" for="q">Nom, surnom, ville ou établissement</label>
+        <div class="adorned">
+          <svg faIcon="search"></svg>
+          <input
+            id="q"
+            type="search"
+            formControlName="q"
+            maxlength="100"
+            placeholder="Nom, surnom, ville, hôpital"
+            enterkeyhint="search"
+            autocomplete="off"
+          />
+        </div>
+        <button type="submit" class="btn">Rechercher</button>
+      </div>
+    </div>
+
+    <fieldset aria-label="Situation">
+      <div class="chips">
+        @for (choice of situations; track choice.value) {
+          <label>
+            <input
+              type="radio"
+              formControlName="situation"
+              [value]="choice.value"
+              (change)="search()"
+            />
+            {{ choice.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
+    <button
+      type="button"
+      class="btn btn-secondary toggle"
+      aria-controls="filtres"
+      [attr.aria-expanded]="isFiltering()"
+      (click)="isFiltering.set(!isFiltering())"
+    >
+      <svg faIcon="sliders-horizontal"></svg>
+      Filtrer{{ filterCount() ? ' (' + filterCount() + ')' : '' }}
+    </button>
+    <div id="filtres" class="more" [class.is-open]="isFiltering()">
+      <div class="field">
+        <label for="region">Région</label>
+        <select id="region" formControlName="region" (change)="search()">
+          <option value="">Toutes</option>
+          @for (region of regions; track region.value) {
+            <option [value]="region.value">{{ region.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="establishment">Établissement</label>
+        <select id="establishment" formControlName="etablissement" (change)="search()">
+          <option value="">Tous</option>
+          @for (item of establishments(); track item.id) {
+            <option [value]="item.id">{{ item.name }}, {{ item.city }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="period">Publié depuis</label>
+        <select id="period" formControlName="periode" (change)="search()">
+          <option value="">Toutes les dates</option>
+          @for (period of periods; track period.value) {
+            <option [value]="period.value">{{ period.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </form>
+
+  <fa-page-state [task]="loading" (retry)="load()" />
+  @if (!loading.error() && loading.value(); as page) {
+    <div class="page-header">
+      <div role="status">
+        <h2>
+          {{
+            page.meta.total === 0
+              ? 'Aucun avis'
+              : page.meta.total === 1
+                ? '1 avis'
+                : page.meta.total + ' avis'
+          }}
+        </h2>
+      </div>
+      @if (isSearching()) {
+        <button type="button" class="btn btn-ghost" (click)="clear()">
+          <svg faIcon="x"></svg>Tout effacer
+        </button>
+      }
+    </div>
+    @if (page.data.length > 0) {
+      <ul class="notices" [attr.aria-busy]="loading.running()">
+        @for (item of page.data; track item.code) {
+          <li>
+            <a [routerLink]="['/avis', item.code]">
+              <span class="head">
+                <span class="icon-tile" [attr.data-tone]="tones[item.family]">
+                  <svg faIcon="user-round"></svg>
+                </span>
+                <h3>{{ item.title }}</h3>
+              </span>
+              <span class="excerpt">{{ item.excerpt }}</span>
+              <span class="foot">
+                <span class="with-icon place">
+                  <svg faIcon="hospital"></svg>
+                  <span>{{ item.establishment_name }}, {{ item.establishment_city }}</span>
+                </span>
+                <small>Publié le {{ item.published_at | date: 'd MMMM y' }}</small>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+      <fa-pager [meta]="page.meta" (moved)="search($event)" />
+    } @else {
+      <div class="card empty">
+        <svg faIcon="search"></svg>
+        @if (isSearching()) {
+          <p>
+            Aucun avis en cours ne correspond à cette recherche. Seuls les avis en cours des
+            établissements inscrits sont affichés. Essayez un autre mot, une autre écriture du nom
+            ou moins de filtres.
+          </p>
+        } @else {
+          <p>Aucun avis n'est en cours pour l'instant.</p>
+        }
+      </div>
+    }
+  }
+</div>

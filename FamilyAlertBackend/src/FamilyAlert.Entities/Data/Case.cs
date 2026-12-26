@@ -66,6 +66,9 @@ public sealed class Case : EstablishmentEntity, IVersioned
     /// <summary>Numéro de la dernière version. Le changer à l'envoi protège d'une modification simultanée de la fiche.</summary>
     public int VersionCount { get; set; }
 
+    /// <summary>Adresse de la page publique, donnée à la première publication puis conservée (RP-V1).</summary>
+    public string? PublicCode { get; set; }
+
     public ICollection<ReleaseVersion> Releases { get; } = [];
 
     public uint Version { get; private set; }

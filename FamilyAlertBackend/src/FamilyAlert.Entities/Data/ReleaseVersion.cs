@@ -7,6 +7,10 @@ public sealed class ReleaseVersion : EstablishmentEntity, IVersioned
 {
     public required Guid CaseId { get; init; }
 
+    public Case Case { get; private set; } = null!;
+
+    public Establishment Establishment { get; private set; } = null!;
+
     public required int Number { get; init; }
 
     public ReleaseStatus Status { get; set; } = ReleaseStatus.PendingApproval;
@@ -31,6 +35,22 @@ public sealed class ReleaseVersion : EstablishmentEntity, IVersioned
 
     /// <summary>Approuvé par la personne qui l'a envoyé (RP-D5).</summary>
     public bool IsSelfApproved { get; set; }
+
+    // Publication : la date reste après un retrait.
+    public DateTimeOffset? PublishedAt { get; set; }
+
+    public Guid? PublishedBy { get; set; }
+
+    /// <summary>Texte simplifié pour la recherche du portail ; vide dès que l'avis n'est plus en ligne.</summary>
+    public string? SearchText { get; set; }
+
+    public DateTimeOffset? WithdrawnAt { get; set; }
+
+    public Guid? WithdrawnBy { get; set; }
+
+    public WithdrawalReason? WithdrawalReason { get; set; }
+
+    public string? WithdrawalComment { get; set; }
 
     public uint Version { get; private set; }
 }

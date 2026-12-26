@@ -66,4 +66,17 @@ public static class CaseErrorCodes
     public const string AlreadyDecided = "case.already_decided";
     public const string OwnRelease = "case.own_release";
     public const string CommentRequired = "case.comment_required";
+
+    /// <summary>L'avis a été repris, ou n'a jamais été approuvé.</summary>
+    public const string NotApproved = "case.not_approved";
+    public const string AlreadyPublished = "case.already_published";
+    public const string NotOnline = "case.not_online";
+
+    /// <summary>Le texte à envoyer est celui qui est déjà en ligne.</summary>
+    public const string Unchanged = "case.unchanged";
+}
+
+public static class ReleaseErrorCodes
+{
+    public const string NotFound = "release.not_found";
 }

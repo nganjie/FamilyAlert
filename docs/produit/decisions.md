@@ -19,6 +19,7 @@ Décisions du propriétaire prises après la version 1.4 des documents d'analyse
 | P-11 | 2026-12-26 | Types de cas | Six types du catalogue, à activer et à adapter ; aucun type ni champ libre. Un passage du modèle dont une information manque disparaît. Aucun numéro de téléphone dans un modèle. Pour un décès, la circonstance se limite au lieu de découverte | Précise DA-00 §4.2, DA-02 §6 et DA-03 §3 |
 | P-12 | 2026-12-26 | Dossiers et avis | Référence `HL-2026-0142`. Le texte suit la fiche tant qu'il n'est pas ajusté à la main. L'envoi est refusé si le texte ajusté contient la valeur d'un champ interne ou un numéro de téléphone ; le validateur sait que le texte a été ajusté. Un avis envoyé peut être repris tant qu'il n'est pas décidé | Tranche O-04 ; précise DA-02 §4.1 et DA-03 §3.3 |
 | P-13 | 2026-12-26 | Validation | Un seul niveau de validation. L'auteur ne valide pas son avis, sauf si l'administrateur l'autorise ; le dossier l'indique alors. Motif obligatoire pour un retour. Un avis approuvé fige la fiche ; le reprendre annule l'approbation. Notifications : « À faire » dans l'application et e-mail, avec une relance après 2 heures, sans donnée de patient | Tranche O-03 ; précise P-12, DA-02 §4.2 et §8 |
+| P-14 | 2026-12-26 | Publication | Adresse `/avis/{code}`, au code tiré au hasard et gardé d'une version à l'autre. Un avis en ligne reste visible pendant la correction ; retirer un avis exige un motif. Les avis d'un établissement suspendu ne sont plus visibles. Le portail filtre par situation, vivante ou décédée, et non par type de cas | Précise P-07, DA-02 §4.3, §4.6 et §4.9, RP-11 |
 
 ## Conséquences acceptées
 
@@ -27,7 +28,7 @@ Décisions du propriétaire prises après la version 1.4 des documents d'analyse
 | P-04 | La plateforme ne garde aucune trace de l'accord d'un patient en état de s'exprimer. Le validateur est le seul contrôle avant publication. | À confirmer avec l'établissement et un juriste avant toute donnée réelle |
 | P-05 | Un mineur peut être saisi sous un autre type de cas, puis publié. | À confirmer avec l'établissement et un juriste avant toute donnée réelle |
 | P-03, P-06 | Les liens partagés sur WhatsApp et Facebook ont un aperçu identique pour tous les avis. | — |
-| P-03 | Une page masquée répond toujours 200 : son retrait des moteurs de recherche (D-09 de DA-00) repose sur une balise `noindex` posée par le navigateur. | À traiter dans `espace-public` |
+| P-03 | Une page masquée répond toujours 200 : son retrait des moteurs de recherche (D-09 de DA-00) repose sur une balise `noindex` posée par le navigateur. | Fait : `noindex` sur une page fermée ou inconnue. Demander aussi le retrait aux moteurs dans `mise-en-ligne` |
 
 DA-03 §9 interdit déjà toute donnée réelle avant autorisation formelle.
 

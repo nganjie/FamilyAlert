@@ -38,6 +38,9 @@ const PENDING: CaseDetail = {
   is_text_outdated: false,
   can_decide: true,
   has_approver: true,
+  public_code: null,
+  online_version: null,
+  is_unchanged: false,
   versions: [
     {
       number: 3,
@@ -48,6 +51,7 @@ const PENDING: CaseDetail = {
       submitted_at: '2026-01-01T00:00:00Z',
       submitted_by: 'Autrice fictive',
       decision: null,
+      publication: null,
       ended_at: null,
       ended_by: null,
     },

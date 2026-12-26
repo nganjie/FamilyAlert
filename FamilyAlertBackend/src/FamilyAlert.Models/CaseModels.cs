@@ -31,6 +31,21 @@ public enum CorrectionReason
     Other,
 }
 
+/// <summary>Pourquoi un avis n'est plus en ligne.</summary>
+public enum WithdrawalReason
+{
+    /// <summary>Remplacé par une version plus récente. Choisi par le système seulement.</summary>
+    Replaced,
+    Mistake,
+
+    /// <summary>Demande de la personne ou de sa famille.</summary>
+    Requested,
+    NoLongerNeeded,
+
+    /// <summary>Exige un commentaire.</summary>
+    Other,
+}
+
 /// <summary>D'où viennent les informations de la fiche. Jamais publié.</summary>
 public enum InformationSource
 {
@@ -48,6 +63,7 @@ public static class CaseLimits
     public const int Notes = 2000;
     public const int MaxAge = 120;
     public const int Reference = 20;
+    public const int PublicCode = 20;
     public const int Comment = 500;
 }
 
@@ -144,6 +160,7 @@ public sealed record CaseListItemDto(
     string TypeName,
     CaseFamily Family,
     ReleaseStatus Status,
+    bool IsOnline,
     string? FullName,
     string? Nickname,
     Sex? Sex,
@@ -160,6 +177,17 @@ public sealed record CaseSheetTypeDto(
 /// <param name="IsSelfApproved">Approuvé par la personne qui l'a envoyé.</param>
 public sealed record DecisionDto(DateTimeOffset DecidedAt, string? DecidedBy, CorrectionReason? Reason, string? Comment, bool IsSelfApproved);
 
+/// <param name="WithdrawnAt">Vide tant que l'avis est en ligne.</param>
+/// <param name="Comment">Vide aussi pour qui ne peut ni modifier un dossier, ni valider, ni retirer un avis.</param>
+public sealed record PublicationDto(
+    DateTimeOffset PublishedAt,
+    string? PublishedBy,
+    DateTimeOffset? WithdrawnAt,
+    string? WithdrawnBy,
+    WithdrawalReason? Reason,
+    string? Comment);
+
+/// <param name="Publication">Vide si la version n'a jamais été en ligne.</param>
 /// <param name="EndedAt">Date de la reprise ; vide tant que l'état n'a pas changé.</param>
 public sealed record ReleaseVersionDto(
     int Number,
@@ -170,6 +198,7 @@ public sealed record ReleaseVersionDto(
     DateTimeOffset SubmittedAt,
     string? SubmittedBy,
     DecisionDto? Decision,
+    PublicationDto? Publication,
     DateTimeOffset? EndedAt,
     string? EndedBy);
 
@@ -178,6 +207,9 @@ public sealed record ReleaseVersionDto(
 /// <param name="IsTextOutdated">La fiche a changé depuis l'ajustement du texte.</param>
 /// <param name="CanDecide">La personne connectée peut approuver ou retourner l'avis en attente.</param>
 /// <param name="HasApprover">Quelqu'un peut valider l'avis envoyé, ou celui que la personne connectée enverrait.</param>
+/// <param name="PublicCode">Fin de l'adresse publique ; vide avant la première publication.</param>
+/// <param name="OnlineVersion">Numéro de la version en ligne, qui peut précéder celle en préparation.</param>
+/// <param name="IsUnchanged">L'avis composé par la fiche est exactement celui en ligne : il n'y a rien à envoyer.</param>
 /// <param name="Versions">De la plus récente à la plus ancienne.</param>
 public sealed record CaseDetailDto(
     Guid Id,
@@ -191,6 +223,9 @@ public sealed record CaseDetailDto(
     bool IsTextOutdated,
     bool CanDecide,
     bool HasApprover,
+    string? PublicCode,
+    int? OnlineVersion,
+    bool IsUnchanged,
     IReadOnlyList<ReleaseVersionDto> Versions,
     DateTimeOffset CreatedAt,
     string? CreatedBy,
@@ -212,8 +247,10 @@ public sealed record SubmitCaseRequest(uint Version);
 
 public sealed record ReturnReleaseRequest(CorrectionReason Reason, [StringLength(CaseLimits.Comment)] string? Comment = null);
 
+public sealed record WithdrawReleaseRequest(WithdrawalReason Reason, [StringLength(CaseLimits.Comment)] string? Comment = null);
+
 /// <param name="Cases">Les premiers, à traiter dans l'ordre.</param>
 public sealed record ToDoListDto(int Total, IReadOnlyList<CaseListItemDto> Cases);
 
 /// <summary>Ce qui attend la personne connectée. Une liste est vide si elle n'a pas la permission d'agir.</summary>
-public sealed record ToDoDto(ToDoListDto ToApprove, ToDoListDto ToCorrect);
+public sealed record ToDoDto(ToDoListDto ToApprove, ToDoListDto ToCorrect, ToDoListDto ToPublish);

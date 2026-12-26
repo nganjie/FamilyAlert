@@ -28,6 +28,10 @@ public static class ApiResults
         [CaseErrorCodes.TypeLocked] = StatusCodes.Status409Conflict,
         [CaseErrorCodes.NotPending] = StatusCodes.Status409Conflict,
         [CaseErrorCodes.AlreadyDecided] = StatusCodes.Status409Conflict,
+        [CaseErrorCodes.NotApproved] = StatusCodes.Status409Conflict,
+        [CaseErrorCodes.AlreadyPublished] = StatusCodes.Status409Conflict,
+        [CaseErrorCodes.NotOnline] = StatusCodes.Status409Conflict,
+        [ReleaseErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [CaseTypeErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [CaseTypeErrorCodes.NameTaken] = StatusCodes.Status409Conflict,
     };

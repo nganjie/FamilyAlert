@@ -78,6 +78,15 @@
 
       @if (detail(); as item) {
         <fa-case-alerts [detail]="item" />
+        @if (item.online_version) {
+          <div class="message" data-tone="teal">
+            <svg faIcon="globe"></svg>
+            <p>
+              Le public voit l'avis n° {{ item.online_version }}. Il verra vos changements après
+              validation et publication.
+            </p>
+          </div>
+        }
       }
 
       <div class="sheet">
@@ -393,7 +402,9 @@
             } @else {
               <div class="message" data-tone="teal">
                 <svg faIcon="circle-check"></svg>
-                <p>L'avis est prêt.</p>
+                <p>
+                  {{ item.is_unchanged ? "C'est le texte déjà en ligne." : "L'avis est prêt." }}
+                </p>
               </div>
             }
           } @else {

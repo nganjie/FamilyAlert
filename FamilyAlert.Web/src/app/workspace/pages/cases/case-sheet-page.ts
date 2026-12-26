@@ -137,7 +137,10 @@ export class CaseSheetPage {
     const detail = this.detail();
     return detail !== null && !detail.problems.some((p) => p.kind === 'missing_field');
   });
-  protected readonly isReady = computed(() => this.detail()?.problems.length === 0);
+  protected readonly isReady = computed(() => {
+    const detail = this.detail();
+    return detail !== null && detail.problems.length === 0 && !detail.is_unchanged;
+  });
 
   constructor() {
     const edited = () => {

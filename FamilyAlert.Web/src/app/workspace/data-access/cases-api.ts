@@ -9,6 +9,7 @@ import {
   ReleaseStatus,
   SaveCaseRequest,
   ToDo,
+  WithdrawalReason,
 } from './cases';
 
 /** Routes `/api/cases`. */
@@ -64,5 +65,18 @@ export class CasesApi {
     comment: string | null,
   ): Promise<CaseDetail> {
     return this.api.post(`/cases/${id}/releases/${number}/return`, { reason, comment });
+  }
+
+  publish(id: string, number: number): Promise<CaseDetail> {
+    return this.api.post(`/cases/${id}/releases/${number}/publish`);
+  }
+
+  withdraw(
+    id: string,
+    number: number,
+    reason: WithdrawalReason,
+    comment: string | null,
+  ): Promise<CaseDetail> {
+    return this.api.post(`/cases/${id}/releases/${number}/withdraw`, { reason, comment });
   }
 }

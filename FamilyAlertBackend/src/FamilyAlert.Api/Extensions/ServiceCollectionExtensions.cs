@@ -49,6 +49,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<INotificationSender, NotificationSender>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IPasswordService, PasswordService>();
+        services.AddScoped<IPublicationService, PublicationService>();
+        services.AddScoped<IPublicReleaseService, PublicReleaseService>();
         services.AddScoped<IReleaseReviewService, ReleaseReviewService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<ISessionService, SessionService>();

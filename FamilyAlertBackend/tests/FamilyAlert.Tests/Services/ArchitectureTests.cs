@@ -7,7 +7,7 @@ namespace FamilyAlert.Tests.Services;
 public sealed partial class ArchitectureTests
 {
     /// <summary>Services autorisés à lire plusieurs établissements. À compléter avec le tableau de docs/ARCHITECTURE.md.</summary>
-    private static readonly string[] AllowedCrossEstablishmentReaders = ["NotificationSender"];
+    private static readonly string[] AllowedCrossEstablishmentReaders = ["NotificationSender", "PublicReleaseService"];
 
     private static readonly string Sources = Path.GetFullPath(Path.Combine(SourceDirectory(), "../../../src"));
 

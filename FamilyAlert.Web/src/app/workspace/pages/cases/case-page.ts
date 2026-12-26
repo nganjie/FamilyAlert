@@ -14,6 +14,7 @@ import {
   problemText,
   STATUS_LABELS,
   STATUS_TONES,
+  WITHDRAWAL_REASONS,
 } from '../../data-access/cases';
 import { CasesApi } from '../../data-access/cases-api';
 import { ToDoService } from '../../data-access/to-do-service';
@@ -34,6 +35,7 @@ export class CasePage {
   protected readonly auth = inject(AuthService);
   protected readonly labels = STATUS_LABELS;
   protected readonly reasons = CORRECTION_REASONS;
+  protected readonly withdrawalReasons = WITHDRAWAL_REASONS;
   protected readonly tones = STATUS_TONES;
   protected readonly familyTones = FAMILY_TONES;
   protected readonly personName = personName;
@@ -44,6 +46,27 @@ export class CasePage {
   protected readonly isRecalling = signal(false);
 
   protected readonly isLocked = computed(() => isLocked(this.loading.value()?.status ?? 'draft'));
+  /** Rien à envoyer si la fiche dit la même chose que l'avis en ligne. */
+  protected readonly canSubmit = computed(() => {
+    const { problems, is_unchanged } = this.loading.value()!;
+    return problems.length === 0 && !is_unchanged && this.auth.can('submit_releases');
+  });
+  protected readonly editLabel = computed(() => {
+    const { problems, is_unchanged } = this.loading.value()!;
+    return is_unchanged
+      ? "Corriger l'avis"
+      : problems.length > 0
+        ? 'Compléter la fiche'
+        : 'Modifier la fiche';
+  });
+  protected readonly noticeTitle = computed(() => {
+    const { online_version, is_unchanged } = this.loading.value()!;
+    return this.isLocked()
+      ? 'Avis envoyé'
+      : online_version && !is_unchanged
+        ? 'Prochaine version'
+        : 'Avis';
+  });
   /** Un avis envoyé se lit tel qu'il a été figé, pas tel que la fiche le composerait maintenant. */
   protected readonly notice = computed(() => {
     const item = this.loading.value()!;
@@ -67,6 +90,10 @@ export class CasePage {
 
   protected load(): Promise<boolean> {
     return this.loading.run(() => this.api.get(this.id));
+  }
+
+  protected show(item: CaseDetail): void {
+    void this.loading.run(() => Promise.resolve(item));
   }
 
   protected submit(): Promise<void> {

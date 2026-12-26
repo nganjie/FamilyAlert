@@ -72,6 +72,18 @@ export interface Decision {
   is_self_approved: boolean;
 }
 
+export type WithdrawalReason = 'replaced' | 'mistake' | 'requested' | 'no_longer_needed' | 'other';
+
+export interface Publication {
+  published_at: string;
+  published_by: string | null;
+  /** Vide tant que l'avis est en ligne. */
+  withdrawn_at: string | null;
+  withdrawn_by: string | null;
+  reason: WithdrawalReason | null;
+  comment: string | null;
+}
+
 export interface ReleaseVersion {
   number: number;
   status: ReleaseStatus;
@@ -81,6 +93,8 @@ export interface ReleaseVersion {
   submitted_at: string;
   submitted_by: string | null;
   decision: Decision | null;
+  /** Vide si la version n'a jamais été en ligne. */
+  publication: Publication | null;
   ended_at: string | null;
   ended_by: string | null;
 }
@@ -97,6 +111,10 @@ export interface CaseDetail {
   is_text_outdated: boolean;
   can_decide: boolean;
   has_approver: boolean;
+  public_code: string | null;
+  online_version: number | null;
+  /** L'avis composé par la fiche est exactement celui en ligne. */
+  is_unchanged: boolean;
   versions: ReleaseVersion[];
   created_at: string;
   created_by: string | null;
@@ -115,6 +133,7 @@ export interface CaseListItem extends PersonSummary {
   type_name: string;
   family: CaseFamily;
   status: ReleaseStatus;
+  is_online: boolean;
   updated_at: string;
 }
 
@@ -127,6 +146,7 @@ export interface ToDoList {
 export interface ToDo {
   to_approve: ToDoList;
   to_correct: ToDoList;
+  to_publish: ToDoList;
 }
 
 export interface SaveCaseRequest {
@@ -161,6 +181,14 @@ export const CORRECTION_REASONS: Record<CorrectionReason, string> = {
   missing_information: 'Information manquante',
   wording: 'Formulation à revoir',
   data_to_remove: 'Donnée à retirer',
+  other: 'Autre',
+};
+
+export const WITHDRAWAL_REASONS: Record<WithdrawalReason, string> = {
+  replaced: 'Remplacé par un avis plus récent',
+  mistake: "Erreur dans l'avis",
+  requested: 'Demande de la personne ou de sa famille',
+  no_longer_needed: "L'avis n'est plus utile",
   other: 'Autre',
 };
 

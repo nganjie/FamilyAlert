@@ -7,7 +7,7 @@ namespace FamilyAlert.Api.Controllers;
 
 [ApiController]
 [Route("api/cases")]
-public sealed class CasesController(ICaseService cases, IReleaseReviewService reviews) : ControllerBase
+public sealed class CasesController(ICaseService cases, IReleaseReviewService reviews, IPublicationService publications) : ControllerBase
 {
     [HttpGet]
     [RequirePermission(Permission.ReadCases)]
@@ -61,4 +61,16 @@ public sealed class CasesController(ICaseService cases, IReleaseReviewService re
     [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Return(Guid id, int number, ReturnReleaseRequest request, CancellationToken ct)
         => (await reviews.ReturnAsync(id, number, request, ct)).ToResult();
+
+    [HttpPost("{id:guid}/releases/{number:int}/publish")]
+    [RequirePermission(Permission.PublishReleases)]
+    [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Publish(Guid id, int number, CancellationToken ct)
+        => (await publications.PublishAsync(id, number, ct)).ToResult();
+
+    [HttpPost("{id:guid}/releases/{number:int}/withdraw")]
+    [RequirePermission(Permission.WithdrawPublications)]
+    [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Withdraw(Guid id, int number, WithdrawReleaseRequest request, CancellationToken ct)
+        => (await publications.WithdrawAsync(id, number, request, ct)).ToResult();
 }
