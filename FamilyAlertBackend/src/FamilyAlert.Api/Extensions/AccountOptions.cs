@@ -52,6 +52,9 @@ public sealed class RateLimitOptions
 
     /// <summary>Très large : les clients d'un opérateur mobile partagent souvent une même adresse IP.</summary>
     public int PublicReadsPerMinute { get; init; } = 600;
+
+    /// <summary>« J'ai une information ». Au-delà, l'écran invite à appeler l'établissement.</summary>
+    public int FeedbacksPerHour { get; init; } = 20;
 }
 
 public sealed class NotificationOptions

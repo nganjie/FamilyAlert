@@ -32,6 +32,8 @@ public sealed class CaseConfiguration : IEntityTypeConfiguration<Case>
         builder.Property(c => c.VersionCount).HasAuditedValue();
         builder.Property(c => c.PublicCode).HasMaxLength(CaseLimits.PublicCode).HasAuditedValue();
         builder.HasIndex(c => c.PublicCode).IsUnique();
+        builder.Property(c => c.Stage).HasConversion<string>().HasMaxLength(20).HasDefaultValue(CaseStage.Active).HasAuditedValue();
+        builder.Property(c => c.StageChangedAt).HasNoAudit();
         builder.HasOne<Establishment>().WithMany().HasForeignKey(c => c.EstablishmentId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(c => c.CaseType).WithMany().HasForeignKey(c => c.CaseTypeId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(c => new { c.EstablishmentId, c.Reference }).IsUnique();

@@ -17,6 +17,9 @@ public sealed class NotificationService(
     TimeProvider clock)
     : BaseRepository(repository), INotificationService
 {
+    /// <summary>Une vague de messages sur un avis ne doit pas remplir les boîtes ; « À faire » les montre tous.</summary>
+    private static readonly TimeSpan FeedbackPause = TimeSpan.FromMinutes(15);
+
     public async Task PrepareSubmittedAsync(ReleaseVersion release, CancellationToken ct)
     {
         var approvers = await FindAsync(Permission.ApproveReleases, ct);
@@ -37,6 +40,27 @@ public sealed class NotificationService(
         Add(release, isApproved ? NotificationSubject.ReleaseApproved : NotificationSubject.ReleaseReturned, recipients, TimeSpan.Zero);
     }
 
+    public async Task PrepareFeedbackAsync(Feedback feedback, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(feedback);
+        var now = clock.GetUtcNow();
+        var since = now - FeedbackPause;
+        if (await Repository.Query<Notification>().AnyAsync(
+                n => n.CaseId == feedback.CaseId && n.Subject == NotificationSubject.FeedbackReceived && n.CreatedAt > since, ct))
+        {
+            return;
+        }
+
+        Repository.AddRange((await FindAsync(Permission.RecordFeedback, ct)).Select(id => new Notification
+        {
+            Subject = NotificationSubject.FeedbackReceived,
+            RecipientId = id,
+            CaseId = feedback.CaseId,
+            FeedbackId = feedback.Id,
+            NextAttemptAt = now,
+        }));
+    }
+
     public void SendSoon() => signal.Raise();
 
     private Task<List<Guid>> FindAsync(Permission permission, CancellationToken ct)
@@ -46,7 +70,7 @@ public sealed class NotificationService(
     private void Add(ReleaseVersion release, NotificationSubject subject, IEnumerable<Guid> recipients, TimeSpan delay)
     {
         var at = clock.GetUtcNow() + delay;
-        Repository.AddRange(recipients.Distinct().Where(id => id != currentUser.AccountId).Select(id => new Notification
+        Repository.AddRange(recipients.Distinct().Where(id => id != currentUser.ActorId).Select(id => new Notification
         {
             Subject = subject,
             RecipientId = id,

@@ -17,6 +17,8 @@ public sealed record CaseSheet(
     string? AdjustedBody,
     string? AdjustedFrom,
     string? PublicCode,
+    CaseStage Stage,
+    IReadOnlyList<ClosureReason> ClosureReasons,
     DateTimeOffset CreatedAt,
     Guid? CreatedBy,
     DateTimeOffset UpdatedAt,
@@ -32,7 +34,10 @@ public static class CaseExtensions
         c.Releases.Where(v => v.Number == c.VersionCount && v.Status != ReleaseStatus.Recalled)
             .Select(v => (ReleaseStatus?)v.Status).FirstOrDefault()
             ?? (c.Releases.Any(v => v.Status == ReleaseStatus.Published) ? ReleaseStatus.Published : ReleaseStatus.Draft),
-        c.Releases.Any(v => v.Status == ReleaseStatus.Published),
+        c.Stage == CaseStage.Active && c.Releases.Any(v => v.Status == ReleaseStatus.Published),
+        c.Stage,
+        c.Feedbacks.Count(f => (f.Status == FeedbackStatus.New || f.Status == FeedbackStatus.ToVerify)
+            && (c.Stage != CaseStage.Closed || f.CreatedAt > c.StageChangedAt)),
         c.FullName,
         c.Nickname,
         c.Sex,
@@ -74,6 +79,8 @@ public static class CaseExtensions
         c.AdjustedBody,
         c.AdjustedFrom,
         c.PublicCode,
+        c.Stage,
+        c.CaseType.ClosureReasons,
         c.CreatedAt,
         c.CreatedBy,
         c.UpdatedAt,
@@ -93,9 +100,16 @@ public static class CaseExtensions
             || EF.Functions.ILike(c.Nickname!, pattern, SearchPattern.Escape));
     }
 
-    public static IQueryable<Case> InStatus(this IQueryable<Case> query, ReleaseStatus? status) => status switch
+    public static IQueryable<Case> InStatus(this IQueryable<Case> query, ReleaseStatus? status)
+        => status is null ? query : query.Where(c => c.Stage == CaseStage.Active).WithRelease(status.Value);
+
+    /// <summary>Sans état choisi, un dossier clôturé ne se retrouve qu'en cherchant un texte.</summary>
+    public static IQueryable<Case> InStage(this IQueryable<Case> query, CaseStage? stage, string? text) => stage is not null
+        ? query.Where(c => c.Stage == stage)
+        : string.IsNullOrWhiteSpace(text) ? query.Where(c => c.Stage != CaseStage.Closed) : query;
+
+    private static IQueryable<Case> WithRelease(this IQueryable<Case> query, ReleaseStatus status) => status switch
     {
-        null => query,
         ReleaseStatus.Draft => query.Where(c => !c.Releases.Any(v =>
             v.Status == ReleaseStatus.Published || (v.Number == c.VersionCount && v.Status != ReleaseStatus.Recalled))),
 

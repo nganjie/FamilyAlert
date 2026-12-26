@@ -409,6 +409,20 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("sex");
 
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Active")
+                        .HasColumnName("stage")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset?>("StageChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stage_changed_at")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -499,6 +513,68 @@ namespace FamilyAlert.Entities.Migrations
                         .HasDatabaseName("ix_case_counters_establishment_id_year");
 
                     b.ToTable("case_counters", (string)null);
+                });
+
+            modelBuilder.Entity("FamilyAlert.Entities.Data.CaseEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("case_id")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("ClosureReason")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("closure_reason")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("comment");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("EstablishmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("establishment_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_case_events");
+
+                    b.HasIndex("CaseId")
+                        .HasDatabaseName("ix_case_events_case_id");
+
+                    b.HasIndex("EstablishmentId")
+                        .HasDatabaseName("ix_case_events_establishment_id");
+
+                    b.ToTable("case_events", (string)null);
                 });
 
             modelBuilder.Entity("FamilyAlert.Entities.Data.CaseType", b =>
@@ -741,6 +817,106 @@ namespace FamilyAlert.Entities.Migrations
                     b.ToTable("establishments", (string)null);
                 });
 
+            modelBuilder.Entity("FamilyAlert.Entities.Data.Feedback", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CallerName")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("caller_name");
+
+                    b.Property<string>("CallerPhone")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("caller_phone");
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("case_id")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("channel")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset?>("ConsentedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("consented_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("EstablishmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("establishment_id");
+
+                    b.Property<string>("FollowUp")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("follow_up")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Relationship")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("relationship");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("summary");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_feedbacks");
+
+                    b.HasIndex("CaseId")
+                        .HasDatabaseName("ix_feedbacks_case_id");
+
+                    b.HasIndex("EstablishmentId", "CreatedAt")
+                        .HasDatabaseName("ix_feedbacks_establishment_id_created_at");
+
+                    b.ToTable("feedbacks", (string)null);
+                });
+
             modelBuilder.Entity("FamilyAlert.Entities.Data.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -768,6 +944,10 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("establishment_id");
 
+                    b.Property<Guid?>("FeedbackId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("feedback_id");
+
                     b.Property<DateTimeOffset>("NextAttemptAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("next_attempt_at");
@@ -776,7 +956,7 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("recipient_id");
 
-                    b.Property<Guid>("ReleaseId")
+                    b.Property<Guid?>("ReleaseId")
                         .HasColumnType("uuid")
                         .HasColumnName("release_id");
 
@@ -814,6 +994,9 @@ namespace FamilyAlert.Entities.Migrations
 
                     b.HasIndex("EstablishmentId")
                         .HasDatabaseName("ix_notifications_establishment_id");
+
+                    b.HasIndex("FeedbackId")
+                        .HasDatabaseName("ix_notifications_feedback_id");
 
                     b.HasIndex("NextAttemptAt")
                         .HasDatabaseName("ix_notifications_next_attempt_at")
@@ -1241,6 +1424,23 @@ namespace FamilyAlert.Entities.Migrations
                         .HasConstraintName("fk_case_counters_establishment_establishment_id");
                 });
 
+            modelBuilder.Entity("FamilyAlert.Entities.Data.CaseEvent", b =>
+                {
+                    b.HasOne("FamilyAlert.Entities.Data.Case", null)
+                        .WithMany()
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_case_events_cases_case_id");
+
+                    b.HasOne("FamilyAlert.Entities.Data.Establishment", null)
+                        .WithMany()
+                        .HasForeignKey("EstablishmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_case_events_establishment_establishment_id");
+                });
+
             modelBuilder.Entity("FamilyAlert.Entities.Data.CaseType", b =>
                 {
                     b.HasOne("FamilyAlert.Entities.Data.Establishment", null)
@@ -1249,6 +1449,25 @@ namespace FamilyAlert.Entities.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_case_types_establishment_establishment_id");
+                });
+
+            modelBuilder.Entity("FamilyAlert.Entities.Data.Feedback", b =>
+                {
+                    b.HasOne("FamilyAlert.Entities.Data.Case", "Case")
+                        .WithMany("Feedbacks")
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_feedbacks_cases_case_id");
+
+                    b.HasOne("FamilyAlert.Entities.Data.Establishment", null)
+                        .WithMany()
+                        .HasForeignKey("EstablishmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_feedbacks_establishments_establishment_id");
+
+                    b.Navigation("Case");
                 });
 
             modelBuilder.Entity("FamilyAlert.Entities.Data.Notification", b =>
@@ -1267,6 +1486,12 @@ namespace FamilyAlert.Entities.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_notifications_establishments_establishment_id");
 
+                    b.HasOne("FamilyAlert.Entities.Data.Feedback", "Feedback")
+                        .WithMany()
+                        .HasForeignKey("FeedbackId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_notifications_feedbacks_feedback_id");
+
                     b.HasOne("FamilyAlert.Entities.Data.User", "Recipient")
                         .WithMany()
                         .HasForeignKey("RecipientId")
@@ -1278,12 +1503,13 @@ namespace FamilyAlert.Entities.Migrations
                         .WithMany()
                         .HasForeignKey("ReleaseId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_notifications_release_version_release_id");
 
                     b.Navigation("Case");
 
                     b.Navigation("Establishment");
+
+                    b.Navigation("Feedback");
 
                     b.Navigation("Recipient");
 
@@ -1373,6 +1599,8 @@ namespace FamilyAlert.Entities.Migrations
 
             modelBuilder.Entity("FamilyAlert.Entities.Data.Case", b =>
                 {
+                    b.Navigation("Feedbacks");
+
                     b.Navigation("Releases");
                 });
 

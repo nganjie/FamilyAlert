@@ -176,4 +176,21 @@ public sealed class ReviewTeam
         await using var scope = Api.Factory.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<INotificationSender>().SendDueAsync(Ct);
     }
+
+    /// <summary>Clôture, réouverture, suspension ou reprise.</summary>
+    public Task<ApiReply> ChangeStageAsync(Guid id, string action, object? body = null, HttpClient? client = null)
+        => AccountApi.SendAsync(client ?? EditorClient, HttpMethod.Post, $"{Route}/{id}/{action}", body);
+
+    /// <summary>« J'ai une information », sans compte.</summary>
+    public Task<ApiReply> InformAsync(string code, PublicFeedbackRequest request)
+        => AccountApi.SendAsync(Api.Anonymous(), HttpMethod.Post, $"/api/public/releases/{code}/feedback", request);
+
+    public Task<ApiReply> RecordAsync(Guid id, RecordFeedbackRequest request, HttpClient? client = null)
+        => AccountApi.SendAsync(client ?? EditorClient, HttpMethod.Post, $"{Route}/{id}/feedbacks", request);
+
+    public Task<ApiReply> HandleAsync(FeedbackDto seen, FeedbackStatus status, string? note = null, HttpClient? client = null) => AccountApi.SendAsync(
+        client ?? EditorClient, HttpMethod.Put, $"/api/feedbacks/{seen.Id}", new HandleFeedbackRequest(FollowUp.CallBack, status, seen.Version, note));
+
+    public static async Task<IReadOnlyList<FeedbackDto>> ListFeedbacksAsync(HttpClient client, Guid id)
+        => Read<List<FeedbackDto>>(await AccountApi.SendAsync(client, HttpMethod.Get, $"{Route}/{id}/feedbacks"));
 }

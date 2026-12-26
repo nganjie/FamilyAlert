@@ -42,6 +42,11 @@ public sealed class ReleaseReviewService(
             return isRepeated ? await cases.GetAsync(caseId, ct) : Fail(CaseErrorCodes.AlreadyDecided);
         }
 
+        if (await Repository.Query<Case>().AnyAsync(c => c.Id == caseId && c.Stage != CaseStage.Active, ct))
+        {
+            return Fail(CaseErrorCodes.NotActive);
+        }
+
         var isOwn = release.CreatedBy == currentUser.AccountId;
         if (isOwn && !await Repository.Query<Establishment>().AnyAsync(e => e.Id == currentUser.EstablishmentId && e.AllowsSelfApproval, ct))
         {

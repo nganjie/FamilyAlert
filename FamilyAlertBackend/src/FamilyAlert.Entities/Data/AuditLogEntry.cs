@@ -9,6 +9,9 @@ public enum AuditAction
     SignInFailed,
     SignedOut,
     PasswordChanged,
+
+    /// <summary>Coordonnées d'un appelant affichées.</summary>
+    ContactViewed,
 }
 
 /// <summary>

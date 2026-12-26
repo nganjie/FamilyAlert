@@ -44,6 +44,13 @@ public static class EmailTemplates
         $"Bonjour,\n\nL'avis doit être corrigé avant d'être validé.\n\n{Subject(caseType, reference)}\nMotif : {ReasonText(reason)}\n\n"
         + $"Voir le dossier :\n{link}" + Signature);
 
+    /// <summary>Le message du visiteur reste dans l'application : il parle d'une personne.</summary>
+    public static EmailMessage FeedbackReceived(string to, string caseType, string reference, string link) => new(
+        to,
+        $"Information reçue — {reference}",
+        $"Bonjour,\n\nUn visiteur a transmis une information au sujet d'un avis.\n\n{Subject(caseType, reference)}\n\n"
+        + $"Lire et traiter :\n{link}" + Signature);
+
     public static EmailMessage RequestRejected(string to, string establishment, string reason) => new(
         to,
         "Votre demande d'inscription",

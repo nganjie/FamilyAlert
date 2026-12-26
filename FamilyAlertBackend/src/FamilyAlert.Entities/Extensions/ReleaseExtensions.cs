@@ -16,7 +16,10 @@ public static class ReleaseExtensions
 
     /// <summary>Seule définition de ce que le public peut voir (RG-21).</summary>
     public static IQueryable<ReleaseVersion> VisibleToPublic(this IQueryable<ReleaseVersion> query)
-        => query.Where(v => v.Status == ReleaseStatus.Published && v.Establishment.Status == EstablishmentStatus.Active);
+        => query.Where(v => 
+            v.Status == ReleaseStatus.Published
+            && v.Case.Stage == CaseStage.Active
+            && v.Establishment.Status == EstablishmentStatus.Active);
 
     /// <param name="words">Mots déjà simplifiés, comme <see cref="ReleaseVersion.SearchText"/>.</param>
     public static IQueryable<ReleaseVersion> WithWords(this IQueryable<ReleaseVersion> query, IEnumerable<string> words)

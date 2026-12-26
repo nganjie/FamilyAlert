@@ -20,6 +20,7 @@ public sealed class AccessTests(TestDatabaseFixture database) : IClassFixture<Te
         "POST api/auth/reset-password",
         "POST api/auth/verify-device",
         "POST api/public/establishment-requests",
+        "POST api/public/releases/{code}/feedback",
     ];
 
     private readonly AccountApi api = new(database);

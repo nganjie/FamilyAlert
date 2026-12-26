@@ -27,6 +27,7 @@ public sealed class ApiFactory(string connectionString, params (string Key, stri
         builder.UseSetting("Email:From", "ne-pas-repondre@site.test");
         builder.UseSetting("RateLimits:RegistrationsPerHour", "1000");
         builder.UseSetting("RateLimits:AuthenticationsPerMinute", "1000");
+        builder.UseSetting("RateLimits:FeedbacksPerHour", "1000");
         foreach (var (key, value) in settings)
         {
             builder.UseSetting(key, value);

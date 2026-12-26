@@ -8,6 +8,9 @@ public enum NotificationSubject
     ReleaseReminder,
     ReleaseApproved,
     ReleaseReturned,
+
+    /// <summary>Information envoyée par le formulaire public.</summary>
+    FeedbackReceived,
 }
 
 public enum NotificationState
@@ -35,9 +38,13 @@ public sealed class Notification : EstablishmentEntity, IVersioned
 
     public Case Case { get; private set; } = null!;
 
-    public required Guid ReleaseId { get; init; }
+    public Guid? ReleaseId { get; init; }
 
-    public ReleaseVersion Release { get; private set; } = null!;
+    public ReleaseVersion? Release { get; private set; }
+
+    public Guid? FeedbackId { get; init; }
+
+    public Feedback? Feedback { get; private set; }
 
     public Establishment Establishment { get; private set; } = null!;
 

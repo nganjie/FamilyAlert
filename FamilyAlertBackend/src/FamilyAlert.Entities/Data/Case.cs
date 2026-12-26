@@ -69,7 +69,13 @@ public sealed class Case : EstablishmentEntity, IVersioned
     /// <summary>Adresse de la page publique, donnée à la première publication puis conservée (RP-V1).</summary>
     public string? PublicCode { get; set; }
 
+    public CaseStage Stage { get; set; }
+
+    public DateTimeOffset? StageChangedAt { get; set; }
+
     public ICollection<ReleaseVersion> Releases { get; } = [];
+
+    public ICollection<Feedback> Feedbacks { get; } = [];
 
     public uint Version { get; private set; }
 }

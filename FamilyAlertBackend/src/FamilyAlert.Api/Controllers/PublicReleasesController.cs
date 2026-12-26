@@ -11,7 +11,7 @@ namespace FamilyAlert.Api.Controllers;
 [Route("api/public/releases")]
 [AllowAnonymous]
 [EnableRateLimiting(RateLimitingExtensions.PublicReading)]
-public sealed class PublicReleasesController(IPublicReleaseService releases) : ControllerBase
+public sealed class PublicReleasesController(IPublicReleaseService releases, IPublicFeedbackService feedbacks) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType<ApiResponse<PaginatedResponse<PublicReleaseListItemDto>>>(StatusCodes.Status200OK)]
@@ -25,4 +25,10 @@ public sealed class PublicReleasesController(IPublicReleaseService releases) : C
     [HttpGet("{code}")]
     [ProducesResponseType<ApiResponse<PublicReleasePageDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(string code, CancellationToken ct) => (await releases.GetAsync(code, ct)).ToResult();
+
+    [HttpPost("{code}/feedback")]
+    [EnableRateLimiting(RateLimitingExtensions.PublicFeedback)]
+    [ProducesResponseType<ApiResponse>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> SendFeedback(string code, PublicFeedbackRequest request, CancellationToken ct)
+        => (await feedbacks.SendAsync(code, request, ct)).ToResult();
 }

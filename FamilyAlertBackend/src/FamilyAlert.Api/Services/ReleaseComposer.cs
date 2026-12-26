@@ -26,6 +26,8 @@ public static partial class ReleaseComposer
 
     public static bool ContainsPhoneNumber(string text) => PhoneNumber().IsMatch(text);
 
+    public static string MaskPhoneNumbers(string text) => PhoneNumber().Replace(text, "••• ");
+
     private static string Compose(string template, PersonValues person, string missing)
     {
         ArgumentNullException.ThrowIfNull(template);
