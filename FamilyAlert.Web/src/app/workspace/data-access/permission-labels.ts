@@ -10,7 +10,7 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   publish_releases: 'Publier un communiqué',
   withdraw_publications: 'Retirer un communiqué publié',
   record_feedback: 'Noter les appels et informations reçus',
-  review_matches: 'Examiner les rapprochements proposés',
+  review_matches: 'Examiner les pistes venues des demandes de recherche',
   close_cases: 'Clôturer un dossier',
   administer: "Gérer l'établissement, les utilisateurs et les rôles",
 };

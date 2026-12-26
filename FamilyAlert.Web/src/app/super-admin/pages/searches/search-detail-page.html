@@ -1,0 +1,165 @@
+<div class="page narrow">
+  <a class="with-icon" routerLink="/superadmin/recherches">
+    <svg faIcon="arrow-left"></svg>Toutes les demandes
+  </a>
+  <fa-page-state [task]="loading" (retry)="load()" />
+
+  @if (loading.value(); as item) {
+    <div class="page-header">
+      <div>
+        <h1>
+          Demande <span class="nowrap">{{ item.reference }}</span>
+        </h1>
+        <p>Faite le {{ item.created_at | date: 'd MMMM y' }}</p>
+      </div>
+      <span class="pill" [attr.data-tone]="tones[item.status]">{{ labels[item.status] }}</span>
+    </div>
+
+    @if (item.reports.length > 0) {
+      <section class="card" aria-labelledby="reports-title">
+        <h2 id="reports-title">Signalements</h2>
+        <ul class="stack">
+          @for (report of item.reports; track $index) {
+            <li class="message" [attr.data-tone]="report.is_handled ? 'neutral' : 'coral'">
+              <svg faIcon="triangle-alert"></svg>
+              <div>
+                <p>
+                  {{
+                    report.kind === 'too_many_requests'
+                      ? 'Le même numéro a voulu ouvrir plus de 3 demandes.'
+                      : report.comment
+                  }}
+                </p>
+                <small>
+                  {{ report.by ?? 'Signalement automatique' }},
+                  {{ report.at | date: "d MMMM 'à' HH:mm" }}
+                  @if (report.is_handled) {
+                    · classé
+                  }
+                </small>
+              </div>
+            </li>
+          }
+        </ul>
+        @if (hasReports()) {
+          <div class="actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="acting.running()"
+              (click)="clearReports()"
+            >
+              <svg faIcon="check"></svg>Rien d'anormal
+            </button>
+          </div>
+        }
+      </section>
+    }
+
+    <section class="card" aria-labelledby="person-title">
+      <h2 id="person-title">La personne recherchée</h2>
+      @if (rows().length > 0) {
+        <dl class="details">
+          @for (row of rows(); track row.label) {
+            <div>
+              <dt>{{ row.label }}</dt>
+              <dd>{{ row.value }}</dd>
+            </div>
+          }
+        </dl>
+      } @else {
+        <p class="muted">Les informations de cette demande ont été effacées.</p>
+      }
+    </section>
+
+    <section class="card" aria-labelledby="follow-title">
+      <h2 id="follow-title">Suivi</h2>
+      <dl class="details">
+        <div>
+          <dt>Comparaisons</dt>
+          <dd>{{ item.attempts }}</dd>
+        </div>
+        @if (item.next_analysis_at) {
+          <div>
+            <dt>Prochaine</dt>
+            <dd>{{ item.next_analysis_at | date: "d MMMM y 'à' HH:mm" }}</dd>
+          </div>
+        }
+        <div>
+          <dt>Pistes proposées</dt>
+          <dd>{{ item.proposals }}</dd>
+        </div>
+        <div>
+          <dt>Du même numéro</dt>
+          <dd>
+            {{
+              item.from_same_phone === 0
+                ? 'Aucune autre demande'
+                : item.from_same_phone === 1
+                  ? '1 autre demande'
+                  : item.from_same_phone + ' autres demandes'
+            }}
+          </dd>
+        </div>
+        @if (item.disable_reason) {
+          <div>
+            <dt>Motif de l'arrêt</dt>
+            <dd>
+              {{ reasons[item.disable_reason]
+              }}{{ item.disable_comment ? ' : ' + item.disable_comment : '' }}
+            </dd>
+          </div>
+        }
+      </dl>
+      @if (!isDisabling()) {
+        <ng-container [ngTemplateOutlet]="failure" />
+      }
+      @if (item.status === 'active' || item.status === 'exhausted') {
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" (click)="open(true)">
+            <svg faIcon="ban"></svg>Arrêter la demande…
+          </button>
+        </div>
+      }
+    </section>
+  }
+</div>
+
+@if (isDisabling()) {
+  <fa-confirm
+    question="Arrêter cette demande ?"
+    action="Arrêter la demande"
+    isDanger
+    [isBusy]="acting.running()"
+    (confirmed)="disable()"
+    (cancelled)="open(false)"
+  >
+    <form class="stack" [formGroup]="form" (submit)="$event.preventDefault(); disable()">
+      <p>
+        Elle n'est plus comparée, et ses pistes en attente expirent. Le demandeur reçoit un SMS,
+        sans le motif.
+      </p>
+      <fa-field for="reason" label="Motif" [control]="form.controls.reason">
+        <select id="reason" formControlName="reason">
+          <option value="">Choisir…</option>
+          @for (option of reasonOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+        </select>
+      </fa-field>
+      <fa-field for="comment" label="Précisions" isOptional [control]="form.controls.comment">
+        <textarea id="comment" formControlName="comment" rows="3"></textarea>
+      </fa-field>
+      @if (isCommentMissing()) {
+        <fa-error text="Précisez le motif." />
+      }
+      <ng-container [ngTemplateOutlet]="failure" />
+    </form>
+  </fa-confirm>
+}
+
+<ng-template #failure>
+  @if (acting.error(); as message) {
+    <fa-error [text]="message" />
+  }
+</ng-template>

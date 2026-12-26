@@ -1,5 +1,6 @@
 import { formatDate } from '@angular/common';
 import { NoticeContent } from '../../shared/components/notice';
+import { Sex, SEX_LABELS } from '../../shared/person';
 import { Tone } from '../../shared/tone';
 import {
   CaseFamily,
@@ -10,8 +11,8 @@ import {
   ReleaseText,
 } from './case-types';
 import { FeedbackToDo } from './feedbacks';
+import { MatchToDo } from './matches';
 
-export type Sex = 'male' | 'female' | 'undetermined';
 export type Circumstance =
   'road_accident' | 'illness_in_public' | 'found_in_public' | 'found_alone';
 export type InformationSource = 'person' | 'document' | 'witness' | 'service';
@@ -186,6 +187,8 @@ export interface ToDo {
   /** En ligne, sans retour ni action depuis longtemps. */
   quiet: ToDoList;
   feedback: FeedbackToDo;
+  /** Demandes de recherche qui ressemblent à un dossier. */
+  matches: MatchToDo;
 }
 
 export interface SaveCaseRequest {
@@ -241,12 +244,6 @@ export const WITHDRAWAL_REASONS: Record<WithdrawalReason, string> = {
 export function isLocked(status: ReleaseStatus): boolean {
   return status === 'pending_approval' || status === 'approved';
 }
-
-export const SEX_LABELS: Record<Sex, string> = {
-  female: 'Femme',
-  male: 'Homme',
-  undetermined: 'Non déterminé',
-};
 
 export const CIRCUMSTANCE_LABELS: Record<Circumstance, string> = {
   road_accident: 'Accident de la circulation',

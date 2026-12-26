@@ -69,6 +69,25 @@ const LATEST_COUNT = 5;
           }
         </section>
       }
+      @if (matches(); as list) {
+        <section class="card">
+          <div class="to-do">
+            <span class="icon-tile" data-tone="amber"><svg faIcon="search"></svg></span>
+            <div>
+              <h2>Pistes à examiner</h2>
+              <p class="muted">Des demandes de recherche qui ressemblent à vos dossiers</p>
+            </div>
+          </div>
+          <fa-match-rows [matches]="list.matches" />
+          @if (list.total > list.matches.length) {
+            <p>
+              <a class="with-icon" routerLink="/espace/pistes">
+                Voir les {{ list.total }} pistes à examiner
+              </a>
+            </p>
+          }
+        </section>
+      }
       @if (auth.can('read_cases')) {
         <section class="card">
           <div class="page-header">
@@ -161,6 +180,10 @@ export class WorkspaceHomePage {
   });
   protected readonly calls = computed(() => {
     const list = this.toDoService.loading.value()?.feedback;
+    return list && list.total > 0 ? list : null;
+  });
+  protected readonly matches = computed(() => {
+    const list = this.toDoService.loading.value()?.matches;
     return list && list.total > 0 ? list : null;
   });
   protected readonly links = computed(() => [

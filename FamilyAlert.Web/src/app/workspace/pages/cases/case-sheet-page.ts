@@ -14,6 +14,7 @@ import { ApiError } from '../../../core/api/api-error';
 import { Task } from '../../../core/api/task';
 import { AuthService } from '../../../core/auth/auth-service';
 import { Autosave } from '../../../shared/autosave';
+import { Sex, SEX_LABELS } from '../../../shared/person';
 import { ToastService } from '../../../shared/toast-service';
 import {
   DictionaryField,
@@ -34,8 +35,6 @@ import {
   PersonInfo,
   problemText,
   SaveCaseRequest,
-  Sex,
-  SEX_LABELS,
   SOURCE_LABELS,
 } from '../../data-access/cases';
 import { CasesApi } from '../../data-access/cases-api';

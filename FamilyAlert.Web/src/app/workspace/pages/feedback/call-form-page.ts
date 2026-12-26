@@ -38,7 +38,9 @@ export class CallFormPage {
 
   protected readonly location = inject(Location);
   protected readonly personName = personName;
-  protected readonly channels = optionsOf(CHANNEL_LABELS).filter((c) => c.value !== 'public_form');
+  protected readonly channels = optionsOf(CHANNEL_LABELS).filter(
+    (c) => c.value !== 'public_form' && c.value !== 'match',
+  );
   protected readonly followUps = optionsOf(FOLLOW_UP_LABELS);
   protected readonly searching = new Task<CaseListItem[]>();
   protected readonly saving = new Task();

@@ -3,7 +3,8 @@ import { Tone } from '../../shared/tone';
 import { PersonSummary } from './cases';
 import { CaseFamily } from './case-types';
 
-export type FeedbackChannel = 'call' | 'message' | 'visit' | 'online_comment' | 'public_form';
+export type FeedbackChannel =
+  'call' | 'message' | 'visit' | 'online_comment' | 'public_form' | 'match';
 export type FeedbackStatus = 'new' | 'to_verify' | 'conclusive' | 'inconclusive';
 export type FollowUp = 'call_back' | 'summon' | 'forward' | 'none';
 export type Relationship = 'family' | 'friend' | 'neighbour' | 'colleague' | 'other';
@@ -31,6 +32,8 @@ export interface Feedback {
   created_by: string | null;
   updated_at: string;
   updated_by: string | null;
+  /** Piste d'où vient l'information. */
+  match_id: string | null;
   version: number;
 }
 
@@ -70,6 +73,7 @@ export const CHANNEL_LABELS: Record<FeedbackChannel, string> = {
   visit: 'Visite',
   online_comment: 'Commentaire en ligne',
   public_form: 'Site FamilyAlert',
+  match: 'Demande de recherche',
 };
 
 export const CHANNEL_ICONS: Record<FeedbackChannel, IconName> = {
@@ -78,6 +82,7 @@ export const CHANNEL_ICONS: Record<FeedbackChannel, IconName> = {
   visit: 'user-round',
   online_comment: 'share-2',
   public_form: 'globe',
+  match: 'search',
 };
 
 export const FEEDBACK_STATUS_LABELS: Record<FeedbackStatus, string> = {

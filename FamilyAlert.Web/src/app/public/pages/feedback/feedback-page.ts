@@ -12,7 +12,7 @@ import { Task } from '../../../core/api/task';
 import { readablePhone } from '../../../shared/components/notice';
 import { NAME, PHONE, readyToSend } from '../../../shared/forms';
 import { PageTags } from '../../data-access/page-tags';
-import { ReleasePageData, ReleasesApi } from '../../data-access/releases-api';
+import { RELATIONSHIPS, ReleasePageData, ReleasesApi } from '../../data-access/releases-api';
 
 /** « J'ai une information » : un message pour l'établissement, sans compte ni promesse. */
 @Component({
@@ -26,13 +26,7 @@ export class FeedbackPage {
   private readonly api = inject(ReleasesApi);
 
   protected readonly code = inject(ActivatedRoute).snapshot.paramMap.get('code')!;
-  protected readonly relationships = [
-    { value: 'family', label: 'De la famille' },
-    { value: 'friend', label: 'Un ami ou une amie' },
-    { value: 'neighbour', label: 'Un voisin ou une voisine' },
-    { value: 'colleague', label: 'Un ou une collègue' },
-    { value: 'other', label: 'Autre' },
-  ];
+  protected readonly relationships = RELATIONSHIPS;
   protected readonly loading = new Task<ReleasePageData>();
   protected readonly sending = new Task();
   protected readonly isSent = signal(false);

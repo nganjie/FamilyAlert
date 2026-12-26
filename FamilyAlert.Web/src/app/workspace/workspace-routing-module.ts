@@ -9,6 +9,8 @@ import { ReviewPage } from './pages/cases/review-page';
 import { CallFormPage } from './pages/feedback/call-form-page';
 import { CallsPage } from './pages/feedback/calls-page';
 import { WorkspaceHomePage } from './pages/home/home-page';
+import { MatchPage } from './pages/matches/match-page';
+import { MatchesPage } from './pages/matches/matches-page';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
 import { EstablishmentSettings } from './pages/settings/establishment-settings';
@@ -62,6 +64,15 @@ const routes: Routes = [
             canMatch: [permissionGuard('record_feedback')],
             title: 'Nouvel appel — FamilyAlert',
           },
+        ],
+      },
+      {
+        path: 'pistes',
+        canMatch: [permissionGuard('review_matches')],
+        title: 'Pistes — FamilyAlert',
+        children: [
+          { path: '', component: MatchesPage },
+          { path: ':id', component: MatchPage, title: 'Piste à examiner — FamilyAlert' },
         ],
       },
       {

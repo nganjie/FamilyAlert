@@ -5,7 +5,7 @@
   padding-block: ds.space(8);
 }
 
-a {
+.list a {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) 20px;
   gap: ds.space(8) ds.space(12);

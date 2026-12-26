@@ -70,6 +70,40 @@ form {
   }
 }
 
+.ask {
+  display: flex;
+  gap: ds.space(12);
+  align-items: center;
+  padding: ds.space(16);
+  border-radius: ds.radius('card');
+  background: var(--fa-brand-soft);
+  color: var(--fa-ink);
+  text-decoration: none;
+
+  &:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  > :nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .icon-tile {
+    background: var(--fa-surface);
+  }
+
+  small {
+    display: block;
+  }
+
+  > svg {
+    flex: none;
+    color: var(--fa-ink-muted);
+  }
+}
+
 .notices {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));

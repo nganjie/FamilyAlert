@@ -72,6 +72,10 @@
   min-width: 0;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 .muted {
   color: var(--fa-ink-muted);
 }
