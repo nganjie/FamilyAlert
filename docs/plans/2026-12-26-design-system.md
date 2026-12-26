@@ -2,7 +2,7 @@
 
 > Exécuter ce plan tâche par tâche, dans l'ordre, en cochant les étapes.
 
-**Statut :** à valider.
+**Statut :** en cours.
 **Objectif :** habiller tous les écrans existants dans le style de la maquette, en web et en mobile, avec des éléments réutilisables par les étapes suivantes.
 **Spec :** [`docs/specs/2026-12-26-design-system-design.md`](../specs/2026-12-26-design-system-design.md)
 **Branche :** `feature/design-system`, créée depuis `develop`

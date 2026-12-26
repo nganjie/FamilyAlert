@@ -1,7 +1,7 @@
 # Design — Système de design
 
 Date : 2026-12-26
-Statut : Validée
+Statut : En cours
 Dépend de : `comptes-etablissements`
 Branche : `feature/design-system`
 Plan : [`docs/plans/2026-12-26-design-system.md`](../plans/2026-12-26-design-system.md), qui précise certains choix

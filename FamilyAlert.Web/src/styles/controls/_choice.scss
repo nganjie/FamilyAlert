@@ -1,0 +1,153 @@
+@use '../ds';
+
+input[type='checkbox'],
+input[type='radio'] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--fa-brand);
+}
+
+// Case ou bouton radio avec son texte, éventuellement une précision dans `<small>`.
+.choice {
+  display: flex;
+  gap: ds.space(12);
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+
+  small {
+    display: block;
+  }
+}
+
+// Carte à choisir : même contenu que `.choice`, dans un cadre.
+.choice-card {
+  padding: ds.space(12);
+  border: 1px solid var(--fa-line);
+  border-radius: ds.radius('control');
+  background: var(--fa-surface);
+
+  &:has(:checked) {
+    border-color: var(--fa-brand);
+    background: var(--fa-brand-soft);
+  }
+}
+
+.choice:has(:disabled) {
+  color: var(--fa-ink-muted);
+  cursor: default;
+}
+
+// Interrupteur : `<input type="checkbox" role="switch" class="switch">`.
+input.switch {
+  position: relative;
+  width: 44px;
+  border-radius: ds.radius('full');
+  background: var(--fa-control-line);
+  appearance: none;
+  transition: background-color 0.15s;
+
+  &::before {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: ds.radius('full');
+    background: var(--fa-surface);
+    transition: translate 0.15s;
+    content: '';
+  }
+
+  &:checked {
+    background: var(--fa-brand);
+
+    &::before {
+      translate: 20px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid;
+  }
+}
+
+// Choix segmenté et rangée de filtres : des boutons radio dont seul le libellé se voit.
+.segmented,
+.chips {
+  display: flex;
+
+  label {
+    position: relative;
+    display: flex;
+    flex: none;
+    gap: ds.space(8);
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 ds.space(16);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  label:has(:focus-visible) {
+    @include ds.focus-ring;
+  }
+
+  @media (forced-colors: active) {
+    label:has(:checked) {
+      outline: 2px solid;
+    }
+  }
+}
+
+.segmented {
+  padding: ds.space(4);
+  border-radius: ds.radius('zone');
+  background: var(--fa-surface-soft);
+
+  label {
+    flex: 1;
+    border-radius: ds.radius('control');
+    color: var(--fa-ink-muted);
+  }
+
+  label:has(:checked) {
+    background: var(--fa-brand-soft);
+    color: var(--fa-brand);
+  }
+}
+
+.chips {
+  gap: ds.space(8);
+  // La marge interne laisse voir le focus, la négative garde l'alignement.
+  margin: -#{ds.space(8)};
+  padding: ds.space(8);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  label {
+    border: 1px solid var(--fa-line);
+    border-radius: ds.radius('full');
+    background: var(--fa-surface);
+  }
+
+  label:has(:checked) {
+    border-color: var(--fa-brand);
+    background: var(--fa-brand);
+    color: var(--fa-on-brand);
+  }
+}

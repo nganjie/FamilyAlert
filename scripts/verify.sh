@@ -21,6 +21,7 @@ ConnectionStrings__Default="Host=inutilise" dotnet ef migrations has-pending-mod
   -p "$backend/src/FamilyAlert.Entities" -s "$backend/src/FamilyAlert.Api"
 
 echo "== Frontend"
+node scripts/check-styles.mjs
 cd FamilyAlert.Web
 npm ci
 npx prettier --check src

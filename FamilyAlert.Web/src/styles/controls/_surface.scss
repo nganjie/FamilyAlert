@@ -1,0 +1,188 @@
+@use '../ds';
+
+.page {
+  display: grid;
+  gap: ds.space(20);
+  align-content: start;
+  min-width: 0;
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(12) ds.space(16);
+  align-items: center;
+  justify-content: space-between;
+
+  // Le titre garde la place qui reste ; l'action passe dessous s'il est trop long.
+  > :first-child {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  p {
+    color: var(--fa-ink-muted);
+  }
+}
+
+.card {
+  display: grid;
+  gap: ds.space(20);
+  align-content: start;
+  min-width: 0;
+  padding: ds.space(16);
+  @include ds.card;
+
+  @include ds.up('md') {
+    padding: ds.space(24);
+  }
+
+  > * {
+    min-width: 0;
+  }
+}
+
+// Zone en retrait dans une carte. Jamais de carte dans une carte.
+.inset {
+  display: grid;
+  gap: ds.space(16);
+  min-width: 0;
+  padding: ds.space(16);
+  border-radius: ds.radius('zone');
+  background: var(--fa-surface-soft);
+}
+
+.stack {
+  display: grid;
+  gap: ds.space(20);
+  min-width: 0;
+}
+
+.muted {
+  color: var(--fa-ink-muted);
+}
+
+.with-icon {
+  display: inline-flex;
+  gap: ds.space(8);
+  align-items: center;
+  min-height: 44px;
+}
+
+.icon-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: ds.radius('control');
+  background: var(--tone-soft);
+  color: var(--tone);
+}
+
+.pill {
+  display: inline-block;
+  padding: ds.space(4) 10px;
+  border-radius: ds.radius('full');
+  background: var(--tone-soft);
+  color: var(--tone);
+  @include ds.text('label');
+}
+
+.count {
+  min-width: 24px;
+  padding: ds.space(4) ds.space(8);
+  border-radius: ds.radius('full');
+  background: var(--fa-coral-soft);
+  color: var(--fa-coral);
+  @include ds.text('label');
+  text-align: center;
+}
+
+.stat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: ds.space(12);
+  align-items: center;
+  padding: ds.space(16);
+  @include ds.card;
+
+  strong {
+    @include ds.text('figure');
+  }
+
+  > :last-child {
+    grid-column: 1 / -1;
+    color: var(--fa-ink-muted);
+  }
+}
+
+// Information, réussite, attention ou erreur : icône, puis texte et action éventuelle.
+.message {
+  display: flex;
+  gap: ds.space(12);
+  align-items: flex-start;
+  padding: ds.space(12) ds.space(16);
+  border-radius: ds.radius('control');
+  background: var(--tone-soft);
+  color: var(--fa-ink);
+
+  > svg {
+    margin-top: 1px;
+    color: var(--tone);
+  }
+
+  > div {
+    display: grid;
+    flex: 1;
+    gap: ds.space(8);
+    justify-items: start;
+    min-width: 0;
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid;
+  }
+}
+
+.empty {
+  display: grid;
+  gap: ds.space(12);
+  justify-items: center;
+  padding: ds.space(32) ds.space(16);
+  color: var(--fa-ink-muted);
+  text-align: center;
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--fa-line);
+}
+
+// Libellé au-dessus de la valeur sur mobile, à gauche sur le web.
+.details {
+  > div {
+    padding: ds.space(12) 0;
+
+    @include ds.up('md') {
+      display: grid;
+      grid-template-columns: 11rem 1fr;
+      gap: ds.space(16);
+    }
+
+    + div {
+      border-top: 1px solid var(--fa-line);
+    }
+  }
+
+  dt {
+    color: var(--fa-ink-muted);
+  }
+
+  dd {
+    font-weight: 600;
+  }
+}

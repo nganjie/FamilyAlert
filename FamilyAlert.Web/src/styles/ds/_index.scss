@@ -1,0 +1,54 @@
+// Outils du système de design. Dans un composant : `@use 'ds';`. N'émet aucun CSS.
+@use 'sass:list';
+@use 'sass:map';
+@use '../tokens/scale';
+@use '../tokens/type';
+
+@function space($px) {
+  @if not list.index(scale.$spaces, $px) {
+    @error 'Espacement inconnu : #{$px}.';
+  }
+
+  @return $px * 0.0625rem;
+}
+
+@function radius($name) {
+  @if not map.has-key(scale.$radii, $name) {
+    @error 'Arrondi inconnu : #{$name}.';
+  }
+
+  @return map.get(scale.$radii, $name);
+}
+
+@mixin text($name) {
+  $values: map.get(type.$texts, $name);
+  @if not $values {
+    @error 'Texte inconnu : #{$name}.';
+  }
+
+  font-size: list.nth($values, 1);
+  line-height: list.nth($values, 2);
+  font-weight: list.nth($values, 3);
+}
+
+@mixin up($name) {
+  @media (min-width: map.get(scale.$breakpoints, $name)) {
+    @content;
+  }
+}
+
+// Double trait : visible sur fond clair comme sur fond vert.
+@mixin focus-ring {
+  outline: 3px solid var(--fa-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--fa-surface);
+}
+
+@mixin card {
+  border-radius: radius('card');
+  background: var(--fa-surface);
+
+  @include up('lg') {
+    box-shadow: 0 4px 16px var(--fa-shadow);
+  }
+}
