@@ -1,0 +1,86 @@
+@use 'ds';
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+form {
+  display: grid;
+  gap: ds.space(20);
+
+  > * {
+    min-width: 0;
+  }
+}
+
+// L'aperçu suit la lecture, à côté du formulaire, dès que la place le permet.
+@container (min-width: 44rem) {
+  form {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    align-items: start;
+
+    > * {
+      grid-column: 1;
+    }
+  }
+
+  aside {
+    position: sticky;
+    top: ds.space(16);
+    grid-row: 1 / span 5;
+    grid-column: 2;
+  }
+}
+
+.option {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 ds.space(16);
+  justify-content: space-between;
+
+  // « Obligatoire » s'aligne sous le libellé quand il passe à la ligne.
+  > :last-child:not(:first-child) {
+    margin-left: ds.space(32);
+  }
+}
+
+.tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(8);
+  margin-top: ds.space(8);
+
+  button {
+    display: inline-flex;
+    gap: ds.space(4);
+    align-items: center;
+    min-height: 44px;
+    padding: 0 ds.space(12);
+    border: 1px solid var(--fa-line);
+    border-radius: ds.radius('full');
+    background: var(--fa-surface);
+    font-weight: 500;
+
+    &:hover {
+      background: var(--fa-brand-soft);
+    }
+  }
+}
+
+.release {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.problems {
+  display: grid;
+  gap: ds.space(8);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.save {
+  display: grid;
+  gap: ds.space(16);
+}

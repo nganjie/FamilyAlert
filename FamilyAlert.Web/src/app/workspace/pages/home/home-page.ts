@@ -54,6 +54,13 @@ export class WorkspaceHomePage {
             tone: 'sky',
           },
           {
+            path: '/espace/reglages/types-de-cas',
+            label: 'Types de cas',
+            detail: 'Choisir les situations, les informations et le texte des avis',
+            icon: 'clipboard-list' as const,
+            tone: 'amber',
+          },
+          {
             path: '/espace/reglages/etablissement',
             label: 'Établissement',
             detail: 'Téléphone, e-mail et adresse officiels',
@@ -67,7 +74,7 @@ export class WorkspaceHomePage {
       label: 'Mon compte',
       detail: 'Coordonnées et mot de passe',
       icon: 'user-round' as const,
-      tone: 'amber',
+      tone: 'neutral',
     },
   ]);
 }

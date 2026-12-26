@@ -32,6 +32,7 @@ export class SettingsPage {
   protected readonly items = [
     { path: 'utilisateurs', label: 'Utilisateurs', icon: 'users-round' as const },
     { path: 'roles', label: 'Rôles', icon: 'shield-check' as const },
+    { path: 'types-de-cas', label: 'Types de cas', icon: 'clipboard-list' as const },
     { path: 'etablissement', label: 'Établissement', icon: 'hospital' as const },
   ];
 }

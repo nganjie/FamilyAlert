@@ -1,0 +1,67 @@
+<section class="card">
+  <div>
+    <h2>Types de cas</h2>
+    <p class="muted">Les situations que votre équipe peut traiter.</p>
+  </div>
+  <fa-page-state [task]="loading" (retry)="load()" />
+
+  @if (loading.value(); as list) {
+    @if (list.missing_from_catalog > 0) {
+      <div class="message" data-tone="sky">
+        <svg faIcon="info"></svg>
+        <div>
+          <p>
+            {{ list.missing_from_catalog }}
+            {{ list.missing_from_catalog > 1 ? 'types de cas proposés' : 'type de cas proposé' }}
+            par FamilyAlert.
+          </p>
+          <button
+            type="button"
+            class="btn"
+            [disabled]="adding.running()"
+            [attr.aria-busy]="adding.running()"
+            (click)="addMissing()"
+          >
+            <svg faIcon="plus"></svg>Ajouter
+          </button>
+        </div>
+      </div>
+      @if (adding.error(); as message) {
+        <fa-error [text]="message" />
+      }
+    }
+    @if (hasNoneActive()) {
+      <div class="message" data-tone="amber" role="status">
+        <svg faIcon="triangle-alert"></svg>
+        <p>Aucun type n'est actif : votre équipe ne pourra pas ouvrir de dossier.</p>
+      </div>
+    }
+    @for (group of families(); track group.family) {
+      <section>
+        <h3>{{ group.label }}</h3>
+        <ul class="rows">
+          @for (type of group.types; track type.id) {
+            <li>
+              <a [routerLink]="type.id">
+                <span class="icon-tile" [attr.data-tone]="tones[type.family]">
+                  <svg faIcon="clipboard-list"></svg>
+                </span>
+                <span class="text">
+                  <strong>{{ type.name }}</strong>
+                  <small>
+                    {{ type.fields.length }} informations, dont
+                    {{ type.required_fields.length }} obligatoires
+                  </small>
+                </span>
+                <span class="pill" [attr.data-tone]="type.is_active ? 'teal' : 'neutral'">{{
+                  type.is_active ? 'Actif' : 'Désactivé'
+                }}</span>
+                <svg faIcon="chevron-right"></svg>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>
