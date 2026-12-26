@@ -1,7 +1,7 @@
 # Design — Validation
 
 Date : 2026-12-26
-Statut : En cours
+Statut : Implémentée
 Branche : `feature/validation`
 Plan : `docs/plans/2026-12-26-validation.md`
 

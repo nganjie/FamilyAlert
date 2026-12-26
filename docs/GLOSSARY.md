@@ -35,8 +35,8 @@ Chaque notion a **un seul nom** dans le code, l'API et la base. Les tables sont 
 | Repère | `ReleaseToken` | — | `{nom}`, `{age}`… remplacé par une information de la fiche |
 | Motif de clôture | `ClosureReason` | — | Liste fixe, dont chaque type choisit une partie |
 | Version | `ReleaseVersion` | `release_versions` | Avis figé à l'envoi ; porte le statut et l'empreinte |
-| Statut d'une version | `ReleaseStatus` | — | `Draft`, `PendingApproval`, `NeedsCorrection`, `Approved`, `Published`, `Withdrawn` (retirée après publication), `Recalled` (reprise par son auteur avant toute décision) |
-| Décision | `Decision` | `decisions` | `Approve` ou `Return` |
+| Statut d'une version | `ReleaseStatus` | — | `Draft`, `PendingApproval`, `NeedsCorrection`, `Approved`, `Published`, `Withdrawn` (retirée après publication), `Recalled` (reprise pour être modifiée avant sa publication ; une approbation est alors annulée) |
+| Décision | `Decision` | `release_versions` | Approbation ou retour : date, personne, motif (`CorrectionReason`) et commentaire, portés par la version |
 
 Quand une nouvelle version est publiée, la précédente passe à `Withdrawn` avec le motif « remplacée ».
 
@@ -48,7 +48,7 @@ Quand une nouvelle version est publiée, la précédente passe à `Withdrawn` av
 | Diffusion | `Publication` | `publications` | Une version sur un canal |
 | Contact média | `MediaContact` | `media_contacts` | |
 | Retour | `Feedback` | `feedbacks` | Appel, message, visite ou formulaire public |
-| Notification | `Notification` | `notifications` | Jamais de donnée de patient |
+| Notification | `Notification` | `notifications` | Un e-mail à une personne. Jamais de donnée de patient |
 
 ## Moteur de correspondance (dernière étape)
 
