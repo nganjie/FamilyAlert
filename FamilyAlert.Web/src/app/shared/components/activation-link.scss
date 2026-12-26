@@ -1,0 +1,12 @@
+@use 'ds';
+
+.copy {
+  display: flex;
+  gap: ds.space(8);
+  margin-top: ds.space(8);
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+}

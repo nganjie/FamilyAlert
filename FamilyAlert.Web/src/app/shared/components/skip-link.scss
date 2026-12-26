@@ -1,0 +1,12 @@
+@use 'ds';
+
+a {
+  position: fixed;
+  top: ds.space(8);
+  left: ds.space(8);
+  z-index: 4;
+
+  &:not(:focus) {
+    translate: 0 -200%;
+  }
+}

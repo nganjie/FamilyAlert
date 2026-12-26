@@ -23,6 +23,11 @@ input[type='radio'] {
   }
 }
 
+// Choix rapprochés d'une même liste.
+.choices {
+  gap: ds.space(8);
+}
+
 // Carte à choisir : même contenu que `.choice`, dans un cadre.
 .choice-card {
   padding: ds.space(12);

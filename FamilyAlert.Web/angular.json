@@ -60,7 +60,13 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/app/catalogue-routes.ts",
+                  "with": "src/app/catalogue-routes.prod.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,

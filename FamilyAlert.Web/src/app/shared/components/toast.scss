@@ -1,0 +1,23 @@
+@use 'ds';
+
+div {
+  position: fixed;
+  inset: auto ds.space(16) calc(6rem + env(safe-area-inset-bottom));
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+
+  @include ds.up('lg') {
+    bottom: ds.space(24);
+  }
+}
+
+p {
+  display: flex;
+  gap: ds.space(8);
+  padding: ds.space(12) ds.space(16);
+  border-radius: ds.radius('control');
+  background: var(--fa-ink);
+  color: var(--fa-surface);
+}

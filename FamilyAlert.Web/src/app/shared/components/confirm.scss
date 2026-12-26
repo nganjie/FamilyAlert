@@ -1,0 +1,45 @@
+@use 'ds';
+
+// Collée en bas sur mobile, centrée dès 640 px.
+dialog {
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto 0 0;
+  padding: ds.space(24) ds.space(16) calc(#{ds.space(16)} + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: ds.radius('card-large') ds.radius('card-large') 0 0;
+  background: var(--fa-surface);
+  color: var(--fa-ink);
+
+  &::backdrop {
+    background: var(--fa-backdrop);
+  }
+
+  &[open] {
+    display: grid;
+    gap: ds.space(20);
+  }
+
+  @include ds.up('md') {
+    width: 30rem;
+    margin: auto;
+    padding: ds.space(24);
+    border-radius: ds.radius('card-large');
+  }
+}
+
+p {
+  @include ds.text('heading');
+}
+
+.buttons {
+  display: grid;
+  gap: ds.space(8);
+
+  @include ds.up('md') {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+  }
+}

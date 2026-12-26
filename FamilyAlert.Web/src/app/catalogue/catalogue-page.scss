@@ -1,0 +1,38 @@
+@use 'ds';
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: ds.space(12);
+
+  i {
+    display: block;
+    height: 48px;
+    border: 1px solid var(--fa-line);
+    border-radius: ds.radius('control');
+  }
+}
+
+@each $name in ('hero', 'title', 'heading', 'figure', 'reading', 'body', 'small', 'label') {
+  .text-#{$name} {
+    @include ds.text($name);
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: ds.space(16);
+}
+
+.row {
+  display: flex;
+  gap: ds.space(12);
+  align-items: center;
+  min-height: 64px;
+
+  div {
+    flex: 1;
+    min-width: 0;
+  }
+}

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  afterRenderEffect,
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl } from '@angular/forms';
 import { map, startWith, switchMap } from 'rxjs';
@@ -17,13 +26,20 @@ const MESSAGES: Record<string, string> = {
   selector: 'fa-field',
   standalone: false,
   template: `
-    <label [attr.for]="for()">{{ label() }}</label>
+    <label [attr.for]="for()">
+      {{ label() }}
+      @if (isOptional()) {
+        <span class="optional">Facultatif</span>
+      }
+    </label>
     @if (hint(); as text) {
-      <p class="hint">{{ text }}</p>
+      <p class="hint" [id]="for() + '-hint'">{{ text }}</p>
     }
     <ng-content />
     @if (error(); as text) {
-      <p class="field-error" role="alert">{{ text }}</p>
+      <p class="field-error" role="alert" [id]="for() + '-error'">
+        <svg faIcon="circle-alert"></svg>{{ text }}
+      </p>
     }
   `,
   host: { class: 'field' },
@@ -33,6 +49,7 @@ export class Field {
   readonly for = input.required<string>();
   readonly label = input.required<string>();
   readonly hint = input<string>();
+  readonly isOptional = input(false, { transform: booleanAttribute });
   readonly control = input.required<AbstractControl>();
 
   private readonly state = toSignal(
@@ -57,4 +74,29 @@ export class Field {
       ? `Écrivez au moins ${(state.errors[key] as { requiredLength?: number }).requiredLength ?? PASSWORD_MIN} caractères.`
       : (MESSAGES[key] ?? "Cette valeur n'est pas valable.");
   });
+
+  constructor() {
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // L'aide et l'erreur sont lues avec le champ, pas seulement affichées à côté.
+    afterRenderEffect({
+      write: () => {
+        const target = host.querySelector(`#${this.for()}`);
+        const parts = [
+          ...(this.hint() ? [`${this.for()}-hint`] : []),
+          ...(this.error() ? [`${this.for()}-error`] : []),
+        ];
+        if (parts.length > 0) {
+          target?.setAttribute('aria-describedby', parts.join(' '));
+        } else {
+          target?.removeAttribute('aria-describedby');
+        }
+
+        if (this.error()) {
+          target?.setAttribute('aria-invalid', 'true');
+        } else {
+          target?.removeAttribute('aria-invalid');
+        }
+      },
+    });
+  }
 }

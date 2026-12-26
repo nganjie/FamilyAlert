@@ -18,19 +18,28 @@ export interface ActivationDto {
         <strong>L'e-mail n'a pas pu être envoyé.</strong> Transmettez vous-même le lien ci-dessous.
       </p>
     }
-    <label [attr.for]="'link-' + activation().account_id">
-      Lien personnel, à ne donner qu'à cette personne. Il ne sera plus affiché.
-    </label>
-    <div class="with-button">
-      <input
-        [id]="'link-' + activation().account_id"
-        readonly
-        [value]="activation().activation_link"
-      />
-      <button type="button" (click)="copy()">{{ isCopied() ? 'Copié' : 'Copier' }}</button>
+    <div>
+      <label [attr.for]="'link-' + activation().account_id">
+        Lien personnel, à ne donner qu'à cette personne. Il ne sera plus affiché.
+      </label>
+      <div class="copy">
+        <input
+          [id]="'link-' + activation().account_id"
+          readonly
+          [value]="activation().activation_link"
+        />
+        <button type="button" class="btn btn-secondary" (click)="copy()">
+          @if (isCopied()) {
+            <svg faIcon="check"></svg>Copié
+          } @else {
+            <svg faIcon="copy"></svg>Copier
+          }
+        </button>
+      </div>
     </div>
   `,
-  host: { class: 'panel', role: 'status' },
+  styleUrl: './activation-link.scss',
+  host: { class: 'inset', role: 'status' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActivationLink {
