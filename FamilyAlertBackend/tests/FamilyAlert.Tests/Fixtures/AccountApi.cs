@@ -21,6 +21,12 @@ public sealed record ApiReply(HttpStatusCode Status, JsonElement Body)
     public string? ErrorCode => Body.GetProperty("error_code").GetString();
 
     public JsonElement Data => Body.GetProperty("data");
+
+    public void ShouldFail(HttpStatusCode status, string code)
+    {
+        Status.ShouldBe(status, Body.ToString());
+        ErrorCode.ShouldBe(code);
+    }
 }
 
 /// <summary>API avec des établissements, des comptes et des sessions fictifs, propres à chaque test.</summary>

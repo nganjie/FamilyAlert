@@ -177,6 +177,13 @@ public sealed class ReviewTeam
         await scope.ServiceProvider.GetRequiredService<INotificationSender>().SendDueAsync(Ct);
     }
 
+    /// <summary>Un passage de la file des médias.</summary>
+    public async Task SendToMediaAsync()
+    {
+        await using var scope = Api.Factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IPublicationSender>().SendDueAsync(Ct);
+    }
+
     /// <summary>Clôture, réouverture, suspension ou reprise.</summary>
     public Task<ApiReply> ChangeStageAsync(Guid id, string action, object? body = null, HttpClient? client = null)
         => AccountApi.SendAsync(client ?? EditorClient, HttpMethod.Post, $"{Route}/{id}/{action}", body);

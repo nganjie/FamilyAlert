@@ -118,6 +118,16 @@ public static class CaseExtensions
         _ => query.Where(c => c.Releases.Any(v => v.Number == c.VersionCount && v.Status == status)),
     };
 
+    /// <summary>Un envoi a échoué, ou l'avis n'est plus en cours mais circule encore. Mêmes règles que <see cref="PublicationExtensions"/>.</summary>
+    public static IQueryable<Case> WithChannelsToCheck(this IQueryable<Case> query) => query.Where(c => c.Publications.Any(p =>
+        (p.State == DeliveryState.Failed
+            && p.RemovalState == null
+            && p.Release.Status == ReleaseStatus.Published
+            && c.Stage == CaseStage.Active)
+        || (p.State == DeliveryState.Done
+            && (p.RemovalState == null || p.RemovalState == DeliveryState.Failed)
+            && (p.Release.Status != ReleaseStatus.Published || c.Stage != CaseStage.Active))));
+
     /// <summary>Dossiers dont l'avis en attente a été envoyé par une autre personne.</summary>
     public static IQueryable<Case> SentByOthers(this IQueryable<Case> query, Guid userId)
         => query.Where(c => c.Releases.Any(v => v.Number == c.VersionCount && v.CreatedBy != userId));

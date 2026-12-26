@@ -20,8 +20,15 @@ public sealed partial class SmtpEmailSender(IOptions<EmailOptions> options, ILog
         limited.CancelAfter(Timeout);
         try
         {
-            using var mail = new MimeMessage { Subject = message.Subject, Body = new TextPart("plain") { Text = message.Body } };
-            mail.From.Add(MailboxAddress.Parse(settings.From));
+            using var mail = new MimeMessage { Subject = message.Subject, Body = CreateBody(message) };
+            var from = MailboxAddress.Parse(settings.From);
+            from.Name = message.FromName ?? from.Name;
+            mail.From.Add(from);
+            if (message.ReplyTo is not null)
+            {
+                mail.ReplyTo.Add(MailboxAddress.Parse(message.ReplyTo));
+            }
+
             mail.To.Add(MailboxAddress.Parse(message.To));
 
             using var client = new SmtpClient();
@@ -44,6 +51,17 @@ public sealed partial class SmtpEmailSender(IOptions<EmailOptions> options, ILog
             LogFailure(logger, ex.GetType().Name, message.Subject);
             return false;
         }
+    }
+
+    private static MimeEntity CreateBody(EmailMessage message)
+    {
+        var body = new BodyBuilder { TextBody = message.Body };
+        if (message.Attachment is { } file)
+        {
+            body.Attachments.Add(file.FileName, file.Content, new ContentType("application", "pdf"));
+        }
+
+        return body.ToMessageBody();
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Email not sent ({Error}): {Subject}")]

@@ -14,10 +14,6 @@ public sealed class NotificationSender(
 {
     private const int BatchSize = 100;
 
-    /// <summary>Attente avant chaque nouvel essai. Après le dernier, l'envoi est abandonné.</summary>
-    private static readonly TimeSpan[] Delays =
-        [TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15), TimeSpan.FromMinutes(60)];
-
     private readonly string baseUrl = site.Value.BaseUrl.TrimEnd('/');
 
     public async Task SendDueAsync(CancellationToken ct)
@@ -75,8 +71,8 @@ public sealed class NotificationSender(
 
         // L'essai est compté avant l'envoi : un arrêt au mauvais moment ne provoque pas un envoi sans fin,
         // et deux instances ne prennent pas la même notification.
-        var isLastAttempt = notification.Attempts == Delays.Length;
-        notification.NextAttemptAt = clock.GetUtcNow() + Delays[Math.Min(notification.Attempts, Delays.Length - 1)];
+        var isLastAttempt = RetryDelays.IsLast(notification.Attempts);
+        notification.NextAttemptAt = clock.GetUtcNow() + RetryDelays.After(notification.Attempts);
         notification.Attempts++;
         if (await Repository.SaveAsync(ct) != SaveOutcome.Saved)
         {

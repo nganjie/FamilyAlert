@@ -22,6 +22,12 @@ public static partial class PhoneNumbers
         return International().IsMatch(compact) ? compact : null;
     }
 
+    /// <summary>Un numéro camerounais se lit par paires ; les autres restent tels quels.</summary>
+    public static string ToReadable(string phone) => Cameroonian().Replace(phone, "+237 $1 $2 $3 $4 $5");
+
+    [GeneratedRegex(@"^\+237([0-9])([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})\z")]
+    private static partial Regex Cameroonian();
+
     [GeneratedRegex(@"[\s.\-()]")]
     private static partial Regex Separators();
 

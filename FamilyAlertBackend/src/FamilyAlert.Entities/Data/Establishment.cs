@@ -23,6 +23,9 @@ public sealed class Establishment : AuditableEntity, IVersioned, IBelongsToEstab
     /// <summary>Une personne peut valider l'avis qu'elle a envoyé (RP-D5).</summary>
     public bool AllowsSelfApproval { get; set; }
 
+    /// <summary>Phrase d'accompagnement des avis envoyés aux médias ; vide pour celle fournie.</summary>
+    public string? MediaMessage { get; set; }
+
     /// <summary>Motif du dernier refus ou de la dernière suspension.</summary>
     public string? DecisionReason { get; set; }
 

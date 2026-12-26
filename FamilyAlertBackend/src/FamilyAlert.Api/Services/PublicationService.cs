@@ -7,14 +7,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FamilyAlert.Api.Services;
 
-public sealed class PublicationService(IRepository repository, ICurrentUserService currentUser, ICaseService cases, TimeProvider clock)
+public sealed class PublicationService(IRepository repository, ICurrentUserService currentUser, ICaseService cases, IChannelService channels, TimeProvider clock)
     : BaseRepository(repository), IPublicationService
 {
     /// <summary>Sans lettre ni chiffre qui se confondent : l'adresse peut être recopiée depuis une affiche.</summary>
     private const string CodeLetters = "abcdefghjkmnpqrstuvwxyz23456789";
     private const int CodeLength = 10;
 
-    public async Task<ApiResponse<CaseDetailDto>> PublishAsync(Guid caseId, int number, CancellationToken ct)
+    public async Task<ApiResponse<CaseDetailDto>> PublishAsync(
+        Guid caseId, int number, bool sendToMedia, CancellationToken ct)
     {
         var releases = await Repository.Track<ReleaseVersion>()
             .Where(v => v.CaseId == caseId && (v.Number == number || v.Status == ReleaseStatus.Published))
@@ -54,10 +55,15 @@ public sealed class PublicationService(IRepository repository, ICurrentUserServi
         release.PublishedBy = currentUser.AccountId;
         release.SearchText = SearchText(release.Content);
         published.PublicCode ??= RandomNumberGenerator.GetString(CodeLetters, CodeLength);
+        if (sendToMedia)
+        {
+            await channels.PrepareAllMediaAsync(release, ct);
+        }
 
         // Le jeton de version départage deux publications, ou une publication et une reprise.
         if (await Repository.SaveAsync(ct) == SaveOutcome.Saved)
         {
+            channels.SendSoon();
             return await cases.GetAsync(caseId, ct);
         }
 

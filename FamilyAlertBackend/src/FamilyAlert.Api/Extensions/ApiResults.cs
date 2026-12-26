@@ -36,6 +36,11 @@ public static class ApiResults
         [ReleaseErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [ReleaseErrorCodes.NotOnline] = StatusCodes.Status409Conflict,
         [FeedbackErrorCodes.NotFound] = StatusCodes.Status404NotFound,
+        [PublicationErrorCodes.NotFound] = StatusCodes.Status404NotFound,
+        [PublicationErrorCodes.NotRemovable] = StatusCodes.Status409Conflict,
+        [PublicationErrorCodes.NotFailed] = StatusCodes.Status409Conflict,
+        [MediaContactErrorCodes.NotFound] = StatusCodes.Status404NotFound,
+        [MediaContactErrorCodes.EmailTaken] = StatusCodes.Status409Conflict,
         [CaseTypeErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [CaseTypeErrorCodes.NameTaken] = StatusCodes.Status409Conflict,
     };

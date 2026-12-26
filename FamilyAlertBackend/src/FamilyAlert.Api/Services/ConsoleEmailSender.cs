@@ -8,7 +8,7 @@ public sealed partial class ConsoleEmailSender(ILogger<ConsoleEmailSender> logge
     public Task<bool> SendAsync(EmailMessage message, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(message);
-        LogMessage(logger, message.To, message.Subject, message.Body);
+        LogMessage(logger, message.To, message.Subject, message.Attachment is { } file ? $"{message.Body}\n[{file.FileName}, {file.Content.Length} octets]" : message.Body);
         return Task.FromResult(true);
     }
 

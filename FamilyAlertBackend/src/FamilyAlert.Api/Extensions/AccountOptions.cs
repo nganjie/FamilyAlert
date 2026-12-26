@@ -29,8 +29,11 @@ public sealed class SiteOptions
 {
     public const string SectionName = "Site";
 
-    /// <summary>Adresse du site, utilisée dans les liens envoyés par e-mail.</summary>
+    /// <summary>Adresse du site, utilisée dans les e-mails et sur les affiches.</summary>
     public string BaseUrl { get; init; } = string.Empty;
+
+    /// <summary>Page publique d'un avis.</summary>
+    public string ReleaseUrl(string publicCode) => $"{BaseUrl.TrimEnd('/')}/avis/{publicCode}";
 }
 
 public sealed class SuperAdminOptions

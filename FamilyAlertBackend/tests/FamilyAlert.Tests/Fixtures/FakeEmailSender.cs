@@ -10,14 +10,19 @@ public sealed partial class FakeEmailSender : IEmailSender
 
     public bool IsBroken { get; set; }
 
+    /// <summary>Une seule adresse en panne.</summary>
+    public string? BrokenAddress { get; set; }
+
     public Task<bool> SendAsync(EmailMessage message, CancellationToken ct)
     {
-        if (!IsBroken)
+        ArgumentNullException.ThrowIfNull(message);
+        var isSent = !IsBroken && message.To != BrokenAddress;
+        if (isSent)
         {
             messages.Enqueue(message);
         }
 
-        return Task.FromResult(!IsBroken);
+        return Task.FromResult(isSent);
     }
 
     public IReadOnlyList<EmailMessage> To(string address) => [.. messages.Where(m => m.To == address)];
