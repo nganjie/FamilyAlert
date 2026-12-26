@@ -1,0 +1,53 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Dossiers</h1>
+    @if (auth.can('edit_cases')) {
+      <a class="btn" routerLink="nouveau"><svg faIcon="plus"></svg>Nouveau cas</a>
+    }
+  </div>
+  <form class="stack" role="search" [formGroup]="filter" (ngSubmit)="load(0)">
+    <fieldset aria-label="Afficher">
+      <div class="chips">
+        @for (choice of choices; track choice.value) {
+          <label>
+            <input
+              type="radio"
+              formControlName="status"
+              [value]="choice.value"
+              (change)="load(0)"
+            />
+            {{ choice.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div class="filters">
+      <div class="field">
+        <label for="q">Nom, surnom ou référence</label>
+        <div class="adorned">
+          <svg faIcon="search"></svg>
+          <input
+            id="q"
+            type="search"
+            formControlName="q"
+            enterkeyhint="search"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-secondary">Rechercher</button>
+    </div>
+  </form>
+
+  <fa-page-state [task]="loading" (retry)="load()" />
+  @if (loading.value(); as page) {
+    <div class="card">
+      @if (page.data.length > 0) {
+        <fa-case-rows [cases]="page.data" />
+      } @else {
+        <p class="empty"><svg faIcon="folder-open"></svg>Aucun dossier à afficher.</p>
+      }
+    </div>
+    <fa-pager [meta]="page.meta" (moved)="load($event)" />
+  }
+</div>

@@ -1,0 +1,236 @@
+import { formatDate } from '@angular/common';
+import { NoticeContent } from '../../shared/components/notice';
+import { Tone } from '../../shared/tone';
+import { CaseFamily, DictionaryField, FIELD_LABELS, ReleaseText } from './case-types';
+
+export type Sex = 'male' | 'female' | 'undetermined';
+export type Circumstance =
+  'road_accident' | 'illness_in_public' | 'found_in_public' | 'found_alone';
+export type InformationSource = 'person' | 'document' | 'witness' | 'service';
+
+export type ReleaseStatus =
+  | 'draft'
+  | 'pending_approval'
+  | 'needs_correction'
+  | 'approved'
+  | 'published'
+  | 'withdrawn'
+  | 'recalled';
+
+export interface PersonInfo {
+  full_name: string | null;
+  nickname: string | null;
+  sex: Sex | null;
+  age_from: number | null;
+  age_to: number | null;
+  is_age_estimated: boolean;
+  birth_date: string | null;
+  origin: string | null;
+  admission_date: string | null;
+  care_end_date: string | null;
+  death_or_deposit_date: string | null;
+  is_deposit: boolean;
+  disposition_deadline: string | null;
+  circumstance: Circumstance | null;
+  descriptive_signs: string | null;
+  companion_present: boolean | null;
+  depositing_authority: string | null;
+  origin_service: string | null;
+  information_source: InformationSource | null;
+  internal_notes: string | null;
+}
+
+export interface CaseSheetType {
+  id: string;
+  name: string;
+  family: CaseFamily;
+  fields: DictionaryField[];
+  required_fields: DictionaryField[];
+}
+
+export type CaseProblemKind =
+  | 'missing_field'
+  | 'filler_value'
+  | 'future_date'
+  | 'invalid_age'
+  | 'phone_number'
+  | 'internal_value';
+
+export interface CaseProblem {
+  kind: CaseProblemKind;
+  field: DictionaryField | null;
+}
+
+export interface ReleaseVersion {
+  number: number;
+  status: ReleaseStatus;
+  content: NoticeContent;
+  fingerprint: string;
+  is_text_adjusted: boolean;
+  submitted_at: string;
+  submitted_by: string | null;
+  ended_at: string | null;
+  ended_by: string | null;
+}
+
+export interface CaseDetail {
+  id: string;
+  reference: string;
+  status: ReleaseStatus;
+  type: CaseSheetType;
+  person: PersonInfo;
+  preview: NoticeContent;
+  problems: CaseProblem[];
+  is_text_adjusted: boolean;
+  is_text_outdated: boolean;
+  versions: ReleaseVersion[];
+  created_at: string;
+  created_by: string | null;
+  updated_at: string;
+  version: number;
+}
+
+export type PersonSummary = Pick<
+  PersonInfo,
+  'full_name' | 'nickname' | 'sex' | 'age_from' | 'age_to' | 'is_age_estimated'
+>;
+
+export interface CaseListItem extends PersonSummary {
+  id: string;
+  reference: string;
+  type_name: string;
+  family: CaseFamily;
+  status: ReleaseStatus;
+  updated_at: string;
+}
+
+export interface SaveCaseRequest {
+  case_type_id: string;
+  person: PersonInfo;
+  text: ReleaseText | null;
+  version: number;
+  id?: string;
+}
+
+export const STATUS_LABELS: Record<ReleaseStatus, string> = {
+  draft: 'Brouillon',
+  pending_approval: 'En attente',
+  needs_correction: 'À corriger',
+  approved: 'À publier',
+  published: 'En ligne',
+  withdrawn: 'Retiré',
+  recalled: 'Repris',
+};
+
+export const STATUS_TONES: Record<ReleaseStatus, Tone> = {
+  draft: 'neutral',
+  pending_approval: 'amber',
+  needs_correction: 'coral',
+  approved: 'sky',
+  published: 'teal',
+  withdrawn: 'neutral',
+  recalled: 'neutral',
+};
+
+export const SEX_LABELS: Record<Sex, string> = {
+  female: 'Femme',
+  male: 'Homme',
+  undetermined: 'Non déterminé',
+};
+
+export const CIRCUMSTANCE_LABELS: Record<Circumstance, string> = {
+  road_accident: 'Accident de la circulation',
+  illness_in_public: 'Malaise dans un lieu public',
+  found_in_public: 'Trouvé dans un lieu public',
+  found_alone: 'Trouvé seul',
+};
+
+/** Pour un décès, seulement où le corps a été trouvé : jamais la cause. */
+export const CIRCUMSTANCES: Record<CaseFamily, Circumstance[]> = {
+  living: ['road_accident', 'illness_in_public', 'found_in_public', 'found_alone'],
+  deceased: ['found_in_public', 'found_alone'],
+};
+
+export const SOURCE_LABELS: Record<InformationSource, string> = {
+  person: 'La personne elle-même',
+  document: 'Un document',
+  witness: 'Un témoin ou un accompagnant',
+  service: 'Le service',
+};
+
+/** Informations que le public ne verra jamais. */
+export const INTERNAL_FIELDS: ReadonlySet<DictionaryField> = new Set([
+  'companion_present',
+  'depositing_authority',
+  'origin_service',
+  'information_source',
+  'internal_notes',
+]);
+
+const PROBLEM_TEXTS: Record<CaseProblemKind, string> = {
+  missing_field: 'à remplir',
+  filler_value: "laissez le champ vide si l'information est inconnue",
+  future_date: 'cette date est dans le futur',
+  invalid_age: 'la fin de la tranche doit dépasser le début',
+  phone_number: "retirez le numéro, le téléphone de l'établissement est ajouté automatiquement",
+  internal_value: "cette information interne figure dans le texte de l'avis",
+};
+
+export function problemText({ kind, field }: CaseProblem): string {
+  const text = PROBLEM_TEXTS[kind];
+  return `${field ? FIELD_LABELS[field] : "Texte de l'avis"} : ${text}.`;
+}
+
+export function ageText(person: PersonSummary): string | null {
+  const { age_from: from, age_to: to, is_age_estimated: isEstimated } = person;
+  if (from === null) {
+    return null;
+  }
+
+  if (to !== null && to !== from) {
+    return `${from} à ${to} ans`;
+  }
+
+  return `${isEstimated ? 'environ ' : ''}${from} ${from > 1 ? 'ans' : 'an'}`;
+}
+
+/** Nom de la personne ou, à défaut, ce qui la décrit. */
+export function personName(person: PersonSummary): string {
+  const { sex } = person;
+  const age = ageText(person);
+  const who = sex && sex !== 'undetermined' ? SEX_LABELS[sex] : 'Personne';
+  return (
+    person.full_name ??
+    person.nickname ??
+    (age ? `${who}, ${age}` : sex === 'male' ? 'Homme non identifié' : `${who} non identifiée`)
+  );
+}
+
+const day = (date: string | null) => date && formatDate(date, 'd MMMM y', 'fr');
+
+/** Valeur d'une information, prête à lire ; vide si elle n'est pas connue. */
+export function fieldValue(person: PersonInfo, field: DictionaryField): string | null {
+  switch (field) {
+    case 'sex':
+      return person.sex && SEX_LABELS[person.sex];
+    case 'age':
+      return ageText(person);
+    case 'birth_date':
+    case 'admission_date':
+    case 'care_end_date':
+    case 'disposition_deadline':
+      return day(person[field]);
+    case 'death_or_deposit_date': {
+      const date = day(person.death_or_deposit_date);
+      return date && `${person.is_deposit ? 'Dépôt' : 'Décès'} le ${date}`;
+    }
+    case 'circumstance':
+      return person.circumstance && CIRCUMSTANCE_LABELS[person.circumstance];
+    case 'companion_present':
+      return person.companion_present === null ? null : person.companion_present ? 'Oui' : 'Non';
+    case 'information_source':
+      return person.information_source && SOURCE_LABELS[person.information_source];
+    default:
+      return person[field];
+  }
+}

@@ -34,6 +34,10 @@ public sealed class Repository(FamilyAlertDataContext context) : IRepository
         where T : class
         => context.Remove(entity);
 
+    public bool HasChanges<T>(T entity)
+        where T : class
+        => context.Entry(entity).State != EntityState.Unchanged;
+
     public void ExpectVersion<T>(T entity, uint version)
         where T : class, IVersioned
         => context.Entry(entity).Property(e => e.Version).OriginalValue = version;

@@ -1,0 +1,156 @@
+@use 'ds';
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.back {
+  justify-self: start;
+}
+
+.types {
+  display: grid;
+  gap: ds.space(12);
+
+  @container (min-width: 36rem) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  button {
+    display: flex;
+    gap: ds.space(12);
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: ds.space(16);
+    @include ds.card;
+
+    &:hover {
+      background: var(--fa-surface-soft);
+    }
+
+    strong {
+      flex: 1;
+      min-width: 0;
+    }
+
+    > svg {
+      color: var(--fa-ink-muted);
+    }
+  }
+}
+
+.sheet {
+  display: grid;
+  gap: ds.space(20);
+
+  > * {
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+aside {
+  scroll-margin-top: ds.space(16);
+}
+
+.is-close {
+  gap: ds.space(8);
+}
+
+legend {
+  display: flex;
+  justify-content: space-between;
+  gap: ds.space(8);
+  width: 100%;
+  margin-bottom: ds.space(8);
+  @include ds.text('body');
+  font-weight: 600;
+}
+
+.ages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: ds.space(16);
+  align-items: end;
+}
+
+.segmented label {
+  min-width: 0;
+  padding-inline: ds.space(8);
+  text-align: center;
+  white-space: normal;
+}
+
+.problems {
+  button {
+    display: flex;
+    gap: ds.space(8);
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    color: var(--fa-brand);
+    font-weight: 600;
+  }
+}
+
+.bottom-action {
+  display: grid;
+  gap: ds.space(8);
+
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}
+
+.state {
+  display: flex;
+  gap: ds.space(8);
+  align-items: center;
+  min-height: 1.25rem;
+  color: var(--fa-ink-muted);
+  @include ds.text('small');
+
+  &[data-state='offline'],
+  &[data-state='invalid'],
+  &[data-state='refused'] {
+    color: var(--fa-danger);
+  }
+}
+
+// L'avis suit la lecture, à côté de la fiche, dès que la place le permet.
+@container (min-width: 44rem) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    align-items: start;
+  }
+
+  aside {
+    position: sticky;
+    top: ds.space(16);
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+  }
+
+  .to-notice {
+    display: none;
+  }
+
+  .bottom-action {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ds.space(8) ds.space(16);
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@include ds.up('lg') {
+  .bottom-action {
+    position: sticky;
+    bottom: ds.space(16);
+    padding: ds.space(12) ds.space(16);
+    @include ds.card;
+  }
+}

@@ -90,6 +90,26 @@ public sealed class CaseTests(TestDatabaseFixture database) : IClassFixture<Test
     }
 
     [Fact]
+    public async Task SameRequestSentTwice_HasNoSecondEffect()
+    {
+        var team = await TeamAsync();
+        var request = new SaveCaseRequest(team.TypeId, Person, Id: Guid.NewGuid());
+        var created = Read<CaseDetailDto>(await AccountApi.SendAsync(team.Editor, HttpMethod.Post, Route, request));
+
+        var again = Read<CaseDetailDto>(await AccountApi.SendAsync(team.Editor, HttpMethod.Post, Route, request));
+        (again.Id, again.Reference).ShouldBe((request.Id!.Value, created.Reference));
+        (await SearchAsync(team, string.Empty)).ShouldHaveSingleItem();
+
+        var saved = Read<CaseDetailDto>(await SaveAsync(team, created, Person with { AgeFrom = 41 }));
+        var repeated = Read<CaseDetailDto>(await SaveAsync(team, created, Person with { AgeFrom = 41 }));
+        repeated.Version.ShouldBe(saved.Version);
+
+        var stranger = await TeamAsync();
+        var taken = await AccountApi.SendAsync(stranger.Editor, HttpMethod.Post, Route, request with { CaseTypeId = stranger.TypeId });
+        taken.Status.ShouldBe(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
     public async Task Save_FromAnOldVersion_IsRefused()
     {
         var team = await TeamAsync();

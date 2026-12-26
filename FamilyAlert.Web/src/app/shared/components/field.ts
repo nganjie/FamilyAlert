@@ -19,6 +19,8 @@ const MESSAGES: Record<string, string> = {
   phone: 'Écrivez un numéro à 9 chiffres, par exemple 6 99 99 99 99.',
   pattern: 'Le code contient 6 chiffres.',
   maxlength: 'Ce texte est trop long.',
+  min: 'Ce nombre est trop petit.',
+  max: 'Ce nombre est trop grand.',
 };
 
 /** Libellé, aide et erreur d'un champ. Le champ lui-même est placé à l'intérieur, avec le même identifiant. */

@@ -1,0 +1,163 @@
+<div class="page">
+  <a class="with-icon back" routerLink="/espace/dossiers">
+    <svg faIcon="arrow-left"></svg>Tous les dossiers
+  </a>
+  <fa-page-state [task]="loading" (retry)="load()" />
+
+  @if (loading.value(); as item) {
+    <header class="card">
+      <div class="identity">
+        <span class="icon-tile" [attr.data-tone]="familyTones[item.type.family]">
+          <svg faIcon="user-round"></svg>
+        </span>
+        <div>
+          <h1>{{ personName(item.person) }}</h1>
+          <p class="muted">{{ item.type.name }} · {{ item.reference }}</p>
+        </div>
+        <span class="pill" [attr.data-tone]="tones[item.status]">{{ labels[item.status] }}</span>
+      </div>
+
+      @if (isPending()) {
+        <div class="message" data-tone="amber">
+          <svg faIcon="clock"></svg>
+          <p>L'avis attend une validation. La fiche ne change plus jusqu'à la décision.</p>
+        </div>
+      } @else if (item.problems.length > 0) {
+        <div class="message" data-tone="sky">
+          <svg faIcon="info"></svg>
+          <div>
+            <p>Avant l'envoi :</p>
+            <ul class="problems">
+              @for (problem of item.problems; track $index) {
+                <li>{{ problemText(problem) }}</li>
+              }
+            </ul>
+          </div>
+        </div>
+      }
+      @if (acting.error(); as message) {
+        <fa-error [text]="message" />
+      }
+      <div class="actions">
+        @if (isPending()) {
+          @if (auth.can('submit_releases')) {
+            <button type="button" class="btn btn-secondary" (click)="isRecalling.set(true)">
+              <svg faIcon="rotate-ccw"></svg>Reprendre l'avis…
+            </button>
+          }
+        } @else {
+          @if (item.problems.length === 0 && auth.can('submit_releases')) {
+            <button
+              type="button"
+              class="btn"
+              [disabled]="acting.running()"
+              [attr.aria-busy]="acting.running()"
+              (click)="submit()"
+            >
+              <svg faIcon="send"></svg>Envoyer pour validation
+            </button>
+          }
+          @if (auth.can('edit_cases')) {
+            <a
+              class="btn"
+              [class.btn-secondary]="item.problems.length === 0 && auth.can('submit_releases')"
+              routerLink="modifier"
+            >
+              <svg faIcon="pencil"></svg
+              >{{ item.problems.length > 0 ? 'Compléter la fiche' : 'Modifier la fiche' }}
+            </a>
+          }
+        }
+      </div>
+    </header>
+
+    <div class="columns">
+      <section class="card">
+        <h2>{{ isPending() ? 'Avis envoyé' : 'Avis' }}</h2>
+        <fa-notice [content]="notice()" />
+      </section>
+
+      <div class="stack">
+        <section class="card">
+          <h2>Informations</h2>
+          @if (details().length > 0) {
+            <dl class="details">
+              @for (row of details(); track row.field) {
+                <div>
+                  <dt>
+                    {{ row.label }}
+                    @if (row.isInternal) {
+                      <small>Interne, jamais publié</small>
+                    }
+                  </dt>
+                  <dd>{{ row.value }}</dd>
+                </div>
+              }
+            </dl>
+          } @else {
+            <p class="muted">La fiche est vide.</p>
+          }
+        </section>
+
+        <section class="card">
+          <h2>Historique</h2>
+          <ol class="history">
+            @for (version of item.versions; track version.number) {
+              @if (version.ended_at) {
+                <li>
+                  <strong>Avis n° {{ version.number }} repris</strong>
+                  <small>
+                    {{ version.ended_at | date: "d MMMM y 'à' HH:mm" }}
+                    @if (version.ended_by) {
+                      · {{ version.ended_by }}
+                    }
+                  </small>
+                </li>
+              }
+              <li>
+                <strong>Avis n° {{ version.number }} envoyé pour validation</strong>
+                <small>
+                  {{ version.submitted_at | date: "d MMMM y 'à' HH:mm" }}
+                  @if (version.submitted_by) {
+                    · {{ version.submitted_by }}
+                  }
+                </small>
+                <details>
+                  <summary>Voir le texte envoyé</summary>
+                  <div class="inset">
+                    <strong>{{ version.content.title }}</strong>
+                    <p>{{ version.content.body }}</p>
+                    @if (version.is_text_adjusted) {
+                      <small>Texte ajusté à la main</small>
+                    }
+                  </div>
+                </details>
+              </li>
+            }
+            <li>
+              <strong>Dossier ouvert</strong>
+              <small>
+                {{ item.created_at | date: "d MMMM y 'à' HH:mm" }}
+                @if (item.created_by) {
+                  · {{ item.created_by }}
+                }
+              </small>
+            </li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  }
+
+  @if (isRecalling()) {
+    <fa-confirm
+      question="Reprendre cet avis ?"
+      action="Reprendre l'avis"
+      [isBusy]="acting.running()"
+      (confirmed)="recall()"
+      (cancelled)="isRecalling.set(false)"
+    >
+      <p>Il ne pourra plus être validé. Vous devrez l'envoyer de nouveau après l'avoir modifié.</p>
+    </fa-confirm>
+  }
+</div>

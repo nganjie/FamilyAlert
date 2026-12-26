@@ -1,0 +1,97 @@
+@use 'ds';
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.back {
+  justify-self: start;
+}
+
+.identity {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(12);
+  align-items: center;
+
+  > div {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+}
+
+.columns {
+  display: grid;
+  gap: ds.space(20);
+  align-items: start;
+
+  > * {
+    min-width: 0;
+  }
+
+  @container (min-width: 44rem) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.problems {
+  display: grid;
+  gap: ds.space(4);
+}
+
+.details small {
+  display: block;
+}
+
+.history {
+  display: grid;
+  gap: ds.space(20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    position: relative;
+    padding-left: ds.space(24);
+
+    &::before {
+      position: absolute;
+      top: 5px;
+      left: 0;
+      width: 12px;
+      height: 12px;
+      border: 3px solid var(--fa-brand);
+      border-radius: ds.radius('full');
+      content: '';
+    }
+
+    // Trait jusqu'au point suivant.
+    &:not(:last-child)::after {
+      position: absolute;
+      top: 20px;
+      bottom: -22px;
+      left: 5px;
+      width: 2px;
+      background: var(--fa-line);
+      content: '';
+    }
+  }
+
+  small {
+    display: block;
+  }
+
+  p {
+    white-space: pre-line;
+  }
+}
+
+summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fa-brand);
+  font-weight: 600;
+  cursor: pointer;
+}

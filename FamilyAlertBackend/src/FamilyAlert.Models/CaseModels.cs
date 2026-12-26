@@ -178,7 +178,10 @@ public sealed record AdjustedText(
 
 /// <param name="Text">Texte ajusté à la main ; vide si l'avis suit la fiche.</param>
 /// <param name="Version">Version lue ; sans effet à la création.</param>
-public sealed record SaveCaseRequest(Guid CaseTypeId, PersonInfoDto Person, AdjustedText? Text = null, uint Version = 0);
+/// <param name="Id">
+/// À la création, identifiant choisi par l'écran : si la réponse se perd, renvoyer la demande n'ouvre pas un second dossier.
+/// </param>
+public sealed record SaveCaseRequest(Guid CaseTypeId, PersonInfoDto Person, AdjustedText? Text = null, uint Version = 0, Guid? Id = null);
 
 /// <param name="Version">Version lue du dossier : l'envoi porte sur ce que la personne a sous les yeux.</param>
 public sealed record SubmitCaseRequest(uint Version);

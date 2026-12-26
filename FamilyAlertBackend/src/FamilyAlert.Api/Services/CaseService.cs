@@ -41,6 +41,11 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
     public async Task<ApiResponse<CaseDetailDto>> CreateAsync(SaveCaseRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (request.Id is { } known && await ReadAsync(known, ct) is { } existing)
+        {
+            return ApiResponse<CaseDetailDto>.Ok(existing);
+        }
+
         if (await FindTypeAsync(request.CaseTypeId, ct) is not { IsActive: true } type)
         {
             return Fail(CaseTypeErrorCodes.NotFound);
@@ -55,6 +60,7 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
         {
             var created = new Case
             {
+                Id = request.Id is { } id && id != Guid.Empty ? id : Guid.CreateVersion7(),
                 Reference = CaseReference.Create(establishment, year, await TakeNumberAsync(year, ct)),
                 CaseTypeId = type.Id,
             };
@@ -93,9 +99,16 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
             return Fail(CaseTypeErrorCodes.NotFound);
         }
 
-        Repository.ExpectVersion(edited, request.Version);
         edited.CaseTypeId = type.Id;
         Apply(request, type, edited);
+
+        // Demande renvoyée après une réponse perdue : elle a déjà abouti, ce n'est pas un conflit.
+        if (!Repository.HasChanges(edited))
+        {
+            return await GetAsync(id, ct);
+        }
+
+        Repository.ExpectVersion(edited, request.Version);
         return await FinishAsync(id, ct);
     }
 

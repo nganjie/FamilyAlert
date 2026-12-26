@@ -18,6 +18,9 @@ export class WorkspaceShell {
   protected readonly heading = computed(() => this.auth.me()?.establishment_name ?? '');
   protected readonly items = computed<NavItem[]>(() => [
     { path: '/espace', label: 'Accueil', icon: 'house' as const, exact: true },
+    ...(this.auth.can('read_cases')
+      ? [{ path: '/espace/dossiers', label: 'Dossiers', icon: 'folder-open' as const }]
+      : []),
     ...(this.auth.can('administer')
       ? [{ path: '/espace/reglages', label: 'Réglages', icon: 'settings' as const }]
       : []),

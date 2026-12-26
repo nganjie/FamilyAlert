@@ -32,6 +32,10 @@ public interface IRepository
     void Remove<T>(T entity)
         where T : class;
 
+    /// <summary>Vrai si l'entité suivie diffère de ce que contient la base.</summary>
+    bool HasChanges<T>(T entity)
+        where T : class;
+
     /// <summary>L'enregistrement échouera si l'entité n'est plus dans la version lue par l'appelant.</summary>
     void ExpectVersion<T>(T entity, uint version)
         where T : class, IVersioned;

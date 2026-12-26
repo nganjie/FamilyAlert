@@ -1,0 +1,47 @@
+@use 'ds';
+
+article {
+  display: grid;
+  gap: ds.space(16);
+  min-width: 0;
+  padding: ds.space(16);
+  border: 1px solid var(--fa-line);
+  border-radius: ds.radius('zone');
+  background: var(--fa-surface);
+}
+
+header {
+  display: flex;
+  gap: ds.space(12);
+  align-items: center;
+
+  > div {
+    min-width: 0;
+  }
+}
+
+small {
+  display: block;
+}
+
+.body {
+  white-space: pre-line;
+  @include ds.text('reading');
+}
+
+.phone {
+  display: flex;
+  gap: ds.space(12);
+  align-items: center;
+  padding: ds.space(12);
+  border-radius: ds.radius('control');
+  background: var(--fa-brand-soft);
+  color: var(--fa-brand);
+
+  a {
+    display: inline-block;
+    padding-block: ds.space(4);
+    @include ds.text('reading');
+    font-weight: 700;
+  }
+}

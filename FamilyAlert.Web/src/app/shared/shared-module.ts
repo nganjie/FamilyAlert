@@ -11,6 +11,7 @@ import { Field } from './components/field';
 import { Icon } from './components/icon';
 import { Initials } from './components/initials';
 import { MainContent } from './components/main-content';
+import { Notice } from './components/notice';
 import { PageState } from './components/page-state';
 import { Pager } from './components/pager';
 import { PasswordInput } from './components/password-input';
@@ -28,6 +29,7 @@ const COMPONENTS = [
   Icon,
   Initials,
   MainContent,
+  Notice,
   PageState,
   Pager,
   PasswordInput,

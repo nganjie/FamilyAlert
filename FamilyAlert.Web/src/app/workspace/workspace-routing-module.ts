@@ -2,6 +2,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { permissionGuard } from '../core/auth/auth-guards';
 import { AccountPage } from './pages/account/account-page';
+import { CasePage } from './pages/cases/case-page';
+import { CaseSheetPage, leaveSheetGuard } from './pages/cases/case-sheet-page';
+import { CasesPage } from './pages/cases/cases-page';
 import { WorkspaceHomePage } from './pages/home/home-page';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
@@ -18,6 +21,28 @@ const routes: Routes = [
     children: [
       { path: '', component: WorkspaceHomePage, title: 'Accueil — FamilyAlert' },
       { path: 'mon-compte', component: AccountPage, title: 'Mon compte — FamilyAlert' },
+      {
+        path: 'dossiers',
+        canMatch: [permissionGuard('read_cases')],
+        title: 'Dossiers — FamilyAlert',
+        children: [
+          { path: '', component: CasesPage },
+          {
+            path: 'nouveau',
+            component: CaseSheetPage,
+            canMatch: [permissionGuard('edit_cases')],
+            canDeactivate: [leaveSheetGuard],
+            title: 'Nouveau cas — FamilyAlert',
+          },
+          { path: ':id', component: CasePage },
+          {
+            path: ':id/modifier',
+            component: CaseSheetPage,
+            canMatch: [permissionGuard('edit_cases')],
+            canDeactivate: [leaveSheetGuard],
+          },
+        ],
+      },
       {
         path: 'reglages',
         component: SettingsPage,

@@ -51,8 +51,8 @@ describe('Cadre des espaces connectés', () => {
 
   it('ne montre une entrée non autorisée ni dans le menu ni dans la barre, sans case vide', async () => {
     await open(['read_cases']);
-    expect(texts(side())).toEqual(['Accueil']);
-    expect(texts(bar())).toEqual(['Accueil', 'Menu']);
+    expect(texts(side())).toEqual(['Accueil', 'Dossiers']);
+    expect(texts(bar())).toEqual(['Accueil', 'Dossiers', 'Menu']);
   });
 
   it("signale l'entrée active dans les deux formats", async () => {
