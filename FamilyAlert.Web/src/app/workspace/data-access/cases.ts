@@ -61,6 +61,17 @@ export interface CaseProblem {
   field: DictionaryField | null;
 }
 
+export type CorrectionReason = 'missing_information' | 'wording' | 'data_to_remove' | 'other';
+
+export interface Decision {
+  decided_at: string;
+  decided_by: string | null;
+  /** Vide pour une approbation. */
+  reason: CorrectionReason | null;
+  comment: string | null;
+  is_self_approved: boolean;
+}
+
 export interface ReleaseVersion {
   number: number;
   status: ReleaseStatus;
@@ -69,6 +80,7 @@ export interface ReleaseVersion {
   is_text_adjusted: boolean;
   submitted_at: string;
   submitted_by: string | null;
+  decision: Decision | null;
   ended_at: string | null;
   ended_by: string | null;
 }
@@ -83,6 +95,8 @@ export interface CaseDetail {
   problems: CaseProblem[];
   is_text_adjusted: boolean;
   is_text_outdated: boolean;
+  can_decide: boolean;
+  has_approver: boolean;
   versions: ReleaseVersion[];
   created_at: string;
   created_by: string | null;
@@ -102,6 +116,17 @@ export interface CaseListItem extends PersonSummary {
   family: CaseFamily;
   status: ReleaseStatus;
   updated_at: string;
+}
+
+export interface ToDoList {
+  total: number;
+  cases: CaseListItem[];
+}
+
+/** Ce qui attend la personne connectée. */
+export interface ToDo {
+  to_approve: ToDoList;
+  to_correct: ToDoList;
 }
 
 export interface SaveCaseRequest {
@@ -131,6 +156,18 @@ export const STATUS_TONES: Record<ReleaseStatus, Tone> = {
   withdrawn: 'neutral',
   recalled: 'neutral',
 };
+
+export const CORRECTION_REASONS: Record<CorrectionReason, string> = {
+  missing_information: 'Information manquante',
+  wording: 'Formulation à revoir',
+  data_to_remove: 'Donnée à retirer',
+  other: 'Autre',
+};
+
+/** Un avis envoyé ou approuvé fige la fiche. */
+export function isLocked(status: ReleaseStatus): boolean {
+  return status === 'pending_approval' || status === 'approved';
+}
 
 export const SEX_LABELS: Record<Sex, string> = {
   female: 'Femme',

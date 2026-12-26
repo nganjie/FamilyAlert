@@ -7,7 +7,7 @@ namespace FamilyAlert.Tests.Services;
 public sealed partial class ArchitectureTests
 {
     /// <summary>Services autorisés à lire plusieurs établissements. À compléter avec le tableau de docs/ARCHITECTURE.md.</summary>
-    private static readonly string[] AllowedCrossEstablishmentReaders = [];
+    private static readonly string[] AllowedCrossEstablishmentReaders = ["NotificationSender"];
 
     private static readonly string Sources = Path.GetFullPath(Path.Combine(SourceDirectory(), "../../../src"));
 
@@ -22,12 +22,12 @@ public sealed partial class ArchitectureTests
         callers.ShouldBe(AllowedCrossEstablishmentReaders, ignoreOrder: true);
     }
 
-    /// <summary>Un seul service agit dans un établissement qui n'est pas celui de l'utilisateur.</summary>
+    /// <summary>Services qui agissent dans un établissement qui n'est pas celui de l'utilisateur.</summary>
     [Fact]
-    public void EstablishmentScope_IsUsedOnlyByReviewService()
+    public void EstablishmentScope_IsUsedOnlyByAllowedServices()
         => ServicesMatching(EstablishmentScope())
             .Where(f => f is not ("IEstablishmentScope" or "CurrentUserService" or "ServiceCollectionExtensions"))
-            .ShouldBe(["EstablishmentReviewService"]);
+            .ShouldBe(["EstablishmentReviewService", "NotificationSender"], ignoreOrder: true);
 
     /// <summary>Ces tables n'ont pas de filtre d'établissement : une lecture ailleurs contournerait l'isolation.</summary>
     [Fact]

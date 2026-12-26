@@ -50,3 +50,11 @@ public sealed class RateLimitOptions
     /// <summary>Large, car tout un hôpital peut partager une même adresse IP.</summary>
     public int AuthenticationsPerMinute { get; init; } = 30;
 }
+
+public sealed class NotificationOptions
+{
+    public const string SectionName = "Notifications";
+
+    /// <summary>Attente avant de relancer les personnes qui peuvent valider un avis.</summary>
+    public int ReminderMinutes { get; init; } = 120;
+}

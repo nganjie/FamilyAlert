@@ -34,6 +34,11 @@ internal static class AuditTrail
     public static AuditLogEntry? CreateEntry(
         EntityEntry entry, AuditableEntity entity, AuditAction action, ICurrentContext current, DateTimeOffset now)
     {
+        if (!entry.Metadata.IsAudited())
+        {
+            return null;
+        }
+
         var changes = ReadChanges(entry, action);
         if (action == AuditAction.Updated && changes.Count == 0)
         {

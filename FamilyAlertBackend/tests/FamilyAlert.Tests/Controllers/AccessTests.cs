@@ -54,7 +54,8 @@ public sealed class AccessTests(TestDatabaseFixture database) : IClassFixture<Te
 
     public ValueTask DisposeAsync() => api.DisposeAsync();
 
-    private static string Fill(string path) => "/" + path.Replace("{id:guid}", Guid.NewGuid().ToString(), StringComparison.Ordinal);
+    private static string Fill(string path) => "/" + path.Replace("{id:guid}", Guid.NewGuid().ToString(), StringComparison.Ordinal)
+        .Replace("{number:int}", "1", StringComparison.Ordinal);
 
     private async Task ShouldAllBeForbiddenAsync(string prefix, HttpClient client)
     {

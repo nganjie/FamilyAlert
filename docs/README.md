@@ -51,7 +51,7 @@ Dans l'ordre de réalisation. Chaque ligne aura sa spec et son plan.
 | 2 | `design-system` | Base visuelle commune, sur téléphone et ordinateur | [spec](specs/2026-12-26-design-system-design.md) (implémentée) | [plan](plans/2026-12-26-design-system.md) |
 | 3 | `types-de-cas` | Dictionnaire de champs, catalogue par défaut, modèles de communiqué | [spec](specs/2026-12-26-types-de-cas-design.md) (implémentée) | [plan](plans/2026-12-26-types-de-cas.md) |
 | 4 | `dossiers-communiques` | Fiche d'un cas, aperçu en direct, brouillon automatique, versions | [spec](specs/2026-12-26-dossiers-communiques-design.md) (implémentée) | [plan](plans/2026-12-26-dossiers-communiques.md) |
-| 5 | `validation` | Approbation ou retour depuis un téléphone, notifications dans l'application et par e-mail | — | — |
+| 5 | `validation` | Approbation ou retour depuis un téléphone, notifications dans l'application et par e-mail | [spec](specs/2026-12-26-validation-design.md) (implémentée) | [plan](plans/2026-12-26-validation.md) |
 | 6 | `espace-public` | Publication de la page d'un avis, portail et recherche | — | — |
 | 7 | `retours-cloture` | Formulaire « J'ai une information », appels, suspension, clôture | — | — |
 | 8 | `canaux-diffusion` | PDF avec QR code, e-mail aux médias, partage WhatsApp assisté | — | — |

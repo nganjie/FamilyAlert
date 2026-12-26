@@ -1,0 +1,125 @@
+using System.Net;
+using System.Text.Json;
+using FamilyAlert.Api.Services.Interfaces;
+using FamilyAlert.Entities.Data;
+using FamilyAlert.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace FamilyAlert.Tests.Fixtures;
+
+/// <summary>Établissement où une personne prépare les avis et deux autres les valident.</summary>
+public sealed class ReviewTeam
+{
+    private const string Route = "/api/cases";
+
+    /// <summary>Valeurs reconnaissables : aucune ne doit sortir dans un e-mail.</summary>
+    private static readonly PersonInfoDto Person = new()
+    {
+        Sex = Sex.Female,
+        AgeFrom = 40,
+        AdmissionDate = new DateOnly(2026, 1, 5),
+        DescriptiveSigns = "robe bleue",
+        InternalNotes = "Note fictive",
+    };
+
+    private ReviewTeam(AccountApi api, TestHospital hospital)
+    {
+        Api = api;
+        Hospital = hospital;
+    }
+
+    public AccountApi Api { get; }
+
+    public TestHospital Hospital { get; }
+
+    public TestMember Editor { get; private set; } = null!;
+
+    public TestMember First { get; private set; } = null!;
+
+    public TestMember Second { get; private set; } = null!;
+
+    public HttpClient EditorClient { get; private set; } = null!;
+
+    public HttpClient FirstClient { get; private set; } = null!;
+
+    public HttpClient SecondClient { get; private set; } = null!;
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    /// <param name="editorPermissions">Permissions de l'auteur, en plus de la préparation des avis.</param>
+    public static async Task<ReviewTeam> CreateAsync(
+        TestDatabaseFixture database, AccountApi api, params Permission[] editorPermissions)
+    {
+        var hospital = await api.AddHospitalAsync();
+        await AccountApi.SendAsync(await api.SignedInAsync(hospital.Admin), HttpMethod.Post, "/api/admin/case-types/catalog");
+        await using var context = database.CreateContext(hospital.Id, api.Factory.Clock);
+        var editing = new Role
+        {
+            Name = "Publication",
+            Permissions = Permissions.Normalize([Permission.EditCases, Permission.SubmitReleases, .. editorPermissions]),
+        };
+        var approval = new Role { Name = "Validation", Permissions = Permissions.Normalize([Permission.ApproveReleases]) };
+        context.AddRange(editing, approval);
+        await context.SaveChangesAsync(Ct);
+
+        var team = new ReviewTeam(api, hospital)
+        {
+            Editor = await api.AddMemberAsync(hospital.Id, editing.Id),
+            First = await api.AddMemberAsync(hospital.Id, approval.Id),
+            Second = await api.AddMemberAsync(hospital.Id, approval.Id),
+        };
+        team.EditorClient = await api.SignedInAsync(team.Editor);
+        team.FirstClient = await api.SignedInAsync(team.First);
+        team.SecondClient = await api.SignedInAsync(team.Second);
+        return team;
+    }
+
+    public static T Read<T>(ApiReply reply)
+    {
+        reply.Status.ShouldBe(HttpStatusCode.OK, reply.Body.ToString());
+        return JsonSerializer.Deserialize<T>(reply.Data, JsonDefaults.Options)!;
+    }
+
+    public async Task<CaseDetailDto> SubmitNewAsync()
+    {
+        var types = Read<List<CaseSheetTypeDto>>(await AccountApi.SendAsync(EditorClient, HttpMethod.Get, $"{Route}/types"));
+        var type = types.Single(t => t.Name == "Patient non identifié");
+        return await SubmitAsync(Read<CaseDetailDto>(
+            await AccountApi.SendAsync(EditorClient, HttpMethod.Post, Route, new SaveCaseRequest(type.Id, Person))));
+    }
+
+    public async Task<CaseDetailDto> SubmitAsync(CaseDetailDto seen) => Read<CaseDetailDto>(
+        await AccountApi.SendAsync(EditorClient, HttpMethod.Post, $"{Route}/{seen.Id}/submit", new SubmitCaseRequest(seen.Version)));
+
+    public Task<ApiReply> SaveAsync(CaseDetailDto seen, int age) => AccountApi.SendAsync(
+        EditorClient, HttpMethod.Put, $"{Route}/{seen.Id}", new SaveCaseRequest(seen.Type.Id, Person with { AgeFrom = age }, null, seen.Version));
+
+    public Task<ApiReply> RecallAsync(Guid id) => AccountApi.SendAsync(EditorClient, HttpMethod.Post, $"{Route}/{id}/recall");
+
+    public static Task<ApiReply> ApproveAsync(HttpClient client, Guid id, int number = 1)
+        => AccountApi.SendAsync(client, HttpMethod.Post, $"{Route}/{id}/releases/{number}/approve");
+
+    public static Task<ApiReply> ReturnAsync(HttpClient client, Guid id, CorrectionReason reason, string? comment = null, int number = 1)
+        => AccountApi.SendAsync(client, HttpMethod.Post, $"{Route}/{id}/releases/{number}/return", new ReturnReleaseRequest(reason, comment));
+
+    public static async Task<CaseDetailDto> GetAsync(HttpClient client, Guid id)
+        => Read<CaseDetailDto>(await AccountApi.SendAsync(client, HttpMethod.Get, $"{Route}/{id}"));
+
+    public static async Task<ToDoDto> GetToDoAsync(HttpClient client)
+        => Read<ToDoDto>(await AccountApi.SendAsync(client, HttpMethod.Get, $"{Route}/to-do"));
+
+    public async Task ChangeAsync(TestDatabaseFixture database, Action<Establishment> change)
+    {
+        await using var context = database.CreateContext(Hospital.Id, Api.Factory.Clock);
+        change(await context.Set<Establishment>().SingleAsync(e => e.Id == Hospital.Id, Ct));
+        await context.SaveChangesAsync(Ct);
+    }
+
+    /// <summary>Un passage de la tâche de fond.</summary>
+    public async Task SendNotificationsAsync()
+    {
+        await using var scope = Api.Factory.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<INotificationSender>().SendDueAsync(Ct);
+    }
+}

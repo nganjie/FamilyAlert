@@ -6,14 +6,17 @@ import { ToastService } from '../../../shared/toast-service';
 import { FAMILY_TONES, FIELD_LABELS } from '../../data-access/case-types';
 import {
   CaseDetail,
+  CORRECTION_REASONS,
   fieldValue,
   INTERNAL_FIELDS,
+  isLocked,
   personName,
   problemText,
   STATUS_LABELS,
   STATUS_TONES,
 } from '../../data-access/cases';
 import { CasesApi } from '../../data-access/cases-api';
+import { ToDoService } from '../../data-access/to-do-service';
 
 @Component({
   selector: 'fa-case-page',
@@ -25,10 +28,12 @@ import { CasesApi } from '../../data-access/cases-api';
 export class CasePage {
   private readonly api = inject(CasesApi);
   private readonly toast = inject(ToastService);
+  private readonly toDo = inject(ToDoService);
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('id')!;
 
   protected readonly auth = inject(AuthService);
   protected readonly labels = STATUS_LABELS;
+  protected readonly reasons = CORRECTION_REASONS;
   protected readonly tones = STATUS_TONES;
   protected readonly familyTones = FAMILY_TONES;
   protected readonly personName = personName;
@@ -38,13 +43,11 @@ export class CasePage {
   protected readonly acting = new Task();
   protected readonly isRecalling = signal(false);
 
-  protected readonly isPending = computed(
-    () => this.loading.value()?.status === 'pending_approval',
-  );
+  protected readonly isLocked = computed(() => isLocked(this.loading.value()?.status ?? 'draft'));
   /** Un avis envoyé se lit tel qu'il a été figé, pas tel que la fiche le composerait maintenant. */
   protected readonly notice = computed(() => {
     const item = this.loading.value()!;
-    return this.isPending() ? item.versions[0].content : item.preview;
+    return this.isLocked() ? item.versions[0].content : item.preview;
   });
   protected readonly details = computed(() => {
     const { type, person } = this.loading.value()!;
@@ -85,6 +88,7 @@ export class CasePage {
     });
     if (isDone) {
       this.toast.show(message);
+      void this.toDo.refresh();
     }
   }
 }

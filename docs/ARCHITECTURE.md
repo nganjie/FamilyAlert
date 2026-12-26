@@ -112,7 +112,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 | Tâches de fond | Traitement technique ; un établissement à la fois quand le métier est concerné |
 | Moteur de correspondance | Champs comparés seulement |
 
-`IEstablishmentScope.RunAsync` sert le cas inverse : agir **au nom d'un seul établissement** quand l'appelant n'en a pas, par exemple pour créer ses rôles à l'acceptation. L'isolation reste active pendant le bloc.
+`IEstablishmentScope.RunAsync` sert le cas inverse : agir **au nom d'un seul établissement** quand l'appelant n'en a pas, par exemple pour créer ses rôles à l'acceptation ou envoyer une notification. L'isolation reste active pendant le bloc.
 
 `Account`, `AccountSession`, `AccountToken` et `TrustedDevice` ne portent pas d'établissement : le filtre ne les protège pas. Seuls les services de compte les interrogent. Ailleurs, un compte s'atteint à travers son `User`, qui est filtré.
 
@@ -122,6 +122,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 
 - Notifications, publications et relances passent par une **file stockée en base**, remplie dans le même enregistrement que l'action métier. Rien n'est perdu si l'API s'arrête.
 - Une tâche de fond prend les travaux un par un, avec un nombre d'essais limité. L'échec d'un canal ne bloque pas les autres (RP-04).
+- Une notification est revérifiée au moment de l'envoi : elle est ignorée si l'avis a changé d'état, ou si la personne ou l'établissement n'a plus accès. L'essai est compté avant l'envoi ; après cinq échecs, elle est abandonnée.
 - Un travail peut être rejoué : il vérifie d'abord s'il a déjà été exécuté.
 
 ## Session

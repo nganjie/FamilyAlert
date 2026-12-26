@@ -46,7 +46,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IEstablishmentRegistrationService, EstablishmentRegistrationService>();
         services.AddScoped<IEstablishmentReviewService, EstablishmentReviewService>();
         services.AddScoped<IMeService, MeService>();
+        services.AddScoped<INotificationSender, NotificationSender>();
+        services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IPasswordService, PasswordService>();
+        services.AddScoped<IReleaseReviewService, ReleaseReviewService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<ISuperAdminService, SuperAdminService>();
@@ -56,6 +59,8 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<PasswordResetQueue>();
         services.AddHostedService<PasswordResetWorker>();
+        services.AddSingleton<NotificationSignal>();
+        services.AddHostedService<NotificationWorker>();
         services.AddHostedService<SuperAdminSeeder>();
         return services;
     }
@@ -75,6 +80,7 @@ public static class ServiceCollectionExtensions
                     && (url.Scheme == Uri.UriSchemeHttps || (environment.IsDevelopment() && url.Scheme == Uri.UriSchemeHttp)),
                 "Site:BaseUrl est obligatoire et commence par https:// (voir README.md).")
             .ValidateOnStart();
+        services.AddOptions<NotificationOptions>().Bind(configuration.GetSection(NotificationOptions.SectionName));
         services.AddOptions<RateLimitOptions>().Bind(configuration.GetSection(RateLimitOptions.SectionName));
         services.AddOptions<SuperAdminOptions>().Bind(configuration.GetSection(SuperAdminOptions.SectionName));
 

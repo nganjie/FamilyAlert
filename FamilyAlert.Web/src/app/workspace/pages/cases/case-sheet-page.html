@@ -76,6 +76,10 @@
         <fa-error [text]="message" />
       }
 
+      @if (detail(); as item) {
+        <fa-case-alerts [detail]="item" />
+      }
+
       <div class="sheet">
         <form class="stack" [formGroup]="form" (submit)="$event.preventDefault()" novalidate>
           @for (group of groups(); track group.isInternal) {

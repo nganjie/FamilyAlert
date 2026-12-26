@@ -96,5 +96,16 @@ public static class CaseExtensions
         _ => query.Where(c => c.Releases.Any(v => v.Number == c.VersionCount && v.Status == status)),
     };
 
+    /// <summary>Dossiers dont l'avis en attente a été envoyé par une autre personne.</summary>
+    public static IQueryable<Case> SentByOthers(this IQueryable<Case> query, Guid userId)
+        => query.Where(c => c.Releases.Any(v => v.Number == c.VersionCount && v.CreatedBy != userId));
+
+    /// <summary>Le plus ancien d'abord : une famille attend peut-être cet avis.</summary>
+    public static IQueryable<Case> OldestFirst(this IQueryable<Case> query) => query.OrderBy(c => c.UpdatedAt).ThenBy(c => c.Id);
+
+    /// <summary>Ce qui attend une décision se traite dans l'ordre d'arrivée ; le reste se lit du plus récent au plus ancien.</summary>
+    public static IQueryable<Case> InWorkOrder(this IQueryable<Case> query, ReleaseStatus? status)
+        => status == ReleaseStatus.PendingApproval ? query.OldestFirst() : query.LatestFirst();
+
     public static IQueryable<Case> LatestFirst(this IQueryable<Case> query) => query.OrderByDescending(c => c.UpdatedAt).ThenByDescending(c => c.Id);
 }

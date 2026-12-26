@@ -57,6 +57,20 @@ import { EstablishmentProfileDto } from '../../data-access/models';
               <input id="email" type="email" formControlName="email" />
             </fa-field>
           </div>
+          <label class="choice">
+            <input
+              type="checkbox"
+              role="switch"
+              class="switch"
+              formControlName="allows_self_approval"
+            />
+            <span>
+              Valider ses propres avis
+              <small>
+                À activer seulement si une seule personne peut valider. Le dossier l'indiquera.
+              </small>
+            </span>
+          </label>
           @if (saving.error(); as message) {
             <fa-error [text]="message" />
           }
@@ -90,6 +104,7 @@ export class EstablishmentSettings {
     address: ['', Validators.maxLength(250)],
     phone: ['', PHONE],
     email: ['', EMAIL],
+    allows_self_approval: [false],
   });
 
   constructor() {

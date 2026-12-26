@@ -57,12 +57,14 @@ public sealed record ActivationDto(Guid AccountId, string ActivationLink, bool E
 
 /// <summary>Vue de l'établissement sur lui-même. Nom et type ont été vérifiés : seul le superadmin les modifie.</summary>
 public sealed record EstablishmentProfileDto(
-    Guid Id, string Name, EstablishmentType Type, Region Region, string City, string? Address, string Phone, string Email, uint Version);
+    Guid Id, string Name, EstablishmentType Type, Region Region, string City, string? Address, string Phone, string Email,
+    bool AllowsSelfApproval, uint Version);
 
 public sealed record UpdateEstablishmentProfileRequest(
     Region Region,
     [Required, StringLength(100, MinimumLength = 2)] string City,
     [Required, PhoneNumber] string Phone,
     [Required, EmailAddress, StringLength(254)] string Email,
+    bool AllowsSelfApproval,
     uint Version,
     [StringLength(250)] string? Address = null);

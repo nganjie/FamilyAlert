@@ -4,6 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth-service';
 import { Permission } from '../../core/auth/models';
 import { ME } from '../../core/auth/testing';
+import { CasesApi } from '../../workspace/data-access/cases-api';
 import { WorkspaceModule } from '../../workspace/workspace-module';
 import { WorkspaceShell } from '../../workspace/shell/workspace-shell';
 
@@ -14,13 +15,18 @@ describe('Cadre des espaces connectés', () => {
   let fixture: ComponentFixture<WorkspaceShell>;
   let page: HTMLElement;
   const logout = vi.fn();
+  const list = (total: number) => ({ total, cases: [] });
+  const toDo = vi.fn();
   const side = () => page.querySelector<HTMLElement>('nav[aria-label="Menu principal"]')!;
   const bar = () => page.querySelector<HTMLElement>('nav[aria-label="Accès rapides"]')!;
   const texts = (root: HTMLElement) =>
     [...root.querySelectorAll('a, button')].map((e) => e.textContent.trim());
   const menu = () => bar().querySelector<HTMLButtonElement>('button')!;
 
-  async function open(permissions: Permission[]): Promise<void> {
+  async function open(permissions: Permission[], toApprove = 0, toCorrect = 0): Promise<void> {
+    toDo
+      .mockReset()
+      .mockResolvedValue({ to_approve: list(toApprove), to_correct: list(toCorrect) });
     TestBed.configureTestingModule({
       imports: [WorkspaceModule],
       providers: [
@@ -29,6 +35,7 @@ describe('Cadre des espaces connectés', () => {
           { path: 'espace/reglages', component: Page },
           { path: 'espace/mon-compte', component: Page },
         ]),
+        { provide: CasesApi, useValue: { toDo } },
         {
           provide: AuthService,
           useValue: {
@@ -53,6 +60,16 @@ describe('Cadre des espaces connectés', () => {
     await open(['read_cases']);
     expect(texts(side())).toEqual(['Accueil', 'Dossiers']);
     expect(texts(bar())).toEqual(['Accueil', 'Dossiers', 'Menu']);
+  });
+
+  it('compte ce qui attend la personne, et seulement si elle voit les dossiers', async () => {
+    await open(['read_cases'], 2, 1);
+    expect(texts(side())[0]).toBe('Accueil 3 à faire');
+    expect(texts(bar())[0]).toBe('Accueil3 à faire');
+
+    TestBed.resetTestingModule();
+    await open(['administer']);
+    expect(toDo).not.toHaveBeenCalled();
   });
 
   it("signale l'entrée active dans les deux formats", async () => {

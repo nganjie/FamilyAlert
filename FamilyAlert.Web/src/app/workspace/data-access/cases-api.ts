@@ -1,7 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiClient } from '../../core/api/api-client';
 import { Page } from '../../shared/page';
-import { CaseDetail, CaseListItem, CaseSheetType, ReleaseStatus, SaveCaseRequest } from './cases';
+import {
+  CaseDetail,
+  CaseListItem,
+  CaseSheetType,
+  CorrectionReason,
+  ReleaseStatus,
+  SaveCaseRequest,
+  ToDo,
+} from './cases';
 
 /** Routes `/api/cases`. */
 @Injectable({ providedIn: 'root' })
@@ -15,6 +23,10 @@ export class CasesApi {
     limit?: number,
   ): Promise<Page<CaseListItem>> {
     return this.api.get('/cases', { q, status, offset, limit });
+  }
+
+  toDo(): Promise<ToDo> {
+    return this.api.get('/cases/to-do');
   }
 
   types(): Promise<CaseSheetType[]> {
@@ -39,5 +51,18 @@ export class CasesApi {
 
   recall(id: string): Promise<CaseDetail> {
     return this.api.post(`/cases/${id}/recall`);
+  }
+
+  approve(id: string, number: number): Promise<CaseDetail> {
+    return this.api.post(`/cases/${id}/releases/${number}/approve`);
+  }
+
+  returnForCorrection(
+    id: string,
+    number: number,
+    reason: CorrectionReason,
+    comment: string | null,
+  ): Promise<CaseDetail> {
+    return this.api.post(`/cases/${id}/releases/${number}/return`, { reason, comment });
   }
 }

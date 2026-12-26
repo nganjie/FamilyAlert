@@ -1,3 +1,4 @@
+using FamilyAlert.Api.Extensions;
 using FamilyAlert.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -35,6 +36,9 @@ public sealed class ApiFactory(string connectionString, params (string Key, stri
         {
             services.AddControllers().AddApplicationPart(typeof(ApiFactory).Assembly);
             services.Replace(ServiceDescriptor.Singleton<TimeProvider>(Clock));
+
+            // Les tests envoient eux-mêmes les notifications, au moment choisi.
+            services.Remove(services.Single(s => s.ImplementationType == typeof(NotificationWorker)));
             services.Replace(ServiceDescriptor.Singleton<IEmailSender>(Emails));
         });
     }

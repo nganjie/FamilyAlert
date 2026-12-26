@@ -1,0 +1,37 @@
+@use 'ds';
+
+.back {
+  justify-self: start;
+}
+
+.notes {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+dt small {
+  display: block;
+}
+
+.bottom-action {
+  display: grid;
+  gap: ds.space(8);
+
+  @include ds.up('lg') {
+    position: sticky;
+    bottom: ds.space(16);
+    padding: ds.space(16) ds.space(24);
+    @include ds.card;
+  }
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: ds.space(8);
+
+  @include ds.up('lg') {
+    justify-content: start;
+    grid-template-columns: auto auto;
+  }
+}

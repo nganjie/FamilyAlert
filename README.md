@@ -64,7 +64,7 @@ En développement, aucun e-mail ne part : liens et codes s'affichent dans le ter
 2. Se connecter sur `/connexion` ; le code demandé est aussi dans le terminal.
 3. Pour un établissement : remplir `/inscrire-un-etablissement`, accepter la demande dans l'espace superadmin, puis ouvrir le lien d'activation de son administrateur.
 
-Hors développement, l'API refuse de démarrer sans `Email:Host`, `Email:From` et `Site:BaseUrl`, fournis comme les autres secrets par des variables d'environnement.
+Hors développement, l'API refuse de démarrer sans `Email:Host`, `Email:From` et `Site:BaseUrl`, fournis comme les autres secrets par des variables d'environnement. `Notifications:ReminderMinutes` règle le délai avant la relance d'un avis non traité (120 par défaut).
 
 ## Tests
 

@@ -17,10 +17,21 @@
         <span class="pill" [attr.data-tone]="tones[item.status]">{{ labels[item.status] }}</span>
       </div>
 
-      @if (isPending()) {
+      <fa-case-alerts [detail]="item" />
+      @if (item.can_decide) {
+        <div class="message" data-tone="amber">
+          <svg faIcon="clipboard-check"></svg>
+          <p>L'avis attend votre décision.</p>
+        </div>
+      } @else if (item.status === 'pending_approval') {
         <div class="message" data-tone="amber">
           <svg faIcon="clock"></svg>
           <p>L'avis attend une validation. La fiche ne change plus jusqu'à la décision.</p>
+        </div>
+      } @else if (item.status === 'approved') {
+        <div class="message" data-tone="teal">
+          <svg faIcon="circle-check"></svg>
+          <p>L'avis est approuvé. Son texte ne change plus.</p>
         </div>
       } @else if (item.problems.length > 0) {
         <div class="message" data-tone="sky">
@@ -39,7 +50,12 @@
         <fa-error [text]="message" />
       }
       <div class="actions">
-        @if (isPending()) {
+        @if (item.can_decide) {
+          <a class="btn" routerLink="valider">
+            <svg faIcon="clipboard-check"></svg>Lire et décider
+          </a>
+        }
+        @if (isLocked()) {
           @if (auth.can('submit_releases')) {
             <button type="button" class="btn btn-secondary" (click)="isRecalling.set(true)">
               <svg faIcon="rotate-ccw"></svg>Reprendre l'avis…
@@ -73,7 +89,7 @@
 
     <div class="columns">
       <section class="card">
-        <h2>{{ isPending() ? 'Avis envoyé' : 'Avis' }}</h2>
+        <h2>{{ isLocked() ? 'Avis envoyé' : 'Avis' }}</h2>
         <fa-notice [content]="notice()" />
       </section>
 
@@ -112,6 +128,28 @@
                       · {{ version.ended_by }}
                     }
                   </small>
+                </li>
+              }
+              @if (version.decision; as decision) {
+                <li>
+                  <strong>
+                    Avis n° {{ version.number }}
+                    {{ decision.reason ? 'à corriger' : 'approuvé' }}
+                  </strong>
+                  <small>
+                    {{ decision.decided_at | date: "d MMMM y 'à' HH:mm" }}
+                    @if (decision.decided_by) {
+                      · {{ decision.decided_by }}
+                    }
+                  </small>
+                  @if (decision.is_self_approved) {
+                    <small>Validé par la personne qui l'a envoyé</small>
+                  }
+                  @if (decision.reason; as reason) {
+                    <p>
+                      {{ reasons[reason] }}{{ decision.comment ? ' : ' + decision.comment : '' }}
+                    </p>
+                  }
                 </li>
               }
               <li>
@@ -157,7 +195,13 @@
       (confirmed)="recall()"
       (cancelled)="isRecalling.set(false)"
     >
-      <p>Il ne pourra plus être validé. Vous devrez l'envoyer de nouveau après l'avoir modifié.</p>
+      <p>
+        {{
+          loading.value()?.status === 'approved'
+            ? "Son approbation sera annulée. Vous devrez l'envoyer de nouveau après l'avoir modifié."
+            : "Il ne pourra plus être validé. Vous devrez l'envoyer de nouveau après l'avoir modifié."
+        }}
+      </p>
     </fa-confirm>
   }
 </div>

@@ -616,6 +616,11 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnName("address")
                         .HasAnnotation("FamilyAlert:AuditedValue", true);
 
+                    b.Property<bool>("AllowsSelfApproval")
+                        .HasColumnType("boolean")
+                        .HasColumnName("allows_self_approval")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
                     b.Property<string>("ApplicantEmail")
                         .HasMaxLength(254)
                         .HasColumnType("character varying(254)")
@@ -726,6 +731,95 @@ namespace FamilyAlert.Entities.Migrations
                     b.ToTable("establishments", (string)null);
                 });
 
+            modelBuilder.Entity("FamilyAlert.Entities.Data.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("case_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("EstablishmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("establishment_id");
+
+                    b.Property<DateTimeOffset>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at");
+
+                    b.Property<Guid>("RecipientId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("recipient_id");
+
+                    b.Property<Guid>("ReleaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("subject");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notifications");
+
+                    b.HasIndex("CaseId")
+                        .HasDatabaseName("ix_notifications_case_id");
+
+                    b.HasIndex("EstablishmentId")
+                        .HasDatabaseName("ix_notifications_establishment_id");
+
+                    b.HasIndex("NextAttemptAt")
+                        .HasDatabaseName("ix_notifications_next_attempt_at")
+                        .HasFilter("state = 'Pending'");
+
+                    b.HasIndex("RecipientId")
+                        .HasDatabaseName("ix_notifications_recipient_id");
+
+                    b.HasIndex("ReleaseId")
+                        .HasDatabaseName("ix_notifications_release_id");
+
+                    b.ToTable("notifications", (string)null);
+
+                    b.HasAnnotation("FamilyAlert:NoAudit", true);
+                });
+
             modelBuilder.Entity("FamilyAlert.Entities.Data.ReleaseVersion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -743,6 +837,17 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("content");
 
+                    b.Property<string>("CorrectionComment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("correction_comment");
+
+                    b.Property<string>("CorrectionReason")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("correction_reason")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -750,6 +855,16 @@ namespace FamilyAlert.Entities.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
 
                     b.Property<Guid>("EstablishmentId")
                         .HasColumnType("uuid")
@@ -760,6 +875,11 @@ namespace FamilyAlert.Entities.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
                         .HasColumnName("fingerprint")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<bool>("IsSelfApproved")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_self_approved")
                         .HasAnnotation("FamilyAlert:AuditedValue", true);
 
                     b.Property<bool>("IsTextAdjusted")
@@ -1079,6 +1199,45 @@ namespace FamilyAlert.Entities.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_case_types_establishment_establishment_id");
+                });
+
+            modelBuilder.Entity("FamilyAlert.Entities.Data.Notification", b =>
+                {
+                    b.HasOne("FamilyAlert.Entities.Data.Case", "Case")
+                        .WithMany()
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_cases_case_id");
+
+                    b.HasOne("FamilyAlert.Entities.Data.Establishment", "Establishment")
+                        .WithMany()
+                        .HasForeignKey("EstablishmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_establishments_establishment_id");
+
+                    b.HasOne("FamilyAlert.Entities.Data.User", "Recipient")
+                        .WithMany()
+                        .HasForeignKey("RecipientId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_user_recipient_id");
+
+                    b.HasOne("FamilyAlert.Entities.Data.ReleaseVersion", "Release")
+                        .WithMany()
+                        .HasForeignKey("ReleaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_notifications_release_version_release_id");
+
+                    b.Navigation("Case");
+
+                    b.Navigation("Establishment");
+
+                    b.Navigation("Recipient");
+
+                    b.Navigation("Release");
                 });
 
             modelBuilder.Entity("FamilyAlert.Entities.Data.ReleaseVersion", b =>

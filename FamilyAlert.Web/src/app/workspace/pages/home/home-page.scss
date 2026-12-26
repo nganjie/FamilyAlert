@@ -37,3 +37,13 @@ ul.links {
     display: block;
   }
 }
+
+.to-do {
+  display: flex;
+  gap: ds.space(12);
+  align-items: center;
+
+  > div {
+    min-width: 0;
+  }
+}

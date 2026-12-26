@@ -14,8 +14,21 @@ public enum ReleaseStatus
     /// <summary>Retirée après publication.</summary>
     Withdrawn,
 
-    /// <summary>Reprise par son auteur avant toute décision.</summary>
+    /// <summary>Reprise pour être modifiée, avant la décision ou après une approbation.</summary>
     Recalled,
+}
+
+/// <summary>Ce qu'il faut corriger dans un avis retourné.</summary>
+public enum CorrectionReason
+{
+    MissingInformation,
+    Wording,
+
+    /// <summary>L'avis contient une donnée qui ne doit pas être publiée.</summary>
+    DataToRemove,
+
+    /// <summary>Exige un commentaire.</summary>
+    Other,
 }
 
 /// <summary>D'où viennent les informations de la fiche. Jamais publié.</summary>
@@ -35,6 +48,7 @@ public static class CaseLimits
     public const int Notes = 2000;
     public const int MaxAge = 120;
     public const int Reference = 20;
+    public const int Comment = 500;
 }
 
 /// <summary>
@@ -141,6 +155,11 @@ public sealed record CaseListItemDto(
 public sealed record CaseSheetTypeDto(
     Guid Id, string Name, CaseFamily Family, IReadOnlyList<DictionaryField> Fields, IReadOnlyList<DictionaryField> RequiredFields);
 
+/// <param name="Reason">Motif du retour ; vide pour une approbation.</param>
+/// <param name="Comment">Vide aussi pour qui ne peut ni modifier un dossier ni valider un avis.</param>
+/// <param name="IsSelfApproved">Approuvé par la personne qui l'a envoyé.</param>
+public sealed record DecisionDto(DateTimeOffset DecidedAt, string? DecidedBy, CorrectionReason? Reason, string? Comment, bool IsSelfApproved);
+
 /// <param name="EndedAt">Date de la reprise ; vide tant que l'état n'a pas changé.</param>
 public sealed record ReleaseVersionDto(
     int Number,
@@ -150,12 +169,15 @@ public sealed record ReleaseVersionDto(
     bool IsTextAdjusted,
     DateTimeOffset SubmittedAt,
     string? SubmittedBy,
+    DecisionDto? Decision,
     DateTimeOffset? EndedAt,
     string? EndedBy);
 
 /// <param name="Preview">Avis tel que la fiche le compose maintenant ; « … » remplace une information obligatoire absente.</param>
 /// <param name="Problems">Ce qui empêche l'envoi.</param>
 /// <param name="IsTextOutdated">La fiche a changé depuis l'ajustement du texte.</param>
+/// <param name="CanDecide">La personne connectée peut approuver ou retourner l'avis en attente.</param>
+/// <param name="HasApprover">Quelqu'un peut valider l'avis envoyé, ou celui que la personne connectée enverrait.</param>
 /// <param name="Versions">De la plus récente à la plus ancienne.</param>
 public sealed record CaseDetailDto(
     Guid Id,
@@ -167,6 +189,8 @@ public sealed record CaseDetailDto(
     IReadOnlyList<CaseProblem> Problems,
     bool IsTextAdjusted,
     bool IsTextOutdated,
+    bool CanDecide,
+    bool HasApprover,
     IReadOnlyList<ReleaseVersionDto> Versions,
     DateTimeOffset CreatedAt,
     string? CreatedBy,
@@ -185,3 +209,11 @@ public sealed record SaveCaseRequest(Guid CaseTypeId, PersonInfoDto Person, Adju
 
 /// <param name="Version">Version lue du dossier : l'envoi porte sur ce que la personne a sous les yeux.</param>
 public sealed record SubmitCaseRequest(uint Version);
+
+public sealed record ReturnReleaseRequest(CorrectionReason Reason, [StringLength(CaseLimits.Comment)] string? Comment = null);
+
+/// <param name="Cases">Les premiers, à traiter dans l'ordre.</param>
+public sealed record ToDoListDto(int Total, IReadOnlyList<CaseListItemDto> Cases);
+
+/// <summary>Ce qui attend la personne connectée. Une liste est vide si elle n'a pas la permission d'agir.</summary>
+public sealed record ToDoDto(ToDoListDto ToApprove, ToDoListDto ToCorrect);

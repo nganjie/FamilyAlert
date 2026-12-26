@@ -56,9 +56,14 @@ public static class CaseErrorCodes
 {
     public const string NotFound = "case.not_found";
 
-    /// <summary>Un avis attend une décision : la fiche ne change plus.</summary>
+    /// <summary>Un avis est en attente ou approuvé : la fiche ne change plus.</summary>
     public const string Locked = "case.locked";
     public const string TypeLocked = "case.type_locked";
     public const string NotReady = "case.not_ready";
     public const string NotPending = "case.not_pending";
+
+    /// <summary>Un autre a décidé, ou l'avis a été repris.</summary>
+    public const string AlreadyDecided = "case.already_decided";
+    public const string OwnRelease = "case.own_release";
+    public const string CommentRequired = "case.comment_required";
 }

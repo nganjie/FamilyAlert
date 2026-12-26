@@ -20,6 +20,9 @@ public sealed class Establishment : AuditableEntity, IVersioned, IBelongsToEstab
 
     public EstablishmentStatus Status { get; set; } = EstablishmentStatus.Pending;
 
+    /// <summary>Une personne peut valider l'avis qu'elle a envoyé (RP-D5).</summary>
+    public bool AllowsSelfApproval { get; set; }
+
     /// <summary>Motif du dernier refus ou de la dernière suspension.</summary>
     public string? DecisionReason { get; set; }
 
