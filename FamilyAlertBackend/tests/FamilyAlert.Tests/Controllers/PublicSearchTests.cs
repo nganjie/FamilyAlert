@@ -128,6 +128,10 @@ public sealed class PublicSearchTests : IClassFixture<TestDatabaseFixture>, IAsy
             $"/track/{first.TrackingCode}/session", new SearchCodeRequest(api.Factory.Sms.LastCode(desk.Phone))));
 
         again.Session.ShouldNotBe(first.Session);
+
+        // Un code lu par-dessus l'épaule ne sert pas une seconde fois.
+        (await desk.PostAsync(
+            $"/track/{first.TrackingCode}/session", new SearchCodeRequest(api.Factory.Sms.LastCode(desk.Phone)))).ErrorCode.ShouldBe("search.code_invalid");
         (await desk.ReadMineAsync(again.Session)).Reference.ShouldBe(first.Reference);
         (await desk.MineAsync("faux", HttpMethod.Get)).ShouldFail(HttpStatusCode.Unauthorized, "search.session_expired");
         api.Factory.Clock.Advance(TimeSpan.FromMinutes(31));

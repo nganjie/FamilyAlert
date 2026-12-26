@@ -58,9 +58,15 @@ Quand une nouvelle version est publiée, la précédente passe à `Withdrawn` av
 | Avis sans nouvelle | `Quiet` | `establishments.quiet_days` | En ligne sans retour ni action depuis ce délai. « Toujours d'actualité » : `cases.checked_at` |
 | Notification | `Notification` | `notifications` | Un e-mail à une personne. Jamais de donnée de patient |
 
-## Moteur de correspondance (dernière étape)
+## Moteur de correspondance
 
 | Terme | Code | Table | Remarques |
 | --- | --- | --- | --- |
-| Demande de recherche | `SearchRequest` | `search_requests` | Privée |
-| Proposition de correspondance | `MatchProposal` | `match_proposals` | Une piste, jamais une identification |
+| Demande de recherche | `SearchRequest` | `search_requests` | Privée. Référence `DR-2026-0001` ; `SearchCounter` garde le dernier numéro |
+| Personne recherchée | `SearchedPersonDto` | `search_requests` | Description donnée par la famille |
+| Demandeur | `Requester…` | `search_requests` | Personne qui a fait la demande |
+| Suivi | `TrackingCode`, `SearchToken` | `search_tokens` | Adresse reçue par SMS ; codes et sessions |
+| Signalement | `SearchReport` | `search_reports` | Par un établissement, ou automatique |
+| Proposition de correspondance | `MatchProposal` | `match_proposals` | « Piste » à l'écran, jamais une identification |
+| Critère | `MatchCriterion` | `match_proposals.criteria` | Une information comparée, avec ses points |
+| Réglages du moteur | `MatchingSettings` | `matching_settings` | Seuil, pistes par analyse, jours d'analyse |

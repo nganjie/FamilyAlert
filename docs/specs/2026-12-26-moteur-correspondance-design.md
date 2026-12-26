@@ -1,7 +1,7 @@
 # Design — Moteur de correspondance
 
 Date : 2026-12-26
-Statut : En cours
+Statut : Implémentée
 Branche : `feature/moteur-correspondance`
 Plan : `docs/plans/2026-12-26-moteur-correspondance.md`
 
@@ -61,6 +61,7 @@ Les poids sont ceux de DA-03 §11.4. Score = points × 100 ÷ max(points compara
 | --- | --- | --- |
 | Sexe, statut supposé | 0 | Contraires |
 | Nom (ordre indifférent, orthographe et son proches) | 35 | — |
+| Nom réduit à un seul mot, d'un côté ou de l'autre | 15 au plus | — |
 | Surnom | 15 | — |
 | Âge | 15 à 5 ans d'écart, 7 à 10 ans | Plus de 15 ans |
 | Origine | 10 même localité, 5 même région | — |
@@ -89,7 +90,7 @@ Les poids sont ceux de DA-03 §11.4. Score = points × 100 ÷ max(points compara
 
 - **Portail** : « Je cherche un proche » ouvre `/je-cherche`. Trois étapes : la personne, vous, le code. Puis la référence et ce qui va se passer, sans promesse.
 - **Suivi** (`/ma-recherche/{code}`) : statut, prochaine analyse, description à compléter, « J'ai retrouvé la personne », retirer, relancer une fois.
-- **Pistes** (`/espace/pistes`) : à examiner ou toutes. Une piste met côte à côte la personne recherchée et le dossier, avec le score et chaque critère.
+- **Pistes** (`/espace/pistes`) : à examiner ou toutes. Une piste met côte à côte la personne recherchée et le dossier, avec le score et chaque information.
 - **Superadmin → Recherches** : liste, demandes signalées, désactivation avec motif, réglages.
 - Rappel affiché : « Une piste n'est pas une identification. Ne donnez aucune information sur un patient avant d'avoir vérifié et, si possible, obtenu son accord. »
 

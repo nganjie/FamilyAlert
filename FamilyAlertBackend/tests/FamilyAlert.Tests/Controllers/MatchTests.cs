@@ -128,6 +128,12 @@ public sealed class MatchTests : IClassFixture<TestDatabaseFixture>, IAsyncLifet
         ReviewTeam.Read<MySearchDto>(await desk.MineAsync(session2, HttpMethod.Post, "/reactivate")).Status.ShouldBe(SearchStatus.Active);
         await desk.RunAsync();
         (await ReadSearchAsync(id)).Attempts.ShouldBe(1);
+
+        // Une seule relance.
+        await api.ReadAsync(c => c.Set<SearchRequest>().Where(s => s.Id == id)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, SearchStatus.Exhausted), Ct));
+        (await desk.ReadMineAsync(session2)).CanReactivate.ShouldBeFalse();
+        (await desk.MineAsync(session2, HttpMethod.Post, "/reactivate")).ErrorCode.ShouldBe("search.closed");
     }
 
     [Fact]
