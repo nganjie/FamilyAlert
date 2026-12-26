@@ -24,6 +24,7 @@ public sealed class FeedbackConfiguration : IEntityTypeConfiguration<Feedback>
         builder.Property(f => f.Relationship).HasConversion<string>().HasMaxLength(20);
         builder.HasOne<Establishment>().WithMany().HasForeignKey(f => f.EstablishmentId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(f => f.Case).WithMany(c => c.Feedbacks).HasForeignKey(f => f.CaseId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<MatchProposal>().WithMany().HasForeignKey(f => f.MatchProposalId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(f => new { f.EstablishmentId, f.CreatedAt });
     }
 }

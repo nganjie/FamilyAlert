@@ -3,6 +3,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ApiError } from '../../../core/api/api-error';
 import { ReleaseListItem, ReleasesApi } from '../../data-access/releases-api';
+import { SearchesApi } from '../../data-access/searches-api';
 import { PublicModule } from '../../public-module';
 import { PortalPage } from './portal-page';
 
@@ -24,7 +25,7 @@ const pageOf = (total: number) => ({
 });
 
 describe('PortalPage', () => {
-  async function open(url: string, total = 1) {
+  async function open(url: string, total = 1, isOpen = true) {
     const api = {
       search: vi.fn().mockResolvedValue(pageOf(total)),
       establishments: vi
@@ -36,6 +37,7 @@ describe('PortalPage', () => {
       providers: [
         provideRouter([{ path: '', component: PortalPage }]),
         { provide: ReleasesApi, useValue: api },
+        { provide: SearchesApi, useValue: { isOpen: vi.fn().mockResolvedValue(isOpen) } },
       ],
     });
     const harness = await RouterTestingHarness.create(url);
@@ -48,6 +50,12 @@ describe('PortalPage', () => {
     const { page } = await open('/');
     expect(page.textContent).toContain('1 avis');
     expect(page.querySelector('a[href="/avis/abc234"]')!.textContent).toContain('robe bleue');
+  });
+
+  it('propose une demande de recherche seulement si elle est possible', async () => {
+    expect((await open('/')).page.querySelector('a[href="/je-cherche"]')).not.toBeNull();
+    TestBed.resetTestingModule();
+    expect((await open('/', 1, false)).page.querySelector('a[href="/je-cherche"]')).toBeNull();
   });
 
   it("reprend les critères et la page dans l'adresse", async () => {

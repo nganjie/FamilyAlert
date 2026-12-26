@@ -294,4 +294,5 @@ public sealed record ToDoListDto(int Total, IReadOnlyList<CaseListItemDto> Cases
 /// <param name="Quiet">En ligne, sans retour ni action depuis le délai de l'établissement.</param>
 /// <param name="ToCheck">Envoi en échec, ou avis à retirer d'une affiche, d'un partage ou d'un média.</param>
 public sealed record ToDoDto(
-    ToDoListDto ToApprove, ToDoListDto ToCorrect, ToDoListDto ToPublish, ToDoListDto ToCheck, ToDoListDto Quiet, FeedbackToDoDto Feedback);
+    ToDoListDto ToApprove, ToDoListDto ToCorrect, ToDoListDto ToPublish, ToDoListDto ToCheck, ToDoListDto Quiet, FeedbackToDoDto Feedback,
+    MatchToDoDto Matches);

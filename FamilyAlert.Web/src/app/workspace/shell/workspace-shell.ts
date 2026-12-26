@@ -38,6 +38,16 @@ export class WorkspaceShell {
           },
         ]
       : []),
+    ...(this.auth.can('review_matches')
+      ? [
+          {
+            path: '/espace/pistes',
+            label: 'Pistes',
+            icon: 'search' as const,
+            count: this.toDo.matches(),
+          },
+        ]
+      : []),
     ...(this.auth.can('read_cases') || this.auth.can('administer')
       ? [{ path: '/espace/resultats', label: 'Résultats', icon: 'chart-column' as const }]
       : []),

@@ -14,6 +14,9 @@ import { CallFormPage } from './pages/feedback/call-form-page';
 import { CallsPage } from './pages/feedback/calls-page';
 import { FeedbackList } from './pages/feedback/feedback-list';
 import { WorkspaceHomePage } from './pages/home/home-page';
+import { MatchPage } from './pages/matches/match-page';
+import { MatchRows } from './pages/matches/match-rows';
+import { MatchesPage } from './pages/matches/matches-page';
 import { CaseStagePanel } from './pages/cases/case-stage';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
@@ -47,6 +50,9 @@ import { WorkspaceRoutingModule } from './workspace-routing-module';
     EstablishmentSettings,
     FeedbackList,
     JournalSettings,
+    MatchesPage,
+    MatchPage,
+    MatchRows,
     MediaSettings,
     ReviewPage,
     RolesSettings,

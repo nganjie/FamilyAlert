@@ -11,6 +11,9 @@ public enum NotificationSubject
 
     /// <summary>Information envoyée par le formulaire public.</summary>
     FeedbackReceived,
+
+    /// <summary>Demande de recherche qui ressemble à un dossier.</summary>
+    MatchProposed,
 }
 
 public enum NotificationState
@@ -45,6 +48,10 @@ public sealed class Notification : EstablishmentEntity, IVersioned
     public Guid? FeedbackId { get; init; }
 
     public Feedback? Feedback { get; private set; }
+
+    public Guid? MatchProposalId { get; init; }
+
+    public MatchProposal? MatchProposal { get; private set; }
 
     public Establishment Establishment { get; private set; } = null!;
 

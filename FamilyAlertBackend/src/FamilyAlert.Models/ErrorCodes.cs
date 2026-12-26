@@ -109,3 +109,34 @@ public static class MediaContactErrorCodes
     public const string EmailTaken = "media_contact.email_taken";
     public const string TooMany = "media_contact.too_many";
 }
+
+public static class SearchErrorCodes
+{
+    public const string NotFound = "search.not_found";
+
+    /// <summary>Aucun moyen d'envoyer un SMS.</summary>
+    public const string NotAvailable = "search.not_available";
+    public const string ConsentRequired = "search.consent_required";
+
+    /// <summary>Rien qui permette de reconnaître quelqu'un.</summary>
+    public const string TooVague = "search.too_vague";
+    public const string CodeInvalid = "search.code_invalid";
+    public const string CodeNotSent = "search.code_not_sent";
+    public const string TooManyCodes = "search.too_many_codes";
+    public const string TooMany = "search.too_many";
+    public const string SessionExpired = "search.session_expired";
+
+    /// <summary>La demande est terminée, ou ne peut pas être relancée.</summary>
+    public const string Closed = "search.closed";
+    public const string CommentRequired = "search.comment_required";
+}
+
+public static class MatchErrorCodes
+{
+    public const string NotFound = "match.not_found";
+    public const string AlreadyDecided = "match.already_decided";
+    public const string Expired = "match.expired";
+
+    /// <summary>Les coordonnées ne s'affichent qu'après la décision « plausible » (RG-24).</summary>
+    public const string ContactHidden = "match.contact_hidden";
+}

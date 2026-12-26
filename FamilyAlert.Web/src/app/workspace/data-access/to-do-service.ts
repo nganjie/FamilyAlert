@@ -21,6 +21,8 @@ export class ToDoService {
 
   readonly calls = computed(() => this.loading.value()?.feedback.total ?? 0);
 
+  readonly matches = computed(() => this.loading.value()?.matches.total ?? 0);
+
   /** À appeler après chaque action qui change l'état d'un avis ou d'un appel. */
   refresh(): Promise<boolean> {
     return this.loading.run(() => this.api.toDo());

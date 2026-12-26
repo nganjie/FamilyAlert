@@ -4,6 +4,8 @@ import { EstablishmentRequestPage } from './pages/establishment-request/establis
 import { FeedbackPage } from './pages/feedback/feedback-page';
 import { PortalPage } from './pages/portal/portal-page';
 import { ReleasePage } from './pages/release/release-page';
+import { MySearchPage } from './pages/search/my-search-page';
+import { SearchPage } from './pages/search/search-page';
 import { PublicShell } from './shell/public-shell';
 
 const routes: Routes = [
@@ -21,6 +23,12 @@ const routes: Routes = [
         path: 'avis/:code/information',
         component: FeedbackPage,
         title: "J'ai une information — FamilyAlert",
+      },
+      { path: 'je-cherche', component: SearchPage, title: 'Je cherche un proche — FamilyAlert' },
+      {
+        path: 'ma-recherche/:code',
+        component: MySearchPage,
+        title: 'Ma recherche — FamilyAlert',
       },
       {
         path: 'inscrire-un-etablissement',

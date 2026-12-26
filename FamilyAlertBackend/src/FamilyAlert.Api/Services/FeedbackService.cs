@@ -47,7 +47,7 @@ public sealed class FeedbackService(IRepository repository, ICurrentUserService 
     public async Task<ApiResponse<FeedbackDto>> RecordAsync(Guid caseId, RecordFeedbackRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        if (request.Channel == FeedbackChannel.PublicForm || Text.TrimToNull(request.Summary) is not { } summary)
+        if (request.Channel is FeedbackChannel.PublicForm or FeedbackChannel.Match || Text.TrimToNull(request.Summary) is not { } summary)
         {
             return Fail(CommonErrorCodes.InvalidRequest);
         }

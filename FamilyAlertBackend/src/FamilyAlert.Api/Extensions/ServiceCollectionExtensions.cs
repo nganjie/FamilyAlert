@@ -50,6 +50,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IFeedbackService, FeedbackService>();
         services.AddScoped<IJournalService, JournalService>();
         services.AddScoped<IMediaContactService, MediaContactService>();
+        services.AddScoped<IMatchingService, MatchingService>();
+        services.AddScoped<IMatchService, MatchService>();
         services.AddScoped<IMeService, MeService>();
         services.AddScoped<INotificationSender, NotificationSender>();
         services.AddScoped<INotificationService, NotificationService>();
@@ -59,14 +61,27 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPublicationService, PublicationService>();
         services.AddScoped<IPublicFeedbackService, PublicFeedbackService>();
         services.AddScoped<IPublicReleaseService, PublicReleaseService>();
+        services.AddScoped<IPublicSearchService, PublicSearchService>();
         services.AddScoped<IReleaseReviewService, ReleaseReviewService>();
         services.AddScoped<IRoleService, RoleService>();
+        services.AddScoped<ISearchMessageSender, SearchMessageSender>();
+        services.AddScoped<ISearchModerationService, SearchModerationService>();
+        services.AddScoped<ISearchTokenService, SearchTokenService>();
         services.AddScoped<ISessionService, SessionService>();
         services.AddScoped<IStatisticsService, StatisticsService>();
         services.AddScoped<ISuperAdminService, SuperAdminService>();
         services.AddScoped<IUserService, UserService>();
         services.AddSingleton<IPasswordHasher<Account>, PasswordHasher<Account>>();
         services.AddSingleton<IPasswordPolicy, PasswordPolicy>();
+
+        if (environment.IsDevelopment())
+        {
+            services.AddSingleton<ISmsSender, ConsoleSmsSender>();
+        }
+        else
+        {
+            services.AddSingleton<ISmsSender, UnavailableSmsSender>();
+        }
 
         services.AddSingleton<PasswordResetQueue>();
         services.AddHostedService<PasswordResetWorker>();

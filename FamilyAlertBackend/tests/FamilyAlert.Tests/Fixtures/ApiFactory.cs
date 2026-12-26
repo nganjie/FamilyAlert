@@ -15,6 +15,8 @@ public sealed class ApiFactory(string connectionString, params (string Key, stri
 
     public FakeEmailSender Emails { get; } = new();
 
+    public FakeSmsSender Sms { get; } = new();
+
     public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -28,6 +30,7 @@ public sealed class ApiFactory(string connectionString, params (string Key, stri
         builder.UseSetting("RateLimits:RegistrationsPerHour", "1000");
         builder.UseSetting("RateLimits:AuthenticationsPerMinute", "1000");
         builder.UseSetting("RateLimits:FeedbacksPerHour", "1000");
+        builder.UseSetting("RateLimits:SearchesPerHour", "1000");
         foreach (var (key, value) in settings)
         {
             builder.UseSetting(key, value);
@@ -41,6 +44,7 @@ public sealed class ApiFactory(string connectionString, params (string Key, stri
             // Les tests envoient eux-mêmes les notifications, au moment choisi.
             services.Remove(services.Single(s => s.ImplementationType == typeof(NotificationWorker)));
             services.Replace(ServiceDescriptor.Singleton<IEmailSender>(Emails));
+            services.Replace(ServiceDescriptor.Singleton<ISmsSender>(Sms));
         });
     }
 }

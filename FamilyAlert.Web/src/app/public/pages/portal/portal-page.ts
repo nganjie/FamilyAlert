@@ -11,6 +11,7 @@ import {
   ReleasesApi,
   SITUATION_TONES,
 } from '../../data-access/releases-api';
+import { SearchesApi } from '../../data-access/searches-api';
 
 const PAGE_SIZE = 12;
 
@@ -44,6 +45,7 @@ function read(params: ParamMap): Criteria {
 })
 export class PortalPage {
   private readonly api = inject(ReleasesApi);
+  private readonly searches = inject(SearchesApi);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -62,6 +64,8 @@ export class PortalPage {
 
   protected readonly loading = new Task<Page<ReleaseListItem>>();
   protected readonly establishments = signal<PublicEstablishment[]>([]);
+  /** Une demande de recherche exige un SMS : rien ne s'affiche sans moyen d'en envoyer. */
+  protected readonly canAsk = signal(false);
   protected readonly isFiltering = signal(false);
   protected readonly form = inject(NonNullableFormBuilder).group(
     read(this.route.snapshot.queryParamMap),
@@ -85,6 +89,10 @@ export class PortalPage {
       void this.load();
     });
     // Sans cette liste, le filtre manque ; la recherche fonctionne.
+    this.searches.isOpen().then(
+      (isOpen) => this.canAsk.set(isOpen),
+      () => undefined,
+    );
     this.api.establishments().then(
       (list) => this.establishments.set(list),
       () => undefined,

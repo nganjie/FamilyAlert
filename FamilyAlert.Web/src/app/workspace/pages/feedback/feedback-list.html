@@ -45,6 +45,11 @@
           </p>
         }
         <div class="actions">
+          @if (item.match_id && auth.can('review_matches')) {
+            <a class="btn btn-secondary" [routerLink]="['/espace/pistes', item.match_id]">
+              <svg faIcon="search"></svg>Voir la piste
+            </a>
+          }
           @if (auth.can('record_feedback')) {
             <button
               type="button"

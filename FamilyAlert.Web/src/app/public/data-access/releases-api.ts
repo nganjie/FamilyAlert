@@ -61,6 +61,15 @@ export type CountKind = 'view' | 'whatsapp_share' | 'facebook_share' | 'link_cop
 /** Un décès garde une couleur neutre. */
 export const SITUATION_TONES: Record<Situation, Tone> = { living: 'teal', deceased: 'neutral' };
 
+/** Lien du visiteur avec la personne. */
+export const RELATIONSHIPS = [
+  { value: 'family', label: 'De la famille' },
+  { value: 'friend', label: 'Un ami ou une amie' },
+  { value: 'neighbour', label: 'Un voisin ou une voisine' },
+  { value: 'colleague', label: 'Un ou une collègue' },
+  { value: 'other', label: 'Autre' },
+];
+
 /** Routes `/api/public/releases`, lisibles sans compte. */
 @Injectable({ providedIn: 'root' })
 export class ReleasesApi {

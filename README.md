@@ -58,13 +58,13 @@ La page d'accueil doit afficher « Le service est disponible. »
 
 ### Première connexion
 
-En développement, aucun e-mail ne part : liens et codes s'affichent dans le terminal de l'API.
+En développement, aucun e-mail ni SMS ne part : liens et codes s'affichent dans le terminal de l'API.
 
 1. Au premier démarrage, l'API y affiche le lien d'activation du superadmin. L'ouvrir et choisir un mot de passe. Si le lien a expiré, redémarrer l'API en affiche un nouveau.
 2. Se connecter sur `/connexion` ; le code demandé est aussi dans le terminal.
 3. Pour un établissement : remplir `/inscrire-un-etablissement`, accepter la demande dans l'espace superadmin, puis ouvrir le lien d'activation de son administrateur.
 
-Hors développement, l'API refuse de démarrer sans `Email:Host`, `Email:From` et `Site:BaseUrl`, fournis comme les autres secrets par des variables d'environnement. `Notifications:ReminderMinutes` règle le délai avant la relance d'un avis non traité (120 par défaut).
+Hors développement, l'API refuse de démarrer sans `Email:Host`, `Email:From` et `Site:BaseUrl`, fournis comme les autres secrets par des variables d'environnement. `Notifications:ReminderMinutes` règle le délai avant la relance d'un avis non traité (120 par défaut). Aucun fournisseur de SMS n'est encore branché : les demandes de recherche y restent fermées.
 
 ## Tests
 

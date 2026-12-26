@@ -58,6 +58,9 @@ public sealed class RateLimitOptions
 
     /// <summary>« J'ai une information ». Au-delà, l'écran invite à appeler l'établissement.</summary>
     public int FeedbacksPerHour { get; init; } = 20;
+
+    /// <summary>Demandes de recherche et codes SMS : chacun a un coût.</summary>
+    public int SearchesPerHour { get; init; } = 10;
 }
 
 public sealed class NotificationOptions

@@ -78,6 +78,17 @@
     </div>
   </form>
 
+  @if (canAsk()) {
+    <a class="ask" routerLink="/je-cherche">
+      <span class="icon-tile" data-tone="teal"><svg faIcon="heart-handshake"></svg></span>
+      <span>
+        <strong>Je cherche un proche</strong>
+        <small>Décrivez-le : les hôpitaux inscrits comparent votre demande à leurs dossiers.</small>
+      </span>
+      <svg faIcon="chevron-right"></svg>
+    </a>
+  }
+
   <fa-page-state [task]="loading" (retry)="load()" />
   @if (!loading.error() && loading.value(); as page) {
     <div class="page-header">

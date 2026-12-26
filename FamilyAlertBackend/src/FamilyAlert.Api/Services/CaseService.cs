@@ -10,7 +10,7 @@ namespace FamilyAlert.Api.Services;
 public sealed class CaseService(
     IRepository repository,
     ICurrentUserService currentUser,
-    IFeedbackService feedbacks,
+    IFeedbackService feedbacks, IMatchService matches,
     INotificationService notifications,
     TimeProvider clock)
     : BaseRepository(repository), ICaseService
@@ -51,7 +51,8 @@ public sealed class CaseService(
             await ListToDoAsync(Permission.PublishReleases, Repository.Query<Case>().WithChannelsToCheck(), ct),
             await ListToDoAsync(
                 Permission.CloseCases, Repository.Query<Case>().QuietSince(clock.GetUtcNow().AddDays(-settings.QuietDays)), ct),
-            await feedbacks.ListToDoAsync(ToDoCount, ct)));
+            await feedbacks.ListToDoAsync(ToDoCount, ct),
+            await matches.ListToDoAsync(ToDoCount, ct)));
     }
 
     public async Task<ApiResponse<IReadOnlyList<CaseSheetTypeDto>>> ListTypesAsync(CancellationToken ct)

@@ -6,13 +6,14 @@ import { ApiError } from './api-error';
 import { ApiResponse } from './api-response';
 
 export type QueryValues = Record<string, string | number | null | undefined>;
+type Headers = Record<string, string>;
 
 /** Appels à l'API : renvoie la donnée, ou lève une `ApiError`. */
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
   private readonly http = inject(HttpClient);
 
-  get<T>(path: string, query: QueryValues = {}): Promise<T> {
+  get<T>(path: string, query: QueryValues = {}, headers: Headers = {}): Promise<T> {
     let params = new HttpParams();
     for (const [name, value] of Object.entries(query)) {
       if (value !== null && value !== undefined && value !== '') {
@@ -20,15 +21,21 @@ export class ApiClient {
       }
     }
 
-    return this.read(this.http.get<ApiResponse<T>>(environment.apiBaseUrl + path, { params }));
+    return this.read(
+      this.http.get<ApiResponse<T>>(environment.apiBaseUrl + path, { params, headers }),
+    );
   }
 
-  post<T = void>(path: string, body: unknown = null): Promise<T> {
-    return this.read(this.http.post<ApiResponse<T>>(environment.apiBaseUrl + path, body));
+  post<T = void>(path: string, body: unknown = null, headers: Headers = {}): Promise<T> {
+    return this.read(
+      this.http.post<ApiResponse<T>>(environment.apiBaseUrl + path, body, { headers }),
+    );
   }
 
-  put<T = void>(path: string, body: unknown): Promise<T> {
-    return this.read(this.http.put<ApiResponse<T>>(environment.apiBaseUrl + path, body));
+  put<T = void>(path: string, body: unknown, headers: Headers = {}): Promise<T> {
+    return this.read(
+      this.http.put<ApiResponse<T>>(environment.apiBaseUrl + path, body, { headers }),
+    );
   }
 
   delete(path: string): Promise<void> {

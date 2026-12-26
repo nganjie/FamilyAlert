@@ -61,6 +61,20 @@ public sealed class NotificationService(
         }));
     }
 
+    public async Task PrepareMatchAsync(MatchProposal proposal, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(proposal);
+        var now = clock.GetUtcNow();
+        Repository.AddRange((await FindAsync(Permission.ReviewMatches, ct)).Select(id => new Notification
+        {
+            Subject = NotificationSubject.MatchProposed,
+            RecipientId = id,
+            CaseId = proposal.CaseId,
+            MatchProposalId = proposal.Id,
+            NextAttemptAt = now,
+        }));
+    }
+
     public void SendSoon() => signal.Raise();
 
     private Task<List<Guid>> FindAsync(Permission permission, CancellationToken ct)

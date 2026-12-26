@@ -5,6 +5,7 @@ import { Tone } from '../../shared/tone';
 import { REASON_LABELS } from './case-types';
 import { CORRECTION_REASONS, EVENT_LABELS, WITHDRAWAL_REASONS } from './cases';
 import { CHANNEL_LABELS, FEEDBACK_STATUS_LABELS } from './feedbacks';
+import { MATCH_STATUS_LABELS } from './matches';
 import { PERMISSION_LABELS } from './permission-labels';
 
 export type JournalTopic =
@@ -90,6 +91,7 @@ const LOOKS: Record<string, { icon: IconName; tone: Tone }> = {
   release_version: { icon: 'globe', tone: 'teal' },
   case: { icon: 'folder-open', tone: 'sky' },
   feedback: { icon: 'phone', tone: 'coral' },
+  match_proposal: { icon: 'search', tone: 'amber' },
   publication: { icon: 'radio', tone: 'sky' },
   user: { icon: 'users-round', tone: 'teal' },
   user_role: { icon: 'shield-check', tone: 'teal' },
@@ -301,6 +303,16 @@ export function lineOf(entry: JournalEntry): JournalLine | null {
         : value('status')
           ? line(`Information classée : ${translate(FEEDBACK_STATUS_LABELS, value('status'))}`)
           : line("Suivi d'une information modifié");
+    case 'match_proposal':
+      if (action === 'contact_viewed') {
+        return line("Coordonnées de l'auteur d'une demande de recherche consultées");
+      }
+
+      return isNew
+        ? line('Piste proposée')
+        : value('status')
+          ? line(`Piste classée : ${translate(MATCH_STATUS_LABELS, value('status'))}`)
+          : null;
     case 'publication': {
       const removal = value('removal_state');
       const state = value('state');

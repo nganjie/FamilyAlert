@@ -24,6 +24,9 @@ public sealed class Feedback : EstablishmentEntity, IVersioned
 
     public string? CallerPhone { get; init; }
 
+    /// <summary>Piste jugée plausible dont vient cette information.</summary>
+    public Guid? MatchProposalId { get; init; }
+
     // Formulaire public seulement.
     public Relationship? Relationship { get; init; }
 

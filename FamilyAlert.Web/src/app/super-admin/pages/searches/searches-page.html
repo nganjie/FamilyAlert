@@ -1,0 +1,83 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Demandes de recherche</h1>
+    <a class="btn btn-secondary" routerLink="reglages"><svg faIcon="settings"></svg>Réglages</a>
+  </div>
+  @if (counting.value()) {
+    <ul class="stats">
+      @for (item of stats(); track item.label) {
+        <li class="stat">
+          <strong>{{ item.value | number }}</strong>
+          <span class="icon-tile" [attr.data-tone]="item.tone">
+            <svg [faIcon]="item.icon"></svg>
+          </span>
+          <span>
+            {{ item.label }}
+            @if (item.detail) {
+              <small>{{ item.detail }}</small>
+            }
+          </span>
+        </li>
+      }
+    </ul>
+  }
+  <form class="stack" role="search" [formGroup]="filter" (ngSubmit)="load(0)">
+    <fieldset aria-label="Afficher">
+      <div class="chips">
+        @for (choice of choices; track choice.value) {
+          <label>
+            <input
+              type="radio"
+              formControlName="status"
+              [value]="choice.value"
+              (change)="load(0)"
+            />
+            {{ choice.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div class="filters">
+      <div class="field">
+        <label for="q">Référence</label>
+        <div class="adorned">
+          <svg faIcon="search"></svg>
+          <input id="q" type="search" formControlName="q" enterkeyhint="search" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-secondary">Rechercher</button>
+    </div>
+  </form>
+
+  <fa-page-state [task]="loading" (retry)="load()" />
+  @if (loading.value(); as page) {
+    <ul class="card rows list">
+      @for (item of page.data; track item.id) {
+        <li>
+          <a [routerLink]="item.id">
+            <span class="icon-tile" [attr.data-tone]="item.reports > 0 ? 'coral' : 'neutral'">
+              <svg [faIcon]="item.reports > 0 ? 'triangle-alert' : 'search'"></svg>
+            </span>
+            <span class="text">
+              <strong>{{ item.reference }}</strong>
+              <small>
+                {{ item.created_at | date: 'd MMMM y' }} · {{ item.attempts }}
+                {{ item.attempts > 1 ? 'comparaisons' : 'comparaison' }}
+                @if (item.reports > 0) {
+                  · {{ item.reports }} {{ item.reports > 1 ? 'signalements' : 'signalement' }}
+                }
+              </small>
+            </span>
+            <span class="pill" [attr.data-tone]="tones[item.status]">{{
+              labels[item.status]
+            }}</span>
+            <svg faIcon="chevron-right"></svg>
+          </a>
+        </li>
+      } @empty {
+        <li class="empty"><svg faIcon="search"></svg>Aucune demande à afficher.</li>
+      }
+    </ul>
+    <fa-pager [meta]="page.meta" (moved)="load($event)" />
+  }
+</div>

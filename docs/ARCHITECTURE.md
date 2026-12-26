@@ -111,13 +111,16 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 | « J'ai une information » | L'avis visible dont on connaît l'adresse, pour trouver son dossier ; le retour est ensuite écrit dans le périmètre de cet établissement (`PublicFeedbackService`) |
 | Superadmin et session | Établissements, comptes et statistiques agrégées (`PlatformStatisticsService`), jamais le contenu des dossiers |
 | Tâches de fond | Traitement technique ; un établissement à la fois quand le métier est concerné |
-| Moteur de correspondance | Champs comparés seulement |
+| Moteur de correspondance | Champs comparés seulement (`MatchingService`) ; chaque piste est écrite dans le périmètre de l'établissement du dossier |
+| Modération des recherches | Nombre de pistes d'une demande, jamais les dossiers (`SearchModerationService`) |
 
 `IEstablishmentScope.RunAsync` sert le cas inverse : agir **au nom d'un seul établissement** quand l'appelant n'en a pas, par exemple pour créer ses rôles à l'acceptation ou envoyer une notification. L'isolation reste active pendant le bloc.
 
 `IPageCounter` écrit les compteurs d'un avis en une instruction SQL, sans passer par `IRepository` : deux visiteurs au même instant comptent tous les deux. Le filtre d'établissement ne le protège pas ; seul `PublicReleaseService` l'appelle, pour un avis qu'il vient de relire.
 
 `Account`, `AccountSession`, `AccountToken` et `TrustedDevice` ne portent pas d'établissement : le filtre ne les protège pas. Seuls les services de compte les interrogent. Ailleurs, un compte s'atteint à travers son `User`, qui est filtré.
+
+`SearchRequest` et ses codes, SMS et signalements n'appartiennent à aucun établissement. Un établissement n'atteint une demande qu'à travers sa `MatchProposal`, qui est filtrée ; une piste écartée ou expirée ne montre plus la personne recherchée.
 
 `ArchitectureTests` vérifie les appelants de ces accès, et qu'aucun service ne contourne `IRepository`. En ajouter un exige de modifier ce test et ce tableau.
 
@@ -127,6 +130,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 - Une tâche de fond prend les travaux un par un, avec un nombre d'essais limité. L'échec d'un canal ne bloque pas les autres (RP-04).
 - Une notification est revérifiée au moment de l'envoi : elle est ignorée si l'avis a changé d'état, ou si la personne ou l'établissement n'a plus accès. L'essai est compté avant l'envoi ; après cinq échecs, elle est abandonnée. Un envoi aux médias suit la même règle : annulé si l'avis n'est plus en ligne.
 - Un travail peut être rejoué : il vérifie d'abord s'il a déjà été exécuté.
+- Le moteur relit les dossiers à chaque passage et n'enregistre une piste qu'une fois par demande et par dossier. Un SMS suit la même file ; sans fournisseur (`ISmsSender.IsAvailable`), aucune demande ne peut être déposée.
 
 ## Session
 
@@ -141,6 +145,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 - Le serveur vérifie la permission à chaque requête ; l'interface ne fait que masquer.
 - Une ressource d'un autre établissement répond 404, pas 403.
 - Jetons des réseaux sociaux chiffrés en base et jamais renvoyés (RP-07).
+- Une demande de recherche se suit sans compte : un code par SMS ouvre une session de 30 minutes, dont seule l'empreinte est en base.
 - Une notification ne contient aucune donnée de patient (RG-14). L'e-mail à un média reprend un avis déjà public, mot pour mot ; la consigne de retrait ne donne que la référence.
 
 ## Décisions d'architecture
