@@ -14,6 +14,7 @@ public sealed class AccessTests(TestDatabaseFixture database) : IClassFixture<Te
         "GET api/public/releases",
         "GET api/public/releases/establishments",
         "GET api/public/releases/{code}",
+        "GET api/public/searches/availability",
         "POST api/auth/activate",
         "POST api/auth/forgot-password",
         "POST api/auth/login",
@@ -22,6 +23,14 @@ public sealed class AccessTests(TestDatabaseFixture database) : IClassFixture<Te
         "POST api/public/establishment-requests",
         "POST api/public/releases/{code}/count",
         "POST api/public/releases/{code}/feedback",
+        "POST api/public/searches",
+        "POST api/public/searches/track/{code}/code",
+        "POST api/public/searches/track/{code}/session",
+        "POST api/public/searches/{id:guid}/code",
+        "POST api/public/searches/{id:guid}/confirm",
+
+        // Une saisie invalide est refusée avant la lecture de la session du demandeur.
+        "PUT api/public/searches/mine",
     ];
 
     private readonly AccountApi api = new(database);

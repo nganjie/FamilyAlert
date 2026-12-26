@@ -14,5 +14,8 @@ public interface INotificationService
     Task PrepareFeedbackAsync(Feedback feedback, CancellationToken ct);
 
     /// <summary>À appeler après l'enregistrement, pour ne pas attendre le prochain passage de la tâche de fond.</summary>
+    /// <summary>Prévient les personnes qui examinent les pistes.</summary>
+    Task PrepareMatchAsync(MatchProposal proposal, CancellationToken ct);
+
     void SendSoon();
 }

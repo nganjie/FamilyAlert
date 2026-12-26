@@ -31,6 +31,7 @@ public static class FeedbackExtensions
         users.Where(u => u.Id == f.CreatedBy).Select(u => u.Name).FirstOrDefault(),
         f.UpdatedAt,
         users.Where(u => u.Id == f.UpdatedBy).Select(u => u.Name).FirstOrDefault(),
+        f.MatchProposalId,
         f.Version);
 
     /// <summary>Reste à traiter. La clôture classe ce qui l'a précédée. Même règle dans <see cref="CaseExtensions.ToListItem"/>.</summary>

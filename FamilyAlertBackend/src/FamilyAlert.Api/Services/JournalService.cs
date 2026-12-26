@@ -13,7 +13,7 @@ public sealed class JournalService(IRepository repository) : BaseRepository(repo
     private const int PageSize = 50;
 
     /// <summary>Entités reliées à un dossier par leur identifiant de dossier.</summary>
-    private static readonly string[] CaseParts = [nameof(ReleaseVersion), nameof(CaseEvent), nameof(Feedback), nameof(Publication)];
+    private static readonly string[] CaseParts = [nameof(ReleaseVersion), nameof(CaseEvent), nameof(Feedback), nameof(MatchProposal), nameof(Publication)];
 
     public async Task<ApiResponse<JournalPageDto>> SearchAsync(JournalFilter filter, CancellationToken ct)
     {
@@ -104,6 +104,7 @@ public sealed class JournalService(IRepository repository) : BaseRepository(repo
             var links = await Repository.Query<ReleaseVersion>().Where(v => parts.Contains(v.Id)).Select(v => new { v.Id, v.CaseId })
                 .Concat(Repository.Query<CaseEvent>().Where(v => parts.Contains(v.Id)).Select(v => new { v.Id, v.CaseId }))
                 .Concat(Repository.Query<Feedback>().Where(v => parts.Contains(v.Id)).Select(v => new { v.Id, v.CaseId }))
+                .Concat(Repository.Query<MatchProposal>().Where(v => parts.Contains(v.Id)).Select(v => new { v.Id, v.CaseId }))
                 .Concat(Repository.Query<Publication>().Where(v => parts.Contains(v.Id)).Select(v => new { v.Id, v.CaseId }))
                 .ToListAsync(ct);
             cases = links.ToDictionary(l => l.Id, l => l.CaseId);

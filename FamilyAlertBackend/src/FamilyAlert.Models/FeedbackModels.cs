@@ -12,6 +12,9 @@ public enum FeedbackChannel
 
     /// <summary>« J'ai une information ». Choisi par le système seulement.</summary>
     PublicForm,
+
+    /// <summary>Demande de recherche jugée plausible. Choisi par le système seulement.</summary>
+    Match,
 }
 
 public enum FeedbackStatus
@@ -89,6 +92,7 @@ public sealed record CaseSummaryDto(
 
 /// <param name="HasContact">Des coordonnées existent ; elles se demandent à part.</param>
 /// <param name="CreatedBy">Vide pour le formulaire public.</param>
+/// <param name="MatchId">Piste d'où vient l'information.</param>
 public sealed record FeedbackDto(
     Guid Id,
     CaseSummaryDto Case,
@@ -103,6 +107,7 @@ public sealed record FeedbackDto(
     string? CreatedBy,
     DateTimeOffset UpdatedAt,
     string? UpdatedBy,
+    Guid? MatchId,
     uint Version);
 
 public sealed record CallerContactDto(string? Name, string? Phone);

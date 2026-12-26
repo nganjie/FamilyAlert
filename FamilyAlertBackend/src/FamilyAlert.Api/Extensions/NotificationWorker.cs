@@ -36,6 +36,8 @@ public sealed partial class NotificationWorker(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
+            await RunAsync<IMatchingService>((matching, ct) => matching.RunDueAsync(ct), stoppingToken);
+            await RunAsync<ISearchMessageSender>((sender, ct) => sender.SendDueAsync(ct), stoppingToken);
             await RunAsync<INotificationSender>((sender, ct) => sender.SendDueAsync(ct), stoppingToken);
             await RunAsync<IPublicationSender>((sender, ct) => sender.SendDueAsync(ct), stoppingToken);
             await signal.WaitAsync(Interval, stoppingToken);

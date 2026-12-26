@@ -40,6 +40,7 @@ public sealed class NotificationSender(
     private static bool IsStillTrue(NotificationSubject subject, Facts facts) => subject switch
     {
         NotificationSubject.FeedbackReceived => facts.FeedbackStatus == FeedbackStatus.New,
+        NotificationSubject.MatchProposed => facts.IsMatchWaiting,
         _ when facts.Stage != CaseStage.Active => false,
         NotificationSubject.ReleaseApproved => facts.Status == ReleaseStatus.Approved,
         NotificationSubject.ReleaseReturned => facts.Status == ReleaseStatus.NeedsCorrection,
@@ -59,6 +60,11 @@ public sealed class NotificationSender(
                 (ReleaseStatus?)n.Release!.Status,
                 n.Release.CorrectionReason,
                 (FeedbackStatus?)n.Feedback!.Status,
+                n.MatchProposal != null
+                    && n.MatchProposal.Status == MatchStatus.Proposed
+                    && n.MatchProposal.SearchRequest.Status == SearchStatus.Active
+                    && n.Case.Stage != CaseStage.Closed,
+                (int?)n.MatchProposal!.Score,
                 n.Case.Stage,
                 n.Case.CaseType.Name,
                 n.Case.Reference))
@@ -98,6 +104,8 @@ public sealed class NotificationSender(
             NotificationSubject.ReleaseReturned =>
                 EmailTemplates.ReleaseReturned(facts.Email, facts.CaseType, facts.Reference, link, facts.Reason!.Value),
             NotificationSubject.FeedbackReceived => EmailTemplates.FeedbackReceived(facts.Email, facts.CaseType, facts.Reference, link),
+            NotificationSubject.MatchProposed => EmailTemplates.MatchProposed(
+                facts.Email, facts.CaseType, facts.Reference, $"{baseUrl}/espace/pistes/{notification.MatchProposalId}", facts.MatchScore!.Value),
             _ => EmailTemplates.ReleaseToApprove(
                 facts.Email, facts.CaseType, facts.Reference, $"{link}/valider", notification.Subject == NotificationSubject.ReleaseReminder),
         };
@@ -111,6 +119,8 @@ public sealed class NotificationSender(
         ReleaseStatus? Status,
         CorrectionReason? Reason,
         FeedbackStatus? FeedbackStatus,
+        bool IsMatchWaiting,
+        int? MatchScore,
         CaseStage Stage,
         string CaseType,
         string Reference);

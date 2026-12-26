@@ -7,13 +7,14 @@ namespace FamilyAlert.Entities.Extensions;
 public static class JournalExtensions
 {
     /// <summary>Entités journalisées sans intérêt pour l'établissement.</summary>
-    public static IReadOnlyList<string> Technical { get; } = [nameof(CaseCounter)];
+    public static IReadOnlyList<string> Technical { get; } = 
+        [nameof(CaseCounter), nameof(SearchRequest), nameof(SearchReport), nameof(MatchingSettings)];
 
     public static IReadOnlyList<string> Shown { get; } =
     [
         nameof(Account), nameof(User), nameof(Role), nameof(UserRole),
         nameof(Establishment), nameof(CaseType), nameof(MediaContact),
-        nameof(Case), nameof(CaseEvent), nameof(ReleaseVersion), nameof(Feedback), nameof(Publication),
+        nameof(Case), nameof(CaseEvent), nameof(ReleaseVersion), nameof(Feedback), nameof(MatchProposal), nameof(Publication),
     ];
 
     private static readonly AuditAction[] Access =
@@ -26,7 +27,8 @@ public static class JournalExtensions
         JournalTopic.CallerContacts => query.Where(e => e.Action == AuditAction.ContactViewed),
         JournalTopic.Releases => query.Where(e => e.EntityType == nameof(ReleaseVersion)),
         JournalTopic.Cases => query.Where(e => e.EntityType == nameof(Case) || e.EntityType == nameof(CaseEvent)),
-        JournalTopic.Feedback => query.Where(e => e.EntityType == nameof(Feedback) && e.Action != AuditAction.ContactViewed),
+        JournalTopic.Feedback => query.Where(e =>
+            (e.EntityType == nameof(Feedback) || e.EntityType == nameof(MatchProposal)) && e.Action != AuditAction.ContactViewed),
         JournalTopic.Channels => query.Where(e => e.EntityType == nameof(Publication)),
         JournalTopic.Rights => query.Where(e =>
             e.EntityType == nameof(User) || e.EntityType == nameof(Role) || e.EntityType == nameof(UserRole)

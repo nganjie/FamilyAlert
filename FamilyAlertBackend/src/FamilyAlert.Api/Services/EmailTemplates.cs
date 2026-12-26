@@ -51,6 +51,13 @@ public static class EmailTemplates
         $"Bonjour,\n\nUn visiteur a transmis une information au sujet d'un avis.\n\n{Subject(caseType, reference)}\n\n"
         + $"Lire et traiter :\n{link}" + Signature);
 
+    /// <summary>La personne recherchée et le demandeur restent dans l'application.</summary>
+    public static EmailMessage MatchProposed(string to, string caseType, string reference, string link, int score) => new(
+        to,
+        $"Piste à examiner — {reference}",
+        $"Bonjour,\n\nUne demande de recherche ressemble à un de vos dossiers.\n\n{Subject(caseType, reference)}\nRessemblance : {score} sur 100\n\n"
+        + $"Une piste n'est pas une identification. Comparer et décider :\n{link}" + Signature);
+
     public static EmailMessage RequestRejected(string to, string establishment, string reason) => new(
         to,
         "Votre demande d'inscription",
