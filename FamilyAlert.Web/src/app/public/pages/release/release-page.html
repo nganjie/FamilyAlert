@@ -1,0 +1,124 @@
+<div class="page">
+  <a class="with-icon back" routerLink="/"><svg faIcon="arrow-left"></svg>Tous les avis</a>
+
+  @if (isUnknown()) {
+    <div class="card narrow">
+      <h1>Avis introuvable</h1>
+      <p>Cette adresse ne correspond à aucun avis. Vérifiez qu'elle est complète.</p>
+      <div class="actions">
+        <a class="btn" routerLink="/"><svg faIcon="search"></svg>Voir les avis en cours</a>
+      </div>
+    </div>
+  } @else {
+    <fa-page-state [task]="loading" (retry)="load()" />
+  }
+
+  @if (release(); as item) {
+    <div class="columns">
+      <article class="card">
+        <header>
+          <span class="icon-tile" [attr.data-tone]="tones[item.family]">
+            <svg faIcon="user-round"></svg>
+          </span>
+          <h1>{{ item.content.title }}</h1>
+        </header>
+        <p class="body">{{ item.content.body }}</p>
+        <ul class="facts">
+          <li>
+            <svg faIcon="hospital"></svg>
+            <span
+              ><small>Établissement</small>{{ item.content.establishment_name }},
+              {{ item.content.establishment_city }}</span
+            >
+          </li>
+          <li>
+            <svg faIcon="clock"></svg>
+            <span><small>Publié le</small>{{ item.published_at | date: 'd MMMM y' }}</span>
+          </li>
+          <li>
+            <svg faIcon="clipboard-list"></svg>
+            <span><small>Référence à donner</small>{{ item.content.reference }}</span>
+          </li>
+        </ul>
+      </article>
+
+      <aside class="stack">
+        <section class="card call" aria-labelledby="call-title">
+          <h2 id="call-title">Vous connaissez cette personne ?</h2>
+          <p>
+            Appelez l'établissement et donnez la référence
+            <span class="reference">{{ item.content.reference }}</span>.
+          </p>
+          <a class="number" [href]="'tel:' + item.content.establishment_phone">{{ phone() }}</a>
+          <div class="call-actions">
+            <a class="btn btn-block" [href]="'tel:' + item.content.establishment_phone">
+              <svg faIcon="phone"></svg>Appeler
+            </a>
+            <a
+              class="btn btn-secondary btn-block"
+              [href]="links().map"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg faIcon="map-pin"></svg>Itinéraire
+            </a>
+          </div>
+        </section>
+        <section #sharing class="card" tabindex="-1" aria-labelledby="share-title">
+          <h2 id="share-title">Partager cet avis</h2>
+          <div class="share">
+            <a
+              class="btn btn-secondary"
+              [href]="links().whatsapp"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg faIcon="message-circle"></svg>WhatsApp
+            </a>
+            <a
+              class="btn btn-secondary"
+              [href]="links().facebook"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg faIcon="share-2"></svg>Facebook
+            </a>
+            <button type="button" class="btn btn-secondary" (click)="copy()">
+              <svg faIcon="link"></svg>Copier le lien
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <div class="bottom-action">
+      <a class="btn" [href]="'tel:' + item.content.establishment_phone">
+        <svg faIcon="phone"></svg>Appeler
+      </a>
+      <button type="button" class="btn btn-secondary" (click)="share(sharing)">
+        <svg faIcon="share-2"></svg>Partager
+      </button>
+    </div>
+  } @else if (loading.value()) {
+    <div class="card narrow">
+      <span class="icon-tile" data-tone="neutral"><svg faIcon="info"></svg></span>
+      <h1>Cet avis n'est plus en cours</h1>
+      @if (contact(); as place) {
+        <p>
+          Pour toute question, appelez {{ place.establishment_name }},
+          {{ place.establishment_city }}.
+        </p>
+        <div class="actions">
+          <a class="btn" [href]="'tel:' + place.establishment_phone">
+            <svg faIcon="phone"></svg>{{ phone() }}
+          </a>
+          <a class="btn btn-secondary" routerLink="/">Voir les avis en cours</a>
+        </div>
+      } @else {
+        <div class="actions">
+          <a class="btn" routerLink="/">Voir les avis en cours</a>
+        </div>
+      }
+    </div>
+  }
+</div>

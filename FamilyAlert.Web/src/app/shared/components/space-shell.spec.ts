@@ -24,9 +24,11 @@ describe('Cadre des espaces connectés', () => {
   const menu = () => bar().querySelector<HTMLButtonElement>('button')!;
 
   async function open(permissions: Permission[], toApprove = 0, toCorrect = 0): Promise<void> {
-    toDo
-      .mockReset()
-      .mockResolvedValue({ to_approve: list(toApprove), to_correct: list(toCorrect) });
+    toDo.mockReset().mockResolvedValue({
+      to_approve: list(toApprove),
+      to_correct: list(toCorrect),
+      to_publish: list(0),
+    });
     TestBed.configureTestingModule({
       imports: [WorkspaceModule],
       providers: [

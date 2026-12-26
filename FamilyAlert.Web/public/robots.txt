@@ -1,0 +1,8 @@
+# /api/public reste ouvert : un moteur en a besoin pour lire un avis, et pour voir qu'il est fermé.
+User-agent: *
+Disallow: /espace
+Disallow: /superadmin
+Disallow: /connexion
+Disallow: /activation
+Disallow: /nouveau-mot-de-passe
+Disallow: /mot-de-passe-oublie

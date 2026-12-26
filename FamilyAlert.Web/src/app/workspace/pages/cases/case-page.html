@@ -18,6 +18,7 @@
       </div>
 
       <fa-case-alerts [detail]="item" />
+      <fa-case-publication [detail]="item" (changed)="show($event)" />
       @if (item.can_decide) {
         <div class="message" data-tone="amber">
           <svg faIcon="clipboard-check"></svg>
@@ -28,12 +29,7 @@
           <svg faIcon="clock"></svg>
           <p>L'avis attend une validation. La fiche ne change plus jusqu'à la décision.</p>
         </div>
-      } @else if (item.status === 'approved') {
-        <div class="message" data-tone="teal">
-          <svg faIcon="circle-check"></svg>
-          <p>L'avis est approuvé. Son texte ne change plus.</p>
-        </div>
-      } @else if (item.problems.length > 0) {
+      } @else if (!isLocked() && !item.is_unchanged && item.problems.length > 0) {
         <div class="message" data-tone="sky">
           <svg faIcon="info"></svg>
           <div>
@@ -62,7 +58,7 @@
             </button>
           }
         } @else {
-          @if (item.problems.length === 0 && auth.can('submit_releases')) {
+          @if (canSubmit()) {
             <button
               type="button"
               class="btn"
@@ -76,11 +72,10 @@
           @if (auth.can('edit_cases')) {
             <a
               class="btn"
-              [class.btn-secondary]="item.problems.length === 0 && auth.can('submit_releases')"
+              [class.btn-secondary]="canSubmit() || item.is_unchanged"
               routerLink="modifier"
             >
-              <svg faIcon="pencil"></svg
-              >{{ item.problems.length > 0 ? 'Compléter la fiche' : 'Modifier la fiche' }}
+              <svg faIcon="pencil"></svg>{{ editLabel() }}
             </a>
           }
         }
@@ -89,7 +84,7 @@
 
     <div class="columns">
       <section class="card">
-        <h2>{{ isLocked() ? 'Avis envoyé' : 'Avis' }}</h2>
+        <h2>{{ noticeTitle() }}</h2>
         <fa-notice [content]="notice()" />
       </section>
 
@@ -126,6 +121,32 @@
                     {{ version.ended_at | date: "d MMMM y 'à' HH:mm" }}
                     @if (version.ended_by) {
                       · {{ version.ended_by }}
+                    }
+                  </small>
+                </li>
+              }
+              @if (version.publication; as publication) {
+                @if (publication.withdrawn_at) {
+                  <li>
+                    <strong>Avis n° {{ version.number }} retiré</strong>
+                    <small>
+                      {{ publication.withdrawn_at | date: "d MMMM y 'à' HH:mm" }}
+                      @if (publication.withdrawn_by) {
+                        · {{ publication.withdrawn_by }}
+                      }
+                    </small>
+                    <p>
+                      {{ withdrawalReasons[publication.reason!]
+                      }}{{ publication.comment ? ' : ' + publication.comment : '' }}
+                    </p>
+                  </li>
+                }
+                <li>
+                  <strong>Avis n° {{ version.number }} publié</strong>
+                  <small>
+                    {{ publication.published_at | date: "d MMMM y 'à' HH:mm" }}
+                    @if (publication.published_by) {
+                      · {{ publication.published_by }}
                     }
                   </small>
                 </li>

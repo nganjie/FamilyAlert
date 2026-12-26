@@ -1,0 +1,21 @@
+@use 'ds';
+
+:host {
+  display: grid;
+  gap: ds.space(12);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(4) ds.space(12);
+}
+
+.comment {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

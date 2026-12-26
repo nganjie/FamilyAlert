@@ -21,9 +21,14 @@ import { FAMILY_TONES } from '../../data-access/case-types';
                 {{ item.reference }} · modifié le {{ item.updated_at | date: "d MMM 'à' HH:mm" }}
               </small>
             </span>
-            <span class="pill" [attr.data-tone]="tones[item.status]">{{
-              labels[item.status]
-            }}</span>
+            <span class="pills">
+              @if (item.is_online && item.status !== 'published') {
+                <span class="pill" data-tone="teal">En ligne</span>
+              }
+              <span class="pill" [attr.data-tone]="tones[item.status]">{{
+                labels[item.status]
+              }}</span>
+            </span>
             <svg faIcon="chevron-right"></svg>
           </a>
         </li>

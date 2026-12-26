@@ -3,6 +3,7 @@ import { SharedModule } from '../shared/shared-module';
 import { AccountPage } from './pages/account/account-page';
 import { CaseAlerts } from './pages/cases/case-alerts';
 import { CasePage } from './pages/cases/case-page';
+import { CasePublication } from './pages/cases/case-publication';
 import { CaseRows } from './pages/cases/case-rows';
 import { CaseSheetPage } from './pages/cases/case-sheet-page';
 import { CasesPage } from './pages/cases/cases-page';
@@ -23,6 +24,7 @@ import { WorkspaceRoutingModule } from './workspace-routing-module';
     AccountPage,
     CaseAlerts,
     CasePage,
+    CasePublication,
     CaseRows,
     CaseSheetPage,
     CasesPage,

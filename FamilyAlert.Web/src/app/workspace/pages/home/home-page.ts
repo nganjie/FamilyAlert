@@ -106,6 +106,14 @@ export class WorkspaceHomePage {
             tone: 'coral',
             step: undefined,
           },
+          {
+            ...value.to_publish,
+            title: 'À publier',
+            detail: 'Avis approuvés, pas encore visibles par le public',
+            icon: 'globe' as const,
+            tone: 'sky',
+            step: undefined,
+          },
         ].filter((list) => list.total > 0)
       : [];
   });

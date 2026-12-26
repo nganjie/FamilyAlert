@@ -82,6 +82,15 @@ main {
   }
 }
 
+// Place de la barre d'actions fixée en bas.
+:host:has(.bottom-action) footer {
+  margin-bottom: 76px;
+
+  @include ds.up('lg') {
+    margin-bottom: 0;
+  }
+}
+
 footer {
   padding: ds.space(20) ds.space(16);
   border-top: 1px solid var(--fa-line);

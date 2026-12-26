@@ -11,7 +11,7 @@ export class ToDoService {
   readonly loading = new Task<ToDo>();
   readonly count = computed(() => {
     const toDo = this.loading.value();
-    return toDo ? toDo.to_approve.total + toDo.to_correct.total : 0;
+    return toDo ? toDo.to_approve.total + toDo.to_correct.total + toDo.to_publish.total : 0;
   });
 
   /** À appeler après chaque action qui change l'état d'un avis. */
