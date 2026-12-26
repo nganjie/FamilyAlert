@@ -1,10 +1,10 @@
 # Design — Système de design
 
 Date : 2026-12-26
-Statut : Brouillon
+Statut : Validée
 Dépend de : `comptes-etablissements`
 Branche : `feature/design-system`
-Plan : `docs/plans/2026-12-26-design-system.md`, à écrire une fois la spec validée
+Plan : [`docs/plans/2026-12-26-design-system.md`](../plans/2026-12-26-design-system.md), qui précise certains choix
 
 ## Objectif
 
@@ -23,19 +23,21 @@ La **maquette Figma** « FamilyAlert — Maquette » (page « Maquette ») montr
 
 ## Décisions
 
+Validées par le propriétaire le 2026-12-26.
+
 | # | Question | Décision | État |
 | --- | --- | --- | --- |
 | S1 | Style | Celui de la maquette : cartes blanches arrondies sur fond vert très pâle, icônes colorées, vert comme couleur principale | validée |
 | S2 | Web et mobile | Chaque écran est conçu dans les deux formats | validée |
-| S3 | Forme du mobile | **Le même site Angular**, adapté au téléphone. Aucune application à installer | proposée |
-| S4 | Police | **Figtree**, servie par le site (licence libre OFL), graisses 400 à 700. Aucun appel à Google Fonts | proposée |
-| S5 | Icônes | **Lucide** (`@lucide/angular`), importées une par une | proposée |
-| S6 | Bibliothèque de composants | **Aucune.** Éléments natifs du navigateur (`<dialog>`, `<select>`, `<input type="date">`), habillés par le système : plus légers et accessibles | proposée |
-| S7 | Thème sombre | Pas maintenant. Toutes les couleurs passent par des jetons, ce qui permettra de l'ajouter | proposée |
-| S8 | Arrondis | 8 à 24 px selon l'élément, comme dans la maquette | proposée |
-| S9 | Menus | Ils ne montrent que les pages **qui existent** et que l'utilisateur peut ouvrir. Chaque fonctionnalité ajoute son entrée | proposée |
-| S10 | Catalogue | Une page `/catalogue` montre tous les composants et leurs états, **en développement seulement** ; elle est absente du site publié | proposée |
-| S11 | Logo | Logo provisoire de la maquette (cœur et mains sur carré vert), remplaçable en un seul endroit | proposée |
+| S3 | Forme du mobile | **Le même site Angular**, adapté au téléphone. Aucune application à installer | validée |
+| S4 | Police | **Figtree**, servie par le site (licence libre OFL), graisses 400 à 700. Aucun appel à Google Fonts | validée |
+| S5 | Icônes | **Lucide** (`@lucide/angular`), importées une par une | validée |
+| S6 | Bibliothèque de composants | **Aucune.** Éléments natifs du navigateur (`<dialog>`, `<select>`, `<input type="date">`), habillés par le système : plus légers et accessibles | validée |
+| S7 | Thème sombre | Pas maintenant. Toutes les couleurs passent par des jetons, ce qui permettra de l'ajouter | validée |
+| S8 | Arrondis | 8 à 24 px selon l'élément, comme dans la maquette | validée |
+| S9 | Menus | Ils ne montrent que les pages **qui existent** et que l'utilisateur peut ouvrir. Chaque fonctionnalité ajoute son entrée | validée |
+| S10 | Catalogue | Une page `/catalogue` montre tous les composants et leurs états, **en développement seulement** ; elle est absente du site publié | validée |
+| S11 | Logo | Logo provisoire de la maquette (cœur et mains sur carré vert), remplaçable en un seul endroit | validée |
 
 ## Périmètre
 
