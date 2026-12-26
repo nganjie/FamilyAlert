@@ -107,7 +107,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 
 | Usage | Limite |
 | --- | --- |
-| Espace public | Versions publiées de dossiers en cours, champs publiés seulement |
+| Espace public | Versions publiées de dossiers en cours, champs publiés seulement (`PublicReleaseService`, filtre `VisibleToPublic`) |
 | Superadmin et session | Établissements, comptes et statistiques agrégées, jamais le contenu des dossiers |
 | Tâches de fond | Traitement technique ; un établissement à la fois quand le métier est concerné |
 | Moteur de correspondance | Champs comparés seulement |

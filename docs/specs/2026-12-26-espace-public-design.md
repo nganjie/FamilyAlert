@@ -1,7 +1,7 @@
 # Design — Espace public
 
 Date : 2026-12-26
-Statut : En cours
+Statut : Implémentée
 Branche : `feature/espace-public`
 Plan : `docs/plans/2026-12-26-espace-public.md`
 
@@ -43,7 +43,7 @@ Le propriétaire a demandé le 2026-12-26 de réaliser cette étape jusqu'à la 
 
 `cases` gagne le code public, unique dans toute la plateforme.
 
-Le statut affiché d'un dossier est celui de sa dernière version. Si elle a été reprise, c'est « En ligne » quand une version l'est encore, sinon « Brouillon ». Un dossier en correction reste signalé « En ligne ».
+Le statut affiché d'un dossier est celui de sa dernière version. Si elle a été reprise, c'est « En ligne » quand une version l'est encore, sinon « Brouillon ». La liste signale « En ligne » à côté du statut de la version en préparation.
 
 ## API
 
