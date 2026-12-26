@@ -1,0 +1,24 @@
+@use 'ds';
+
+.back {
+  justify-self: start;
+}
+
+small {
+  display: block;
+}
+
+.urgent {
+  background: var(--fa-brand-soft);
+}
+
+.call {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(12);
+  align-items: center;
+
+  > p {
+    flex: 1 1 14rem;
+  }
+}

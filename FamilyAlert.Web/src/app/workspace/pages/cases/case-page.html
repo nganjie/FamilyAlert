@@ -14,12 +14,20 @@
           <h1>{{ personName(item.person) }}</h1>
           <p class="muted">{{ item.type.name }} · {{ item.reference }}</p>
         </div>
-        <span class="pill" [attr.data-tone]="tones[item.status]">{{ labels[item.status] }}</span>
+        @if (item.stage === 'active') {
+          <span class="pill" [attr.data-tone]="tones[item.status]">{{ labels[item.status] }}</span>
+        } @else {
+          <span class="pill" data-tone="neutral">{{ stages[item.stage] }}</span>
+        }
       </div>
 
-      <fa-case-alerts [detail]="item" />
-      <fa-case-publication [detail]="item" (changed)="show($event)" />
-      @if (item.can_decide) {
+      @if (item.stage === 'active') {
+        <fa-case-alerts [detail]="item" />
+        <fa-case-publication [detail]="item" (changed)="show($event)" />
+      }
+      @if (item.stage !== 'active') {
+        <!-- L'état du dossier est dit plus bas. -->
+      } @else if (item.can_decide) {
         <div class="message" data-tone="amber">
           <svg faIcon="clipboard-check"></svg>
           <p>L'avis attend votre décision.</p>
@@ -45,42 +53,73 @@
       @if (acting.error(); as message) {
         <fa-error [text]="message" />
       }
-      <div class="actions">
-        @if (item.can_decide) {
-          <a class="btn" routerLink="valider">
-            <svg faIcon="clipboard-check"></svg>Lire et décider
-          </a>
-        }
-        @if (isLocked()) {
-          @if (auth.can('submit_releases')) {
-            <button type="button" class="btn btn-secondary" (click)="isRecalling.set(true)">
-              <svg faIcon="rotate-ccw"></svg>Reprendre l'avis…
-            </button>
-          }
-        } @else {
-          @if (canSubmit()) {
-            <button
-              type="button"
-              class="btn"
-              [disabled]="acting.running()"
-              [attr.aria-busy]="acting.running()"
-              (click)="submit()"
-            >
-              <svg faIcon="send"></svg>Envoyer pour validation
-            </button>
-          }
-          @if (auth.can('edit_cases')) {
-            <a
-              class="btn"
-              [class.btn-secondary]="canSubmit() || item.is_unchanged"
-              routerLink="modifier"
-            >
-              <svg faIcon="pencil"></svg>{{ editLabel() }}
+      @if (item.stage === 'active') {
+        <div class="actions">
+          @if (item.can_decide) {
+            <a class="btn" routerLink="valider">
+              <svg faIcon="clipboard-check"></svg>Lire et décider
             </a>
           }
+          @if (isLocked()) {
+            @if (auth.can('submit_releases')) {
+              <button type="button" class="btn btn-secondary" (click)="isRecalling.set(true)">
+                <svg faIcon="rotate-ccw"></svg>Reprendre l'avis…
+              </button>
+            }
+          } @else {
+            @if (canSubmit()) {
+              <button
+                type="button"
+                class="btn"
+                [disabled]="acting.running()"
+                [attr.aria-busy]="acting.running()"
+                (click)="submit()"
+              >
+                <svg faIcon="send"></svg>Envoyer pour validation
+              </button>
+            }
+            @if (auth.can('edit_cases')) {
+              <a
+                class="btn"
+                [class.btn-secondary]="canSubmit() || item.is_unchanged"
+                routerLink="modifier"
+              >
+                <svg faIcon="pencil"></svg>{{ editLabel() }}
+              </a>
+            }
+          }
+        </div>
+      }
+      <fa-case-stage
+        [detail]="item"
+        [pending]="pendingCount()"
+        [isConclusive]="isConclusive()"
+        (changed)="show($event)"
+      />
+    </header>
+
+    <section class="card">
+      <div class="page-header">
+        <h2>Informations reçues</h2>
+        @if (auth.can('record_feedback')) {
+          <a
+            class="btn btn-secondary"
+            routerLink="/espace/appels/nouveau"
+            [queryParams]="{ dossier: item.id }"
+          >
+            <svg faIcon="plus"></svg>Nouvel appel
+          </a>
         }
       </div>
-    </header>
+      <fa-page-state [task]="feedbacks" (retry)="loadFeedbacks()" />
+      @if (feedbacks.value(); as list) {
+        @if (list.length > 0) {
+          <fa-feedback-list [feedbacks]="list" hidesCase (changed)="loadFeedbacks()" />
+        } @else {
+          <p class="muted">Aucune information reçue pour l'instant.</p>
+        }
+      }
+    </section>
 
     <div class="columns">
       <section class="card">
@@ -113,95 +152,35 @@
         <section class="card">
           <h2>Historique</h2>
           <ol class="history">
-            @for (version of item.versions; track version.number) {
-              @if (version.ended_at) {
-                <li>
-                  <strong>Avis n° {{ version.number }} repris</strong>
-                  <small>
-                    {{ version.ended_at | date: "d MMMM y 'à' HH:mm" }}
-                    @if (version.ended_by) {
-                      · {{ version.ended_by }}
-                    }
-                  </small>
-                </li>
-              }
-              @if (version.publication; as publication) {
-                @if (publication.withdrawn_at) {
-                  <li>
-                    <strong>Avis n° {{ version.number }} retiré</strong>
-                    <small>
-                      {{ publication.withdrawn_at | date: "d MMMM y 'à' HH:mm" }}
-                      @if (publication.withdrawn_by) {
-                        · {{ publication.withdrawn_by }}
-                      }
-                    </small>
-                    <p>
-                      {{ withdrawalReasons[publication.reason!]
-                      }}{{ publication.comment ? ' : ' + publication.comment : '' }}
-                    </p>
-                  </li>
-                }
-                <li>
-                  <strong>Avis n° {{ version.number }} publié</strong>
-                  <small>
-                    {{ publication.published_at | date: "d MMMM y 'à' HH:mm" }}
-                    @if (publication.published_by) {
-                      · {{ publication.published_by }}
-                    }
-                  </small>
-                </li>
-              }
-              @if (version.decision; as decision) {
-                <li>
-                  <strong>
-                    Avis n° {{ version.number }}
-                    {{ decision.reason ? 'à corriger' : 'approuvé' }}
-                  </strong>
-                  <small>
-                    {{ decision.decided_at | date: "d MMMM y 'à' HH:mm" }}
-                    @if (decision.decided_by) {
-                      · {{ decision.decided_by }}
-                    }
-                  </small>
-                  @if (decision.is_self_approved) {
-                    <small>Validé par la personne qui l'a envoyé</small>
-                  }
-                  @if (decision.reason; as reason) {
-                    <p>
-                      {{ reasons[reason] }}{{ decision.comment ? ' : ' + decision.comment : '' }}
-                    </p>
-                  }
-                </li>
-              }
+            @for (entry of history(); track $index) {
               <li>
-                <strong>Avis n° {{ version.number }} envoyé pour validation</strong>
+                <strong>{{ entry.title }}</strong>
                 <small>
-                  {{ version.submitted_at | date: "d MMMM y 'à' HH:mm" }}
-                  @if (version.submitted_by) {
-                    · {{ version.submitted_by }}
+                  {{ entry.at | date: "d MMMM y 'à' HH:mm" }}
+                  @if (entry.by) {
+                    · {{ entry.by }}
                   }
                 </small>
-                <details>
-                  <summary>Voir le texte envoyé</summary>
-                  <div class="inset">
-                    <strong>{{ version.content.title }}</strong>
-                    <p>{{ version.content.body }}</p>
-                    @if (version.is_text_adjusted) {
-                      <small>Texte ajusté à la main</small>
-                    }
-                  </div>
-                </details>
+                @if (entry.hint) {
+                  <small>{{ entry.hint }}</small>
+                }
+                @if (entry.text) {
+                  <p>{{ entry.text }}</p>
+                }
+                @if (entry.sent; as version) {
+                  <details>
+                    <summary>Voir le texte envoyé</summary>
+                    <div class="inset">
+                      <strong>{{ version.content.title }}</strong>
+                      <p>{{ version.content.body }}</p>
+                      @if (version.is_text_adjusted) {
+                        <small>Texte ajusté à la main</small>
+                      }
+                    </div>
+                  </details>
+                }
               </li>
             }
-            <li>
-              <strong>Dossier ouvert</strong>
-              <small>
-                {{ item.created_at | date: "d MMMM y 'à' HH:mm" }}
-                @if (item.created_by) {
-                  · {{ item.created_by }}
-                }
-              </small>
-            </li>
           </ol>
         </section>
       </div>

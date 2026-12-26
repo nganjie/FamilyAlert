@@ -28,6 +28,7 @@ describe('Cadre des espaces connectés', () => {
       to_approve: list(toApprove),
       to_correct: list(toCorrect),
       to_publish: list(0),
+      feedback: { total: 0, feedbacks: [] },
     });
     TestBed.configureTestingModule({
       imports: [WorkspaceModule],
@@ -60,8 +61,8 @@ describe('Cadre des espaces connectés', () => {
 
   it('ne montre une entrée non autorisée ni dans le menu ni dans la barre, sans case vide', async () => {
     await open(['read_cases']);
-    expect(texts(side())).toEqual(['Accueil', 'Dossiers']);
-    expect(texts(bar())).toEqual(['Accueil', 'Dossiers', 'Menu']);
+    expect(texts(side())).toEqual(['Accueil', 'Dossiers', 'Appels']);
+    expect(texts(bar())).toEqual(['Accueil', 'Dossiers', 'Appels', 'Menu']);
   });
 
   it('compte ce qui attend la personne, et seulement si elle voit les dossiers', async () => {

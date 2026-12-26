@@ -47,3 +47,9 @@ ul.links {
     min-width: 0;
   }
 }
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(8);
+}

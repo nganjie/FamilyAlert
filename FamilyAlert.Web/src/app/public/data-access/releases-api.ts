@@ -39,6 +39,16 @@ export interface ReleasePageData {
   contact: PublicContact | null;
 }
 
+export interface PublicFeedback {
+  relationship: string;
+  message: string;
+  name: string;
+  phone: string;
+  consent: boolean;
+  /** Champ piège. */
+  website: string;
+}
+
 export interface PublicEstablishment {
   id: string;
   name: string;
@@ -63,5 +73,10 @@ export class ReleasesApi {
 
   get(code: string): Promise<ReleasePageData> {
     return this.api.get(`/public/releases/${encodeURIComponent(code)}`);
+  }
+
+  /** « J'ai une information ». */
+  inform(code: string, body: PublicFeedback): Promise<void> {
+    return this.api.post(`/public/releases/${encodeURIComponent(code)}/feedback`, body);
   }
 }

@@ -8,7 +8,11 @@ using Microsoft.EntityFrameworkCore;
 namespace FamilyAlert.Api.Services;
 
 public sealed class CaseService(
-    IRepository repository, ICurrentUserService currentUser, INotificationService notifications, TimeProvider clock)
+    IRepository repository,
+    ICurrentUserService currentUser,
+    IFeedbackService feedbacks,
+    INotificationService notifications,
+    TimeProvider clock)
     : BaseRepository(repository), ICaseService
 {
     /// <summary>Essais pour obtenir un numéro quand plusieurs dossiers s'ouvrent au même instant.</summary>
@@ -20,6 +24,7 @@ public sealed class CaseService(
         ArgumentNullException.ThrowIfNull(filter);
         var page = await Repository.Query<Case>()
             .Search(filter.Q)
+            .InStage(filter.Stage, filter.Q)
             .InStatus(filter.Status)
             .InWorkOrder(filter.Status)
             .Select(CaseExtensions.ToListItem)
@@ -38,7 +43,8 @@ public sealed class CaseService(
         return ApiResponse<ToDoDto>.Ok(new ToDoDto(
             await ListToDoAsync(Permission.ApproveReleases, toApprove, ct),
             await ListToDoAsync(Permission.EditCases, Repository.Query<Case>().InStatus(ReleaseStatus.NeedsCorrection), ct),
-            await ListToDoAsync(Permission.PublishReleases, Repository.Query<Case>().InStatus(ReleaseStatus.Approved), ct)));
+            await ListToDoAsync(Permission.PublishReleases, Repository.Query<Case>().InStatus(ReleaseStatus.Approved), ct),
+            await feedbacks.ListToDoAsync(ToDoCount, ct)));
     }
 
     public async Task<ApiResponse<IReadOnlyList<CaseSheetTypeDto>>> ListTypesAsync(CancellationToken ct)
@@ -99,6 +105,11 @@ public sealed class CaseService(
             return Fail(CaseErrorCodes.NotFound);
         }
 
+        if (edited.Stage != CaseStage.Active)
+        {
+            return Fail(CaseErrorCodes.NotActive);
+        }
+
         if (await IsLockedAsync(edited, ct))
         {
             return Fail(CaseErrorCodes.Locked);
@@ -134,6 +145,11 @@ public sealed class CaseService(
         if (await ReadAsync(id, ct) is not { } detail)
         {
             return Fail(CaseErrorCodes.NotFound);
+        }
+
+        if (detail.Stage != CaseStage.Active)
+        {
+            return Fail(CaseErrorCodes.NotActive);
         }
 
         if (detail.Status is ReleaseStatus.PendingApproval or ReleaseStatus.Approved)
@@ -177,9 +193,10 @@ public sealed class CaseService(
 
     public async Task<ApiResponse<CaseDetailDto>> RecallAsync(Guid id, CancellationToken ct)
     {
-        if (!await Repository.Query<Case>().AnyAsync(c => c.Id == id, ct))
+        var stage = await Repository.Query<Case>().Where(c => c.Id == id).Select(c => (CaseStage?)c.Stage).SingleOrDefaultAsync(ct);
+        if (stage != CaseStage.Active)
         {
-            return Fail(CaseErrorCodes.NotFound);
+            return Fail(stage is null ? CaseErrorCodes.NotFound : CaseErrorCodes.NotActive);
         }
 
         if (await Repository.Track<ReleaseVersion>()
@@ -337,7 +354,10 @@ public sealed class CaseService(
             .Where(e => e.Id == currentUser.EstablishmentId)
             .Select(e => new { e.Name, e.City, e.Phone, e.AllowsSelfApproval })
             .SingleAsync(ct);
-        var authorIds = releases.SelectMany(v => new[] { v.CreatedBy, v.UpdatedBy, v.DecidedBy, v.PublishedBy, v.WithdrawnBy }).Append(sheet.CreatedBy).Distinct().ToList();
+        var events = await Repository.Query<CaseEvent>().Where(e => e.CaseId == id).OrderByDescending(e => e.CreatedAt).ToListAsync(ct);
+        var authorIds = releases.SelectMany(v => new[] { v.CreatedBy, v.UpdatedBy, v.DecidedBy, v.PublishedBy, v.WithdrawnBy })
+            .Concat(events.Select(e => e.CreatedBy))
+            .Append(sheet.CreatedBy).Distinct().ToList();
         var authors = await Repository.Query<User>().Where(u => authorIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.Name, ct);
 
         var automatic = Compose(sheet.TitleTemplate, sheet.BodyTemplate, PersonValues.From(sheet.Person, sheet.Type.Family).Only(sheet.Type.Fields));
@@ -363,12 +383,21 @@ public sealed class CaseService(
             adjusted is not null,
             adjusted is not null && sheet.AdjustedFrom != CaseReview.Fingerprint(automatic),
             isPending
+                && sheet.Stage == CaseStage.Active
                 && currentUser.Has(Permission.ApproveReleases)
                 && (establishment.AllowsSelfApproval || senderId != currentUser.AccountId),
             hasApprover,
             sheet.PublicCode,
             online?.Number,
             online is not null && online.Fingerprint == CaseReview.Fingerprint(preview),
+            sheet.Stage,
+            sheet.ClosureReasons,
+            events.ConvertAll(e => new CaseEventDto(
+                e.Kind,
+                e.CreatedAt,
+                NameOf(e.CreatedBy, authors),
+                e.ClosureReason,
+                canReadNotes || currentUser.Has(Permission.CloseCases) ? e.Comment : null)),
             releases.ConvertAll(v => ToDto(v, authors, canReadNotes, canReadNotes || currentUser.Has(Permission.WithdrawPublications))),
             sheet.CreatedAt,
             NameOf(sheet.CreatedBy, authors),

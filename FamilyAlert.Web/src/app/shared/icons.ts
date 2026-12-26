@@ -1,4 +1,5 @@
 import {
+  Archive,
   ArrowLeft,
   Ban,
   Building2,
@@ -7,6 +8,8 @@ import {
   ChevronRight,
   CircleAlert,
   CircleCheck,
+  CirclePause,
+  CirclePlay,
   ClipboardCheck,
   ClipboardList,
   Clock,
@@ -47,6 +50,7 @@ import {
 
 /** Icônes Lucide de l'application. Seules celles de cette liste sont téléchargées. */
 export const ICONS = {
+  archive: Archive,
   'arrow-left': ArrowLeft,
   ban: Ban,
   'building-2': Building2,
@@ -55,6 +59,8 @@ export const ICONS = {
   'chevron-right': ChevronRight,
   'circle-alert': CircleAlert,
   'circle-check': CircleCheck,
+  'circle-pause': CirclePause,
+  'circle-play': CirclePlay,
   'clipboard-check': ClipboardCheck,
   'clipboard-list': ClipboardList,
   clock: Clock,

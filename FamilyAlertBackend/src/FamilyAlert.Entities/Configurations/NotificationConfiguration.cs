@@ -18,6 +18,7 @@ public sealed class NotificationConfiguration : IEntityTypeConfiguration<Notific
         builder.HasOne(n => n.Recipient).WithMany().HasForeignKey(n => n.RecipientId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(n => n.Case).WithMany().HasForeignKey(n => n.CaseId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(n => n.Release).WithMany().HasForeignKey(n => n.ReleaseId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(n => n.Feedback).WithMany().HasForeignKey(n => n.FeedbackId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(n => n.NextAttemptAt).HasFilter("state = 'Pending'");
     }
 }

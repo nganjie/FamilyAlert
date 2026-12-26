@@ -108,6 +108,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 | Usage | Limite |
 | --- | --- |
 | Espace public | Versions publiées de dossiers en cours, champs publiés seulement (`PublicReleaseService`, filtre `VisibleToPublic`) |
+| « J'ai une information » | L'avis visible dont on connaît l'adresse, pour trouver son dossier ; le retour est ensuite écrit dans le périmètre de cet établissement (`PublicFeedbackService`) |
 | Superadmin et session | Établissements, comptes et statistiques agrégées, jamais le contenu des dossiers |
 | Tâches de fond | Traitement technique ; un établissement à la fois quand le métier est concerné |
 | Moteur de correspondance | Champs comparés seulement |

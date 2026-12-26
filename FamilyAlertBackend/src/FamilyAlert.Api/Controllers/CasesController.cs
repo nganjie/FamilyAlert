@@ -7,7 +7,12 @@ namespace FamilyAlert.Api.Controllers;
 
 [ApiController]
 [Route("api/cases")]
-public sealed class CasesController(ICaseService cases, IReleaseReviewService reviews, IPublicationService publications) : ControllerBase
+public sealed class CasesController(
+    ICaseService cases,
+    IReleaseReviewService reviews,
+    IPublicationService publications,
+    ICaseStageService stages,
+    IFeedbackService feedbacks) : ControllerBase
 {
     [HttpGet]
     [RequirePermission(Permission.ReadCases)]
@@ -73,4 +78,39 @@ public sealed class CasesController(ICaseService cases, IReleaseReviewService re
     [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Withdraw(Guid id, int number, WithdrawReleaseRequest request, CancellationToken ct)
         => (await publications.WithdrawAsync(id, number, request, ct)).ToResult();
+
+    [HttpPost("{id:guid}/close")]
+    [RequirePermission(Permission.CloseCases)]
+    [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Close(Guid id, CloseCaseRequest request, CancellationToken ct)
+        => (await stages.CloseAsync(id, request, ct)).ToResult();
+
+    [HttpPost("{id:guid}/reopen")]
+    [RequirePermission(Permission.CloseCases)]
+    [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Reopen(Guid id, CancellationToken ct)
+        => (await stages.ReopenAsync(id, ct)).ToResult();
+
+    [HttpPost("{id:guid}/suspend")]
+    [RequirePermission(Permission.CloseCases)]
+    [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Suspend(Guid id, SuspendCaseRequest request, CancellationToken ct)
+        => (await stages.SuspendAsync(id, request, ct)).ToResult();
+
+    [HttpPost("{id:guid}/resume")]
+    [RequirePermission(Permission.CloseCases)]
+    [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Resume(Guid id, CancellationToken ct)
+        => (await stages.ResumeAsync(id, ct)).ToResult();
+
+    [HttpGet("{id:guid}/feedbacks")]
+    [RequirePermission(Permission.ReadCases)]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<FeedbackDto>>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ListFeedbacks(Guid id, CancellationToken ct) => (await feedbacks.ListAsync(id, ct)).ToResult();
+
+    [HttpPost("{id:guid}/feedbacks")]
+    [RequirePermission(Permission.RecordFeedback)]
+    [ProducesResponseType<ApiResponse<FeedbackDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> RecordFeedback(Guid id, RecordFeedbackRequest request, CancellationToken ct)
+        => (await feedbacks.RecordAsync(id, request, ct)).ToResult();
 }

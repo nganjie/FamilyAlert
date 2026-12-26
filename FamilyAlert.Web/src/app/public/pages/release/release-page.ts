@@ -32,6 +32,8 @@ export class ReleasePage {
   private readonly toast = inject(ToastService);
 
   protected readonly tones = SITUATION_TONES;
+  /** Fenêtre de partage du téléphone, si le navigateur en a une. */
+  protected readonly canShare = 'share' in navigator;
   protected readonly loading = new Task<ReleasePageData>();
   protected readonly isUnknown = signal(false);
   private readonly code = signal('');
@@ -85,13 +87,7 @@ export class ReleasePage {
     });
   }
 
-  protected async share(target: HTMLElement): Promise<void> {
-    if (!('share' in navigator)) {
-      target.scrollIntoView({ block: 'center' });
-      target.focus({ preventScroll: true });
-      return;
-    }
-
+  protected async share(): Promise<void> {
     try {
       await navigator.share({ title: this.release()!.content.title, url: this.url() });
     } catch {

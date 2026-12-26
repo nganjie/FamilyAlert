@@ -18,11 +18,18 @@ const LATEST_COUNT = 5;
           <h1>Bonjour {{ auth.me()?.name }}</h1>
           <p>{{ auth.me()?.establishment_name }}</p>
         </div>
-        @if (auth.can('edit_cases')) {
-          <a class="btn" routerLink="/espace/dossiers/nouveau">
-            <svg faIcon="plus"></svg>Nouveau cas
-          </a>
-        }
+        <div class="shortcuts">
+          @if (auth.can('edit_cases')) {
+            <a class="btn" routerLink="/espace/dossiers/nouveau">
+              <svg faIcon="plus"></svg>Nouveau cas
+            </a>
+          }
+          @if (auth.can('record_feedback')) {
+            <a class="btn btn-secondary" routerLink="/espace/appels/nouveau">
+              <svg faIcon="phone"></svg>Nouvel appel
+            </a>
+          }
+        </div>
       </div>
       @for (list of toDo(); track list.title) {
         <section class="card">
@@ -39,6 +46,25 @@ const LATEST_COUNT = 5;
           @if (list.total > list.cases.length) {
             <p class="muted">
               Et {{ list.total - list.cases.length }} de plus, dans la liste des dossiers.
+            </p>
+          }
+        </section>
+      }
+      @if (calls(); as list) {
+        <section class="card">
+          <div class="to-do">
+            <span class="icon-tile" data-tone="coral"><svg faIcon="phone"></svg></span>
+            <div>
+              <h2>Appels à traiter</h2>
+              <p class="muted">Le plus ancien en premier</p>
+            </div>
+          </div>
+          <fa-feedback-list [feedbacks]="list.feedbacks" />
+          @if (list.total > list.feedbacks.length) {
+            <p>
+              <a class="with-icon" routerLink="/espace/appels">
+                Voir les {{ list.total }} appels à traiter
+              </a>
             </p>
           }
         </section>
@@ -117,6 +143,10 @@ export class WorkspaceHomePage {
         ].filter((list) => list.total > 0)
       : [];
   });
+  protected readonly calls = computed(() => {
+    const list = this.toDoService.loading.value()?.feedback;
+    return list && list.total > 0 ? list : null;
+  });
   protected readonly links = computed(() => [
     ...(this.auth.can('administer')
       ? [
@@ -167,6 +197,6 @@ export class WorkspaceHomePage {
   }
 
   protected load(): Promise<boolean> {
-    return this.latest.run(async () => (await this.api.search('', '', 0, LATEST_COUNT)).data);
+    return this.latest.run(async () => (await this.api.search({ limit: LATEST_COUNT })).data);
   }
 }

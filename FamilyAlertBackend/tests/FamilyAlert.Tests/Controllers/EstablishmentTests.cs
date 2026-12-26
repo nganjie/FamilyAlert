@@ -163,7 +163,8 @@ public sealed class EstablishmentTests(TestDatabaseFixture database) : IClassFix
             Region.West, "Autre ville", "699999999", "contact@exemple.test", true, before.GetProperty("version").GetUInt32());
 
         (await AccountApi.SendAsync(admin, HttpMethod.Put, "/api/admin/establishment", request)).Status.ShouldBe(HttpStatusCode.OK);
-        (await AccountApi.SendAsync(admin, HttpMethod.Put, "/api/admin/establishment", request)).ErrorCode.ShouldBe("data.concurrent_update");
+        (await AccountApi.SendAsync(admin, HttpMethod.Put, "/api/admin/establishment", request with { City = "Ville d'un autre" }))
+            .ErrorCode.ShouldBe("data.concurrent_update");
 
         var after = await FindAsync(hospital.Id);
         (after.City, after.Phone, after.Name, after.AllowsSelfApproval)

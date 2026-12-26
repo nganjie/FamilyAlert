@@ -44,6 +44,27 @@ public enum WithdrawalReason
 
     /// <summary>Exige un commentaire.</summary>
     Other,
+
+    /// <summary>Le dossier a été clôturé. Choisi par le système seulement.</summary>
+    CaseClosed,
+}
+
+/// <summary>État d'un dossier. Ouvert, diffusé ou en vérification se déduisent de l'avis et des retours.</summary>
+public enum CaseStage
+{
+    Active,
+
+    /// <summary>L'avis est masqué, mais garde sa place.</summary>
+    Suspended,
+    Closed,
+}
+
+public enum CaseEventKind
+{
+    Closed,
+    Reopened,
+    Suspended,
+    Resumed,
 }
 
 /// <summary>D'où viennent les informations de la fiche. Jamais publié.</summary>
@@ -151,7 +172,10 @@ public enum CaseProblemKind
 public sealed record CaseProblem(CaseProblemKind Kind, DictionaryField? Field = null);
 
 /// <param name="Q">Nom, surnom ou référence.</param>
-public sealed record CaseFilter(string? Q = null, ReleaseStatus? Status = null, int Offset = 0, int Limit = PageRequest.DefaultLimit)
+/// <param name="Status">État de l'avis, parmi les dossiers actifs.</param>
+/// <param name="Stage">Sans état ni texte cherché, les dossiers clôturés n'apparaissent pas.</param>
+public sealed record CaseFilter(
+    string? Q = null, ReleaseStatus? Status = null, CaseStage? Stage = null, int Offset = 0, int Limit = PageRequest.DefaultLimit)
     : PageRequest(Offset, Limit);
 
 public sealed record CaseListItemDto(
@@ -161,6 +185,8 @@ public sealed record CaseListItemDto(
     CaseFamily Family,
     ReleaseStatus Status,
     bool IsOnline,
+    CaseStage Stage,
+    int PendingFeedbacks,
     string? FullName,
     string? Nickname,
     Sex? Sex,
@@ -168,6 +194,9 @@ public sealed record CaseListItemDto(
     int? AgeTo,
     bool IsAgeEstimated,
     DateTimeOffset UpdatedAt);
+
+/// <param name="Comment">Vide aussi pour qui ne peut ni modifier un dossier, ni valider, ni clôturer.</param>
+public sealed record CaseEventDto(CaseEventKind Kind, DateTimeOffset At, string? By, ClosureReason? Reason, string? Comment);
 
 public sealed record CaseSheetTypeDto(
     Guid Id, string Name, CaseFamily Family, IReadOnlyList<DictionaryField> Fields, IReadOnlyList<DictionaryField> RequiredFields);
@@ -210,6 +239,8 @@ public sealed record ReleaseVersionDto(
 /// <param name="PublicCode">Fin de l'adresse publique ; vide avant la première publication.</param>
 /// <param name="OnlineVersion">Numéro de la version en ligne, qui peut précéder celle en préparation.</param>
 /// <param name="IsUnchanged">L'avis composé par la fiche est exactement celui en ligne : il n'y a rien à envoyer.</param>
+/// <param name="ClosureReasons">Motifs proposés à la clôture, en plus de « autre ».</param>
+/// <param name="Events">Suspensions, clôtures et leurs suites, de la plus récente à la plus ancienne.</param>
 /// <param name="Versions">De la plus récente à la plus ancienne.</param>
 public sealed record CaseDetailDto(
     Guid Id,
@@ -226,6 +257,9 @@ public sealed record CaseDetailDto(
     string? PublicCode,
     int? OnlineVersion,
     bool IsUnchanged,
+    CaseStage Stage,
+    IReadOnlyList<ClosureReason> ClosureReasons,
+    IReadOnlyList<CaseEventDto> Events,
     IReadOnlyList<ReleaseVersionDto> Versions,
     DateTimeOffset CreatedAt,
     string? CreatedBy,
@@ -249,8 +283,12 @@ public sealed record ReturnReleaseRequest(CorrectionReason Reason, [StringLength
 
 public sealed record WithdrawReleaseRequest(WithdrawalReason Reason, [StringLength(CaseLimits.Comment)] string? Comment = null);
 
+public sealed record CloseCaseRequest(ClosureReason Reason, [StringLength(CaseLimits.Comment)] string? Comment = null);
+
+public sealed record SuspendCaseRequest([StringLength(CaseLimits.Comment)] string? Comment = null);
+
 /// <param name="Cases">Les premiers, à traiter dans l'ordre.</param>
 public sealed record ToDoListDto(int Total, IReadOnlyList<CaseListItemDto> Cases);
 
 /// <summary>Ce qui attend la personne connectée. Une liste est vide si elle n'a pas la permission d'agir.</summary>
-public sealed record ToDoDto(ToDoListDto ToApprove, ToDoListDto ToCorrect, ToDoListDto ToPublish);
+public sealed record ToDoDto(ToDoListDto ToApprove, ToDoListDto ToCorrect, ToDoListDto ToPublish, FeedbackToDoDto Feedback);

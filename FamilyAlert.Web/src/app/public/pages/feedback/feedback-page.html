@@ -1,0 +1,108 @@
+<div class="page narrow">
+  <a class="with-icon back" [routerLink]="['/avis', code]">
+    <svg faIcon="arrow-left"></svg>Retour à l'avis
+  </a>
+  <h1>J'ai une information</h1>
+  <fa-page-state [task]="loading" (retry)="load()" />
+
+  @if (isSent()) {
+    <div class="card">
+      <span class="icon-tile" data-tone="teal"><svg faIcon="circle-check"></svg></span>
+      <div class="stack" role="status">
+        <h2>L'établissement a bien reçu votre information</h2>
+        <p>Il la vérifiera et vous rappellera si c'est utile. Votre message n'est jamais publié.</p>
+      </div>
+      <ng-container [ngTemplateOutlet]="call" />
+    </div>
+  } @else if (release(); as item) {
+    <div class="inset">
+      <div>
+        <strong>{{ item.content.title }}</strong>
+        <small>{{ item.content.establishment_name }} · {{ item.content.reference }}</small>
+      </div>
+    </div>
+    <form class="card" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+      <div class="fields is-double">
+        <fa-field
+          class="is-wide"
+          for="relationship"
+          label="Qui êtes-vous pour cette personne ?"
+          [control]="form.controls.relationship"
+        >
+          <select id="relationship" formControlName="relationship">
+            <option value="">Choisir…</option>
+            @for (option of relationships; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </fa-field>
+        <fa-field
+          class="is-wide"
+          for="message"
+          label="Votre message"
+          hint="Dites comment vous connaissez cette personne. Aucune information médicale."
+          [control]="form.controls.message"
+        >
+          <textarea id="message" formControlName="message" rows="5" maxlength="500"></textarea>
+        </fa-field>
+        <fa-field for="name" label="Votre nom" [control]="form.controls.name">
+          <input id="name" formControlName="name" autocomplete="name" />
+        </fa-field>
+        <fa-field for="phone" label="Votre téléphone" [control]="form.controls.phone">
+          <input id="phone" type="tel" formControlName="phone" autocomplete="tel" />
+        </fa-field>
+      </div>
+
+      <div>
+        <label class="choice">
+          <input type="checkbox" formControlName="consent" />
+          <span>J'accepte que l'établissement me recontacte au sujet de cet avis.</span>
+        </label>
+        @if (form.controls.consent.touched && form.controls.consent.invalid) {
+          <p class="field-error" role="alert">
+            <svg faIcon="circle-alert"></svg>Votre accord est nécessaire pour vous rappeler.
+          </p>
+        }
+      </div>
+
+      <!-- Champ piège : une personne ne le voit pas, un robot le remplit. -->
+      <div class="trap" aria-hidden="true">
+        <label for="website">Ne pas remplir</label>
+        <input id="website" formControlName="website" tabindex="-1" autocomplete="off" />
+      </div>
+
+      @if (sending.error(); as message) {
+        <fa-error [text]="message" />
+      }
+      <button
+        type="submit"
+        class="btn btn-block"
+        [disabled]="sending.running()"
+        [attr.aria-busy]="sending.running()"
+      >
+        <svg faIcon="send"></svg>Envoyer à l'établissement
+      </button>
+      <p class="muted">Seul l'établissement lit votre message et votre numéro.</p>
+    </form>
+    <div class="card urgent"><ng-container [ngTemplateOutlet]="call" /></div>
+  } @else if (loading.value()) {
+    <div class="card">
+      <p>Cet avis n'est plus en cours : le formulaire est fermé.</p>
+      <ng-container [ngTemplateOutlet]="call" />
+    </div>
+  }
+</div>
+
+<ng-template #call>
+  @if (contact(); as place) {
+    <div class="call">
+      <p>
+        {{ release() ? "Si c'est urgent, appelez" : 'Pour toute question, appelez' }}
+        {{ place.establishment_name }}, {{ place.establishment_city }}.
+      </p>
+      <a class="btn btn-secondary" [href]="'tel:' + place.establishment_phone">
+        <svg faIcon="phone"></svg>{{ phone() }}
+      </a>
+    </div>
+  }
+</ng-template>

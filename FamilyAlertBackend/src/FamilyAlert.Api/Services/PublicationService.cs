@@ -32,6 +32,12 @@ public sealed class PublicationService(IRepository repository, ICurrentUserServi
                 : Fail(CaseErrorCodes.AlreadyPublished);
         }
 
+        var published = await Repository.Track<Case>().SingleAsync(c => c.Id == caseId, ct);
+        if (published.Stage != CaseStage.Active)
+        {
+            return Fail(CaseErrorCodes.NotActive);
+        }
+
         if (release.Status != ReleaseStatus.Approved || CaseReview.Fingerprint(release.Content) != release.Fingerprint)
         {
             return Fail(CaseErrorCodes.NotApproved);
@@ -40,14 +46,13 @@ public sealed class PublicationService(IRepository repository, ICurrentUserServi
         var now = clock.GetUtcNow();
         if (releases.Find(v => v.Status == ReleaseStatus.Published) is { } previous)
         {
-            Withdraw(previous, WithdrawalReason.Replaced, comment: null, now);
+            previous.Withdraw(WithdrawalReason.Replaced, comment: null, now, currentUser.AccountId);
         }
 
         release.Status = ReleaseStatus.Published;
         release.PublishedAt = now;
         release.PublishedBy = currentUser.AccountId;
         release.SearchText = SearchText(release.Content);
-        var published = await Repository.Track<Case>().SingleAsync(c => c.Id == caseId, ct);
         published.PublicCode ??= RandomNumberGenerator.GetString(CodeLetters, CodeLength);
 
         // Le jeton de version départage deux publications, ou une publication et une reprise.
@@ -72,7 +77,7 @@ public sealed class PublicationService(IRepository repository, ICurrentUserServi
     {
         ArgumentNullException.ThrowIfNull(request);
         var comment = Text.TrimToNull(request.Comment);
-        if (request.Reason == WithdrawalReason.Replaced)
+        if (request.Reason is WithdrawalReason.Replaced or WithdrawalReason.CaseClosed)
         {
             return Fail(CommonErrorCodes.InvalidRequest);
         }
@@ -95,7 +100,7 @@ public sealed class PublicationService(IRepository repository, ICurrentUserServi
             return isRepeated ? await cases.GetAsync(caseId, ct) : Fail(CaseErrorCodes.NotOnline);
         }
 
-        Withdraw(release, request.Reason, comment, clock.GetUtcNow());
+        release.Withdraw(request.Reason, comment, clock.GetUtcNow(), currentUser.AccountId);
         return await Repository.SaveAsync(ct) == SaveOutcome.Saved ? await cases.GetAsync(caseId, ct) : Fail(CaseErrorCodes.NotOnline);
     }
 
@@ -103,14 +108,4 @@ public sealed class PublicationService(IRepository repository, ICurrentUserServi
 
     private static string SearchText(ReleaseContent content) => TextNormalizer.Simplify(string.Join(
         ' ', content.Title, content.Body, content.Reference, content.EstablishmentName, content.EstablishmentCity));
-
-    private void Withdraw(ReleaseVersion release, WithdrawalReason reason, string? comment, DateTimeOffset at)
-    {
-        release.Status = ReleaseStatus.Withdrawn;
-        release.WithdrawnAt = at;
-        release.WithdrawnBy = currentUser.AccountId;
-        release.WithdrawalReason = reason;
-        release.WithdrawalComment = comment;
-        release.SearchText = null;
-    }
 }

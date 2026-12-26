@@ -1,0 +1,176 @@
+@if (detail().stage === 'active') {
+  @if (isConclusive() && auth.can('close_cases')) {
+    <div class="message" data-tone="teal">
+      <svg faIcon="circle-check"></svg>
+      <p>Une information est concluante. Si les proches sont réunis, clôturez le dossier.</p>
+    </div>
+  }
+} @else if (last(); as event) {
+  <div class="message" [attr.data-tone]="detail().stage === 'suspended' ? 'amber' : 'neutral'">
+    <svg [faIcon]="detail().stage === 'suspended' ? 'circle-pause' : 'archive'"></svg>
+    <div>
+      <p>
+        {{ detail().stage === 'suspended' ? 'Dossier suspendu' : 'Dossier clôturé' }} le
+        {{ event.at | date: "d MMMM y 'à' HH:mm" }}{{ event.by ? ' par ' + event.by : '' }}.
+        @if (detail().stage === 'suspended' && isOnline()) {
+          Le public ne voit plus l'avis.
+        }
+      </p>
+      @if (event.reason; as reason) {
+        <p>{{ labels[reason] }}</p>
+      }
+      @if (event.comment) {
+        <p class="comment">{{ event.comment }}</p>
+      }
+    </div>
+  </div>
+}
+@if (!dialog() && acting.error(); as message) {
+  <fa-error [text]="message" />
+}
+@if (auth.can('close_cases')) {
+  <div class="links">
+    @switch (detail().stage) {
+      @case ('active') {
+        <button
+          type="button"
+          class="btn"
+          [class.btn-ghost]="!isConclusive()"
+          (click)="open('close')"
+        >
+          <svg faIcon="archive"></svg>Clôturer…
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="open('suspend')">
+          <svg faIcon="circle-pause"></svg>Suspendre…
+        </button>
+      }
+      @case ('suspended') {
+        <button type="button" class="btn" (click)="open('resume')">
+          <svg faIcon="circle-play"></svg>Reprendre…
+        </button>
+        <button type="button" class="btn btn-ghost" (click)="open('close')">
+          <svg faIcon="archive"></svg>Clôturer…
+        </button>
+      }
+      @case ('closed') {
+        <button type="button" class="btn btn-secondary" (click)="open('reopen')">
+          <svg faIcon="rotate-ccw"></svg>Rouvrir…
+        </button>
+      }
+    }
+  </div>
+}
+
+@if (dialog() === 'close') {
+  <fa-confirm
+    question="Pourquoi clôturer ce dossier ?"
+    action="Clôturer le dossier"
+    [isBusy]="acting.running()"
+    (confirmed)="close()"
+    (cancelled)="dialog.set(null)"
+  >
+    <form class="stack" [formGroup]="form" (submit)="$event.preventDefault(); close()">
+      @if (isOnline()) {
+        <p class="muted">L'avis quitte aussitôt le site. Le motif reste interne.</p>
+      }
+      @if (pending() > 0) {
+        <div class="message" data-tone="amber">
+          <svg faIcon="triangle-alert"></svg>
+          <p>
+            {{
+              pending() === 1
+                ? 'Une information reçue reste à traiter.'
+                : pending() + ' informations reçues restent à traiter.'
+            }}
+          </p>
+        </div>
+      }
+      <fieldset aria-label="Motif">
+        @for (reason of reasons(); track reason) {
+          <label class="choice">
+            <input type="radio" formControlName="reason" [value]="reason" />
+            <span>{{ labels[reason] }}</span>
+          </label>
+        }
+        @if (missing() === 'reason') {
+          <p class="field-error" role="alert">
+            <svg faIcon="circle-alert"></svg>Choisissez un motif.
+          </p>
+        }
+      </fieldset>
+      <ng-container [ngTemplateOutlet]="comment" />
+    </form>
+  </fa-confirm>
+}
+
+@if (dialog() === 'suspend') {
+  <fa-confirm
+    question="Pourquoi suspendre ce dossier ?"
+    action="Suspendre le dossier"
+    [isBusy]="acting.running()"
+    (confirmed)="suspend()"
+    (cancelled)="dialog.set(null)"
+  >
+    <form class="stack" [formGroup]="form" (submit)="$event.preventDefault(); suspend()">
+      <p class="muted">
+        {{ isOnline() ? "L'avis est masqué jusqu'à la reprise. " : '' }}Le dossier ne change plus.
+        Le motif reste interne.
+      </p>
+      <ng-container [ngTemplateOutlet]="comment" />
+    </form>
+  </fa-confirm>
+}
+
+<ng-template #comment>
+  <div class="field" [formGroup]="form">
+    <label for="stage-comment">
+      Commentaire
+      @if (dialog() === 'close' && form.controls.reason.value !== 'other') {
+        <span class="optional">Facultatif</span>
+      }
+    </label>
+    <textarea id="stage-comment" formControlName="comment" rows="3" maxlength="500"></textarea>
+    @if (missing() === 'comment') {
+      <p class="field-error" role="alert"><svg faIcon="circle-alert"></svg>Expliquez pourquoi.</p>
+    }
+  </div>
+  @if (acting.error(); as message) {
+    <fa-error [text]="message" />
+  }
+</ng-template>
+
+@if (dialog() === 'resume') {
+  <fa-confirm
+    question="Reprendre ce dossier ?"
+    action="Reprendre le dossier"
+    [isBusy]="acting.running()"
+    (confirmed)="resume()"
+    (cancelled)="dialog.set(null)"
+  >
+    <p>
+      {{
+        isOnline()
+          ? "L'avis redevient aussitôt visible par tous, avec le même texte."
+          : 'Le dossier retrouve son état précédent.'
+      }}
+    </p>
+    @if (acting.error(); as message) {
+      <fa-error [text]="message" />
+    }
+  </fa-confirm>
+}
+
+@if (dialog() === 'reopen') {
+  <fa-confirm
+    question="Rouvrir ce dossier ?"
+    action="Rouvrir le dossier"
+    [isBusy]="acting.running()"
+    (confirmed)="reopen()"
+    (cancelled)="dialog.set(null)"
+  >
+    <p>L'avis ne revient pas en ligne seul : il devra être validé et publié de nouveau.</p>
+    @if (acting.error(); as message) {
+      <fa-error [text]="message" />
+    }
+  </fa-confirm>
+}

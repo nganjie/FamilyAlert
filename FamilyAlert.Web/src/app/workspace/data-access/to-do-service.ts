@@ -14,7 +14,9 @@ export class ToDoService {
     return toDo ? toDo.to_approve.total + toDo.to_correct.total + toDo.to_publish.total : 0;
   });
 
-  /** À appeler après chaque action qui change l'état d'un avis. */
+  readonly calls = computed(() => this.loading.value()?.feedback.total ?? 0);
+
+  /** À appeler après chaque action qui change l'état d'un avis ou d'un appel. */
   refresh(): Promise<boolean> {
     return this.loading.run(() => this.api.toDo());
   }

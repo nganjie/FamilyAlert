@@ -41,15 +41,18 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAdministratorGuard, AdministratorGuard>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<ICaseService, CaseService>();
+        services.AddScoped<ICaseStageService, CaseStageService>();
         services.AddScoped<ICaseTypeService, CaseTypeService>();
         services.AddScoped<IEstablishmentProfileService, EstablishmentProfileService>();
         services.AddScoped<IEstablishmentRegistrationService, EstablishmentRegistrationService>();
         services.AddScoped<IEstablishmentReviewService, EstablishmentReviewService>();
+        services.AddScoped<IFeedbackService, FeedbackService>();
         services.AddScoped<IMeService, MeService>();
         services.AddScoped<INotificationSender, NotificationSender>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IPasswordService, PasswordService>();
         services.AddScoped<IPublicationService, PublicationService>();
+        services.AddScoped<IPublicFeedbackService, PublicFeedbackService>();
         services.AddScoped<IPublicReleaseService, PublicReleaseService>();
         services.AddScoped<IReleaseReviewService, ReleaseReviewService>();
         services.AddScoped<IRoleService, RoleService>();

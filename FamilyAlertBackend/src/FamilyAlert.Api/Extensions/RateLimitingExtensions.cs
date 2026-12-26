@@ -11,6 +11,7 @@ public static class RateLimitingExtensions
     public const string Registration = "registration";
     public const string Authentication = "authentication";
     public const string PublicReading = "public_reading";
+    public const string PublicFeedback = "public_feedback";
 
     public static IServiceCollection AddRateLimits(this IServiceCollection services)
     {
@@ -25,6 +26,7 @@ public static class RateLimitingExtensions
             AddPolicy(limiter, Registration, limits.Value.RegistrationsPerHour, TimeSpan.FromHours(1));
             AddPolicy(limiter, Authentication, limits.Value.AuthenticationsPerMinute, TimeSpan.FromMinutes(1));
             AddPolicy(limiter, PublicReading, limits.Value.PublicReadsPerMinute, TimeSpan.FromMinutes(1));
+            AddPolicy(limiter, PublicFeedback, limits.Value.FeedbacksPerHour, TimeSpan.FromHours(1));
         });
         return services;
     }

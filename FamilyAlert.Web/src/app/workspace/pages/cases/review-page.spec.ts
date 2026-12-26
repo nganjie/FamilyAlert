@@ -41,6 +41,9 @@ const PENDING: CaseDetail = {
   public_code: null,
   online_version: null,
   is_unchanged: false,
+  stage: 'active',
+  closure_reasons: ['relatives_found'],
+  events: [],
   versions: [
     {
       number: 3,

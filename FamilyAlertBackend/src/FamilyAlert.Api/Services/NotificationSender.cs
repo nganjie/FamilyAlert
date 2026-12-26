@@ -41,11 +41,13 @@ public sealed class NotificationSender(
         while (batch.Count == BatchSize);
     }
 
-    private static bool IsStillTrue(NotificationSubject subject, ReleaseStatus status) => subject switch
+    private static bool IsStillTrue(NotificationSubject subject, Facts facts) => subject switch
     {
-        NotificationSubject.ReleaseApproved => status == ReleaseStatus.Approved,
-        NotificationSubject.ReleaseReturned => status == ReleaseStatus.NeedsCorrection,
-        _ => status == ReleaseStatus.PendingApproval,
+        NotificationSubject.FeedbackReceived => facts.FeedbackStatus == FeedbackStatus.New,
+        _ when facts.Stage != CaseStage.Active => false,
+        NotificationSubject.ReleaseApproved => facts.Status == ReleaseStatus.Approved,
+        NotificationSubject.ReleaseReturned => facts.Status == ReleaseStatus.NeedsCorrection,
+        _ => facts.Status == ReleaseStatus.PendingApproval,
     };
 
     private async Task<bool> SendAsync(Guid id, CancellationToken ct)
@@ -58,12 +60,14 @@ public sealed class NotificationSender(
                 n.Recipient.Account.DisabledAt == null
                     && n.Establishment.Status == EstablishmentStatus.Active
                     && n.Recipient.Roles.Any(r => r.Role.IsActive && r.Role.Permissions.Contains(Permission.ReadCases)),
-                n.Release.Status,
+                (ReleaseStatus?)n.Release!.Status,
                 n.Release.CorrectionReason,
+                (FeedbackStatus?)n.Feedback!.Status,
+                n.Case.Stage,
                 n.Case.CaseType.Name,
                 n.Case.Reference))
             .SingleAsync(ct);
-        if (!facts.CanReceive || !IsStillTrue(notification.Subject, facts.Status))
+        if (!facts.CanReceive || !IsStillTrue(notification.Subject, facts))
         {
             notification.State = NotificationState.Skipped;
             return await Repository.SaveAsync(ct) == SaveOutcome.Saved;
@@ -97,6 +101,7 @@ public sealed class NotificationSender(
             NotificationSubject.ReleaseApproved => EmailTemplates.ReleaseApproved(facts.Email, facts.CaseType, facts.Reference, link),
             NotificationSubject.ReleaseReturned =>
                 EmailTemplates.ReleaseReturned(facts.Email, facts.CaseType, facts.Reference, link, facts.Reason!.Value),
+            NotificationSubject.FeedbackReceived => EmailTemplates.FeedbackReceived(facts.Email, facts.CaseType, facts.Reference, link),
             _ => EmailTemplates.ReleaseToApprove(
                 facts.Email, facts.CaseType, facts.Reference, $"{link}/valider", notification.Subject == NotificationSubject.ReleaseReminder),
         };
@@ -104,5 +109,13 @@ public sealed class NotificationSender(
 
     private sealed record Due(Guid Id, Guid EstablishmentId);
 
-    private sealed record Facts(string Email, bool CanReceive, ReleaseStatus Status, CorrectionReason? Reason, string CaseType, string Reference);
+    private sealed record Facts(
+        string Email,
+        bool CanReceive,
+        ReleaseStatus? Status,
+        CorrectionReason? Reason,
+        FeedbackStatus? FeedbackStatus,
+        CaseStage Stage,
+        string CaseType,
+        string Reference);
 }

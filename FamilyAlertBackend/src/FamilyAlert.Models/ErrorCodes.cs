@@ -74,9 +74,22 @@ public static class CaseErrorCodes
 
     /// <summary>Le texte à envoyer est celui qui est déjà en ligne.</summary>
     public const string Unchanged = "case.unchanged";
+
+    /// <summary>Le dossier est suspendu ou clôturé.</summary>
+    public const string NotActive = "case.not_active";
+
+    /// <summary>Un autre a déjà clôturé, suspendu ou repris le dossier.</summary>
+    public const string StageChanged = "case.stage_changed";
 }
 
 public static class ReleaseErrorCodes
 {
     public const string NotFound = "release.not_found";
+    public const string NotOnline = "release.not_online";
+}
+
+public static class FeedbackErrorCodes
+{
+    public const string NotFound = "feedback.not_found";
+    public const string ConsentRequired = "feedback.consent_required";
 }
