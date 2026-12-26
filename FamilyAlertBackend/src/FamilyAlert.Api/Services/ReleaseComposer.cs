@@ -15,15 +15,25 @@ public static partial class ReleaseComposer
     /// <summary>Marque la place d'un passage retiré. PostgreSQL refuse ce caractère : aucune saisie ne peut le contenir.</summary>
     private const char Removed = '\0';
 
+    /// <summary>Remplace, dans un brouillon, une information attendue et pas encore saisie.</summary>
+    private const string Missing = "…";
+
     /// <summary>À appeler sur un modèle sans <see cref="TemplateProblemKind.UnbalancedBrackets"/>.</summary>
-    public static string Compose(string template, PersonValues person)
+    public static string Compose(string template, PersonValues person) => Compose(template, person, string.Empty);
+
+    /// <summary>Comme <see cref="Compose(string, PersonValues)"/>, pour une fiche en cours de saisie : les trous restent visibles.</summary>
+    public static string ComposeDraft(string template, PersonValues person) => Compose(template, person, Missing);
+
+    public static bool ContainsPhoneNumber(string text) => PhoneNumber().IsMatch(text);
+
+    private static string Compose(string template, PersonValues person, string missing)
     {
         ArgumentNullException.ThrowIfNull(template);
         ArgumentNullException.ThrowIfNull(person);
         var text = string.Empty;
         foreach (var part in Parse(template))
         {
-            var (next, isComplete) = Append(text, part.Text, person);
+            var (next, isComplete) = Append(text, part.Text, person, missing);
             text = part.IsOptional && !isComplete ? text + Removed : next;
         }
 
@@ -124,7 +134,7 @@ public static partial class ReleaseComposer
         => PartPattern().Matches(template.ReplaceLineEndings("\n"))
             .Select(m => m.Value.StartsWith('[') ? (m.Value[1..^1], true) : (m.Value, false));
 
-    private static (string Text, bool IsComplete) Append(string text, string part, PersonValues person)
+    private static (string Text, bool IsComplete) Append(string text, string part, PersonValues person, string missing)
     {
         var position = 0;
         var isComplete = true;
@@ -135,7 +145,7 @@ public static partial class ReleaseComposer
             var token = ReleaseTokens.Find(match.Groups[1].Value);
             var value = token is null ? match.Value : token.Read(person);
             isComplete &= value is not null && (value.Length > 0 || token!.IsAlwaysPresent);
-            text = Join(text, value ?? string.Empty);
+            text = Join(text, value ?? missing);
         }
 
         return (text + part[position..], isComplete);

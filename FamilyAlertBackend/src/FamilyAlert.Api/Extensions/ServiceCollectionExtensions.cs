@@ -40,6 +40,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAccountTokenService, AccountTokenService>();
         services.AddScoped<IAdministratorGuard, AdministratorGuard>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ICaseService, CaseService>();
         services.AddScoped<ICaseTypeService, CaseTypeService>();
         services.AddScoped<IEstablishmentProfileService, EstablishmentProfileService>();
         services.AddScoped<IEstablishmentRegistrationService, EstablishmentRegistrationService>();
@@ -110,7 +111,7 @@ public static class ServiceCollectionExtensions
 
     private static void AddWebApi(this IServiceCollection services, IHostEnvironment environment)
     {
-        services.AddControllers()
+        services.AddControllers(o => o.ModelBinderProviders.Insert(0, new EnumQueryBinderProvider()))
             .AddJsonOptions(o =>
             {
                 JsonDefaults.Apply(o.JsonSerializerOptions);

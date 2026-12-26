@@ -23,6 +23,10 @@ public static class ApiResults
         [UserErrorCodes.CannotDisableSelf] = StatusCodes.Status409Conflict,
         [RoleErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [RoleErrorCodes.NameTaken] = StatusCodes.Status409Conflict,
+        [CaseErrorCodes.NotFound] = StatusCodes.Status404NotFound,
+        [CaseErrorCodes.Locked] = StatusCodes.Status409Conflict,
+        [CaseErrorCodes.TypeLocked] = StatusCodes.Status409Conflict,
+        [CaseErrorCodes.NotPending] = StatusCodes.Status409Conflict,
         [CaseTypeErrorCodes.NotFound] = StatusCodes.Status404NotFound,
         [CaseTypeErrorCodes.NameTaken] = StatusCodes.Status409Conflict,
     };

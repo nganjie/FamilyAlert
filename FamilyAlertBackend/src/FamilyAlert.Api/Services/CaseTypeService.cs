@@ -78,7 +78,7 @@ public sealed class CaseTypeService(IRepository repository, ICurrentUserService 
             return ApiResponse<ReleasePreviewDto>.Ok(new ReleasePreviewDto(null, null, problems));
         }
 
-        var person = PersonValues.Example(request.Family, DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
+        var person = PersonValues.Example(request.Family, CameroonTime.Today(clock));
         return ApiResponse<ReleasePreviewDto>.Ok(new ReleasePreviewDto(
             Compose(request, person.Only(request.Fields)), Compose(request, person.Only(request.RequiredFields)), problems));
     }

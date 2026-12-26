@@ -35,6 +35,27 @@ public sealed record PersonValues(CaseFamily Family)
 
     public string? DescriptiveSigns { get; init; }
 
+    public static PersonValues From(PersonInfoDto person, CaseFamily family)
+    {
+        ArgumentNullException.ThrowIfNull(person);
+        return new PersonValues(family)
+        {
+            FullName = person.FullName,
+            Nickname = person.Nickname,
+            Sex = person.Sex,
+            Age = person.AgeFrom is { } from ? new PersonAge(from, person.AgeTo, person.IsAgeEstimated) : null,
+            BirthDate = person.BirthDate,
+            Origin = person.Origin,
+            AdmissionDate = person.AdmissionDate,
+            CareEndDate = person.CareEndDate,
+            DeathOrDepositDate = person.DeathOrDepositDate,
+            IsDeposit = person.IsDeposit,
+            DispositionDeadline = person.DispositionDeadline,
+            Circumstance = person.Circumstance,
+            DescriptiveSigns = person.DescriptiveSigns,
+        };
+    }
+
     /// <summary>La même fiche, avec ces seuls champs.</summary>
     public PersonValues Only(IReadOnlyCollection<DictionaryField> fields)
     {
