@@ -22,7 +22,7 @@
         <svg [faIcon]="item.icon"></svg>
         {{ item.label }}
         @if (item.count) {
-          <span class="count">{{ item.count }}<span class="visually-hidden"> à faire</span></span>
+          <span class="count">{{ item.count }}<span class="sr-only"> à faire</span></span>
         }
       </a>
     }
@@ -73,7 +73,7 @@
       <svg [faIcon]="item.icon"></svg>
       <span>{{ item.label }}</span>
       @if (item.count) {
-        <span class="count">{{ item.count }}<span class="visually-hidden"> à faire</span></span>
+        <span class="count">{{ item.count }}<span class="sr-only"> à faire</span></span>
       }
     </a>
   }

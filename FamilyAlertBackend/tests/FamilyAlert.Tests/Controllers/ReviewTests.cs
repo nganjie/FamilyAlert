@@ -87,6 +87,23 @@ public sealed class ReviewTests(TestDatabaseFixture database) : IClassFixture<Te
     }
 
     [Fact]
+    public async Task Return_HidesTheCommentFromSomeoneWhoOnlyReads()
+    {
+        var team = await TeamAsync();
+        await using var context = database.CreateContext(team.Hospital.Id, api.Factory.Clock);
+        var reading = new Role { Name = "Simple lecture", Permissions = Permissions.Normalize([Permission.ReadCases]) };
+        context.Add(reading);
+        await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        var reader = await api.SignedInAsync(await api.AddMemberAsync(team.Hospital.Id, reading.Id));
+        var pending = await team.SubmitNewAsync();
+        await ReviewTeam.ReturnAsync(team.FirstClient, pending.Id, CorrectionReason.Wording, "Remarque interne");
+
+        var decision = (await ReviewTeam.GetAsync(reader, pending.Id)).Versions[0].Decision!;
+        (decision.Reason, decision.Comment).ShouldBe((CorrectionReason.Wording, null));
+        (await ReviewTeam.GetAsync(team.EditorClient, pending.Id)).Versions[0].Decision!.Comment.ShouldBe("Remarque interne");
+    }
+
+    [Fact]
     public async Task FirstDecisionWins_EvenAtTheSameTime()
     {
         var team = await TeamAsync();

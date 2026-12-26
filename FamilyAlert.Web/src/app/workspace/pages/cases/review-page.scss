@@ -16,6 +16,13 @@ dt small {
 .bottom-action {
   display: grid;
   gap: ds.space(8);
+
+  @include ds.up('lg') {
+    position: sticky;
+    bottom: ds.space(16);
+    padding: ds.space(16) ds.space(24);
+    @include ds.card;
+  }
 }
 
 .buttons {
