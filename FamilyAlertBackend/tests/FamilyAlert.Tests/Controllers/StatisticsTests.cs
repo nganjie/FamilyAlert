@@ -158,6 +158,9 @@ public sealed class StatisticsTests(TestDatabaseFixture database) : IClassFixtur
     {
         var superAdmin = await api.SignedInAsync(await api.AddSuperAdminAsync());
         var before = await PlatformAsync(superAdmin);
+
+        // Une vraie horloge avance entre deux lectures de la même requête.
+        api.Factory.Clock.AutoAdvanceAmount = TimeSpan.FromMilliseconds(1);
         var team = await TeamAsync();
         var online = await team.PublishNewAsync();
         await CountAsync(online.PublicCode!);

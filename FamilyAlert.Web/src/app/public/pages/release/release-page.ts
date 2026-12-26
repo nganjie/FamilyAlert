@@ -14,7 +14,13 @@ import { readablePhone } from '../../../shared/components/notice';
 import { releaseUrl } from '../../../shared/release-url';
 import { ToastService } from '../../../shared/toast-service';
 import { PageTags } from '../../data-access/page-tags';
-import { ReleasePageData, ReleasesApi, SITUATION_TONES } from '../../data-access/releases-api';
+import { AudienceCounter } from '../../data-access/audience-counter';
+import {
+  CountKind,
+  ReleasePageData,
+  ReleasesApi,
+  SITUATION_TONES,
+} from '../../data-access/releases-api';
 
 const DESCRIPTION_LENGTH = 160;
 
@@ -28,6 +34,7 @@ const DESCRIPTION_LENGTH = 160;
 })
 export class ReleasePage {
   private readonly api = inject(ReleasesApi);
+  private readonly counter = inject(AudienceCounter);
   private readonly tags = inject(PageTags);
   private readonly toast = inject(ToastService);
 
@@ -75,6 +82,10 @@ export class ReleasePage {
       try {
         const page = await this.api.get(code);
         this.describe(page);
+        if (page.release) {
+          this.counter.view(code);
+        }
+
         return page;
       } catch (error) {
         if (ApiError.from(error).code === 'release.not_found') {
@@ -90,6 +101,7 @@ export class ReleasePage {
   protected async share(): Promise<void> {
     try {
       await navigator.share({ title: this.release()!.content.title, url: this.url() });
+      this.count('other_share');
     } catch {
       // La personne a fermé la fenêtre de partage.
     }
@@ -98,6 +110,11 @@ export class ReleasePage {
   protected async copy(): Promise<void> {
     await navigator.clipboard.writeText(this.url());
     this.toast.show('Lien copié.');
+    this.count('link_copy');
+  }
+
+  protected count(kind: CountKind): void {
+    this.counter.add(this.code(), kind);
   }
 
   private describe({ release }: ReleasePageData): void {

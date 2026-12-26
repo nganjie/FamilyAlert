@@ -80,6 +80,7 @@
               [href]="links().whatsapp"
               target="_blank"
               rel="noopener noreferrer"
+              (click)="count('whatsapp_share')"
             >
               <svg faIcon="message-circle"></svg>WhatsApp
             </a>
@@ -88,6 +89,7 @@
               [href]="links().facebook"
               target="_blank"
               rel="noopener noreferrer"
+              (click)="count('facebook_share')"
             >
               <svg faIcon="share-2"></svg>Facebook
             </a>

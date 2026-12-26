@@ -48,6 +48,8 @@ export interface EstablishmentContacts {
   phone: string;
   email: string;
   allows_self_approval: boolean;
+  /** Jours sans retour ni action avant de signaler un avis en ligne. */
+  quiet_days: number;
 }
 
 export interface EstablishmentProfileDto extends EstablishmentContacts {

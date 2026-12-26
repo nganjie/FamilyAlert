@@ -28,11 +28,18 @@ export interface MediaChoice {
   is_served: boolean;
 }
 
+export interface Audience {
+  views: number;
+  shares: number;
+}
+
 export interface CaseChannels {
   /** De la plus récente à la plus ancienne. */
   publications: ChannelPublication[];
   /** Vide pour qui ne peut pas publier. */
   media: MediaChoice[];
+  /** Page publique, depuis la première publication. */
+  audience: Audience;
 }
 
 export interface MediaContact {

@@ -119,6 +119,9 @@ public sealed class JournalService(IRepository repository) : BaseRepository(repo
             .Concat(Repository.Query<Role>().Where(r => ids.Contains(r.Id)).Select(r => new { r.Id, r.Name }))
             .Concat(Repository.Query<CaseType>().Where(t => ids.Contains(t.Id)).Select(t => new { t.Id, t.Name }))
             .Concat(Repository.Query<MediaContact>().Where(m => ids.Contains(m.Id)).Select(m => new { m.Id, m.Name }))
+            .Concat(Repository.Query<Publication>()
+                .Where(p => p.MediaName != null && ids.Contains(p.Id))
+                .Select(p => new { p.Id, Name = p.MediaName! }))
             .Concat(Repository.Query<Case>().Where(c => ids.Contains(c.Id)).Select(c => new { c.Id, Name = c.Reference }))
             .ToListAsync(ct);
         return new Names(labels.ToDictionary(l => l.Id, l => l.Name), cases);

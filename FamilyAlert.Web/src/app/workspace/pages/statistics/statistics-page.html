@@ -1,0 +1,127 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Résultats</h1>
+      <p>{{ auth.me()?.establishment_name }}</p>
+    </div>
+    <fieldset class="segmented" aria-label="Période">
+      @for (choice of periods; track choice.value) {
+        <label>
+          <input
+            type="radio"
+            name="period"
+            [checked]="period() === choice.value"
+            (change)="choose(choice.value)"
+          />
+          {{ choice.label }}
+        </label>
+      }
+    </fieldset>
+  </div>
+  <fa-page-state [task]="loading" (retry)="load()" />
+
+  @if (loading.value()?.data; as data) {
+    <ul class="stats">
+      <li class="stat">
+        <strong>{{ data.cases_published | number }}</strong>
+        <span class="icon-tile" data-tone="teal"><svg faIcon="globe"></svg></span>
+        <span>
+          Avis publiés
+          <small>
+            {{ data.cases_opened | number }}
+            {{ data.cases_opened > 1 ? 'dossiers ouverts' : 'dossier ouvert' }}
+          </small>
+        </span>
+      </li>
+      <li class="stat">
+        <strong>{{ data.audience.views | number }}</strong>
+        <span class="icon-tile" data-tone="sky"><svg faIcon="eye"></svg></span>
+        <span>
+          Consultations
+          <small>
+            {{ data.audience.shares | number }}
+            {{ data.audience.shares > 1 ? 'partages' : 'partage' }}
+          </small>
+        </span>
+      </li>
+      <li class="stat">
+        <strong>{{ data.feedback_received | number }}</strong>
+        <span class="icon-tile" data-tone="coral"><svg faIcon="phone"></svg></span>
+        <span>
+          Informations reçues
+          @if (perCase() !== null) {
+            <small>{{ perCase() | number: '1.0-1' }} par avis en ligne</small>
+          }
+        </span>
+      </li>
+      <li class="stat">
+        <strong>{{ closed() | number }}</strong>
+        <span class="icon-tile" data-tone="amber"><svg faIcon="archive"></svg></span>
+        <span>Dossiers clôturés</span>
+      </li>
+    </ul>
+
+    <section class="card">
+      <h2>Consultations des avis</h2>
+      @if (data.audience.views > 0) {
+        <fa-column-chart [points]="points()" unit="Consultations" />
+      } @else {
+        <p class="empty"><svg faIcon="chart-column"></svg>Aucune consultation sur cette période.</p>
+      }
+    </section>
+
+    <div class="columns">
+      <section class="card">
+        <h2>Pourquoi les dossiers ont été clôturés</h2>
+        @if (closures().length > 0) {
+          <fa-bar-list [bars]="closures()" />
+        } @else {
+          <p class="empty"><svg faIcon="archive"></svg>Aucun dossier clôturé sur cette période.</p>
+        }
+      </section>
+      <section class="card">
+        <h2>Avis les plus consultés</h2>
+        @if (top().length > 0) {
+          <fa-bar-list [bars]="top()" />
+        } @else {
+          <p class="empty"><svg faIcon="eye"></svg>Aucun avis consulté sur cette période.</p>
+        }
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Délais et suivi</h2>
+      <dl class="details">
+        <div>
+          <dt>Publier un avis</dt>
+          <dd>
+            {{ duration(data.publication_hours) }}
+            <small>De l'ouverture du dossier à la publication, pour un avis sur deux</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Réponse du validateur</dt>
+          <dd>
+            {{ duration(data.decision_hours) }}
+            <small>De l'envoi à la décision, pour un avis sur deux</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Retours pour correction</dt>
+          <dd>{{ data.returns | number }} sur {{ data.decisions | number }} décisions</dd>
+        </div>
+        <div>
+          <dt>Reçues par le site</dt>
+          <dd>
+            {{ data.feedback_from_form | number }} sur
+            {{ data.feedback_received | number }} informations
+          </dd>
+        </div>
+        <div>
+          <dt>E-mails aux médias en échec</dt>
+          <dd>{{ data.media_failed | number }} sur {{ data.media_sent | number }}</dd>
+        </div>
+      </dl>
+    </section>
+  }
+</div>

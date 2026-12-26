@@ -12,6 +12,7 @@ import { CaseChannels, ChannelPublication } from '../../data-access/channels';
 import { ChannelsApi } from '../../data-access/channels-api';
 import { Feedback } from '../../data-access/feedbacks';
 import { FeedbacksApi } from '../../data-access/feedbacks-api';
+import { ToDoService } from '../../data-access/to-do-service';
 import { WorkspaceModule } from '../../workspace-module';
 import { CasePage } from './case-page';
 
@@ -144,7 +145,8 @@ describe('CasePage', () => {
     detail: CaseDetail,
     permissions = ALL,
     received: Feedback[] = [],
-    channels: CaseChannels = { publications: [], media: [] },
+    channels: Omit<CaseChannels, 'audience'> = { publications: [], media: [] },
+    quiet: { id: string }[] = [],
   ) {
     const api = {
       get: vi.fn().mockResolvedValue(detail),
@@ -158,10 +160,11 @@ describe('CasePage', () => {
       close: vi.fn(),
       suspend: vi.fn(),
       resume: vi.fn(),
-      toDo: vi.fn().mockResolvedValue({}),
+      toDo: vi.fn().mockResolvedValue({ quiet: { total: quiet.length, cases: quiet } }),
+      confirmCurrent: vi.fn().mockResolvedValue(undefined),
     };
     const channelsApi = {
-      get: vi.fn().mockResolvedValue(channels),
+      get: vi.fn().mockResolvedValue({ audience: { views: 3, shares: 1 }, ...channels }),
       confirm: vi.fn(),
       sendToMedia: vi.fn(),
       stopMedia: vi.fn(),
@@ -190,6 +193,7 @@ describe('CasePage', () => {
         },
       ],
     });
+    await TestBed.inject(ToDoService).refresh();
     const fixture = TestBed.createComponent(CasePage);
     const page = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
@@ -203,6 +207,17 @@ describe('CasePage', () => {
       [...page.querySelectorAll('label')].find((l) => l.textContent.trim() === reason)!.click();
     return { api, channelsApi, feedbacks, page, button, click, choose };
   }
+
+  it('propose de confirmer un avis sans nouvelle, puis relit le dossier et la liste', async () => {
+    const { api, page, click } = await open(ONLINE, ALL, [], undefined, [{ id: 'c1' }]);
+    expect(page.textContent).toContain('Aucune nouvelle depuis un moment');
+    expect(page.textContent.replace(/\s+/g, ' ')).toContain('3 consultations, 1 partage');
+    api.toDo.mockResolvedValue({ quiet: { total: 0, cases: [] } });
+    await click("Toujours d'actualité");
+    expect(api.confirmCurrent).toHaveBeenCalledExactlyOnceWith('c1');
+    expect(api.get).toHaveBeenCalledTimes(2);
+    expect(page.textContent).not.toContain('Aucune nouvelle depuis un moment');
+  });
 
   it('publie après confirmation, puis donne le lien public', async () => {
     const { api, page, click } = await open(APPROVED);

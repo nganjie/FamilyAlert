@@ -20,8 +20,7 @@ public sealed class PlatformStatisticsService(IRepository repository, TimeProvid
             .Select(g => new { Status = g.Key, Count = g.Count() })
             .ToDictionaryAsync(g => g.Status, g => g.Count, ct);
         var closed = Repository.QueryAcrossEstablishments<Case>().Where(c => c.Stage == CaseStage.Closed && c.StageChangedAt >= since);
-        var found = Repository.QueryAcrossEstablishments<CaseEvent>()
-            .Where(e => e.Kind == CaseEventKind.Closed && e.ClosureReason == ClosureReason.RelativesFound);
+        var closings = Repository.QueryAcrossEstablishments<CaseEvent>().Where(e => e.Kind == CaseEventKind.Closed);
         var counters = Repository.QueryAcrossEstablishments<PageCounter>().Where(c => c.Day >= range.From);
 
         return ApiResponse<PlatformStatisticsDto>.Ok(new PlatformStatisticsDto(
@@ -32,7 +31,10 @@ public sealed class PlatformStatisticsService(IRepository repository, TimeProvid
             await Repository.QueryAcrossEstablishments<ReleaseVersion>().VisibleToPublic().CountAsync(ct),
             await Repository.QueryAcrossEstablishments<Case>().CountAsync(c => c.Releases.Min(v => v.PublishedAt) >= since, ct),
             await closed.CountAsync(ct),
-            await closed.CountAsync(c => found.Any(e => e.CaseId == c.Id && e.CreatedAt == c.StageChangedAt), ct),
+            await closed.CountAsync(
+                c => closings.Where(e => e.CaseId == c.Id).OrderByDescending(e => e.CreatedAt).Select(e => e.ClosureReason).First()
+                    == ClosureReason.RelativesFound,
+                ct),
             await Repository.QueryAcrossEstablishments<Feedback>().CountAsync(f => f.CreatedAt >= since, ct),
             new AudienceDto(
                 await counters.Where(c => c.Kind == PageCountKind.View).SumAsync(c => c.Count, ct),

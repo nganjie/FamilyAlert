@@ -57,6 +57,22 @@ import { EstablishmentProfileDto } from '../../data-access/models';
               <input id="email" type="email" formControlName="email" />
             </fa-field>
           </div>
+          <fa-field
+            for="quiet-days"
+            label="Avis sans nouvelle"
+            hint="Nombre de jours sans appel ni action avant de vous le signaler, de 2 à 90."
+            [control]="form.controls.quiet_days"
+          >
+            <input
+              id="quiet-days"
+              class="days"
+              type="number"
+              inputmode="numeric"
+              min="2"
+              max="90"
+              formControlName="quiet_days"
+            />
+          </fa-field>
           <label class="choice">
             <input
               type="checkbox"
@@ -88,6 +104,7 @@ import { EstablishmentProfileDto } from '../../data-access/models';
       }
     </section>
   `,
+  styles: '.days { max-width: 8rem; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EstablishmentSettings {
@@ -105,6 +122,7 @@ export class EstablishmentSettings {
     phone: ['', PHONE],
     email: ['', EMAIL],
     allows_self_approval: [false],
+    quiet_days: [7, [Validators.required, Validators.min(2), Validators.max(90)]],
   });
 
   constructor() {

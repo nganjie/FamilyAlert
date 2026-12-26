@@ -12,7 +12,10 @@ export class ToDoService {
   readonly count = computed(() => {
     const toDo = this.loading.value();
     return toDo
-      ? toDo.to_approve.total + toDo.to_correct.total + toDo.to_publish.total + toDo.to_check.total
+      ? [toDo.to_approve, toDo.to_correct, toDo.to_publish, toDo.to_check, toDo.quiet].reduce(
+          (sum, list) => sum + list.total,
+          0,
+        )
       : 0;
   });
 

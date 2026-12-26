@@ -29,6 +29,7 @@ describe('Cadre des espaces connectés', () => {
       to_correct: list(toCorrect),
       to_publish: list(0),
       to_check: list(0),
+      quiet: list(0),
       feedback: { total: 0, feedbacks: [] },
     });
     TestBed.configureTestingModule({
@@ -62,8 +63,8 @@ describe('Cadre des espaces connectés', () => {
 
   it('ne montre une entrée non autorisée ni dans le menu ni dans la barre, sans case vide', async () => {
     await open(['read_cases']);
-    expect(texts(side())).toEqual(['Accueil', 'Dossiers', 'Appels']);
-    expect(texts(bar())).toEqual(['Accueil', 'Dossiers', 'Appels', 'Menu']);
+    expect(texts(side())).toEqual(['Accueil', 'Dossiers', 'Appels', 'Résultats']);
+    expect(texts(bar())).toEqual(['Accueil', 'Dossiers', 'Appels', 'Résultats', 'Menu']);
   });
 
   it('compte ce qui attend la personne, et seulement si elle voit les dossiers', async () => {
@@ -78,7 +79,7 @@ describe('Cadre des espaces connectés', () => {
 
   it("signale l'entrée active dans les deux formats", async () => {
     await open(['administer']);
-    expect(texts(bar())).toEqual(['Accueil', 'Réglages', 'Menu']);
+    expect(texts(bar())).toEqual(['Accueil', 'Résultats', 'Réglages', 'Menu']);
     await TestBed.inject(Router).navigateByUrl('/espace/reglages');
     await fixture.whenStable();
     for (const root of [side(), bar()]) {

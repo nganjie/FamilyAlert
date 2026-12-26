@@ -15,5 +15,6 @@ import { NavItem } from '../../shared/components/space-shell';
 export class SuperAdminShell {
   protected readonly items: NavItem[] = [
     { path: '/superadmin/etablissements', label: 'Établissements', icon: 'building-2' as const },
+    { path: '/superadmin/chiffres', label: 'Chiffres', icon: 'chart-column' as const },
   ];
 }

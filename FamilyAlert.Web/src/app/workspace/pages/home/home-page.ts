@@ -7,7 +7,7 @@ import { ToDoService } from '../../data-access/to-do-service';
 
 const LATEST_COUNT = 5;
 
-/** Ce qui attend la personne, derniers dossiers et accès aux pages. Les chiffres arriveront avec leurs fonctionnalités. */
+/** Ce qui attend la personne, derniers dossiers et accès aux pages. */
 @Component({
   selector: 'fa-workspace-home-page',
   standalone: false,
@@ -148,6 +148,14 @@ export class WorkspaceHomePage {
             tone: 'coral',
             step: undefined,
           },
+          {
+            ...value.quiet,
+            title: 'Sans nouvelle',
+            detail: "En ligne depuis un moment, sans appel ni action. L'avis est-il d'actualité ?",
+            icon: 'clock' as const,
+            tone: 'amber',
+            step: undefined,
+          },
         ].filter((list) => list.total > 0)
       : [];
   });
@@ -156,6 +164,17 @@ export class WorkspaceHomePage {
     return list && list.total > 0 ? list : null;
   });
   protected readonly links = computed(() => [
+    ...(this.auth.can('read_cases') || this.auth.can('administer')
+      ? [
+          {
+            path: '/espace/resultats',
+            label: 'Résultats',
+            detail: 'Avis consultés, appels reçus, dossiers clôturés',
+            icon: 'chart-column' as const,
+            tone: 'teal',
+          },
+        ]
+      : []),
     ...(this.auth.can('administer')
       ? [
           {
@@ -192,6 +211,13 @@ export class WorkspaceHomePage {
             detail: 'Téléphone, e-mail et adresse officiels',
             icon: 'hospital' as const,
             tone: 'coral',
+          },
+          {
+            path: '/espace/reglages/journal',
+            label: 'Journal',
+            detail: 'Qui a fait quoi, et quand',
+            icon: 'history' as const,
+            tone: 'neutral',
           },
         ]
       : []),

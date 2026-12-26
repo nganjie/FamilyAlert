@@ -216,3 +216,40 @@
 fa-space-shell:has(.bottom-action) .bar {
   display: none;
 }
+
+// Chiffres clés : deux par ligne sur mobile, quatre sur le web.
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: ds.space(12);
+
+  small {
+    display: block;
+  }
+
+  .stat {
+    align-content: start;
+  }
+
+  // Sur mobile, l'icône passe au-dessus : un grand nombre a besoin de toute la largeur.
+  @media (max-width: 639px) {
+    .stat {
+      grid-template-columns: minmax(0, 1fr);
+      gap: ds.space(8);
+
+      .icon-tile {
+        grid-row: 1;
+      }
+
+      strong {
+        @include ds.text('title');
+        white-space: nowrap;
+      }
+    }
+  }
+
+  @include ds.up('lg') {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: ds.space(20);
+  }
+}
