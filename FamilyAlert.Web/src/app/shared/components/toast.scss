@@ -1,5 +1,10 @@
 @use 'ds';
 
+// Fixés à l'écran : l'hôte ne prend aucune place dans la grille du cadre.
+:host {
+  position: absolute;
+}
+
 div {
   position: fixed;
   inset: auto ds.space(16) calc(6rem + env(safe-area-inset-bottom));

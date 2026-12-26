@@ -4,6 +4,7 @@
   display: inline-flex;
   gap: ds.space(12);
   align-items: center;
+  min-height: 44px;
   color: var(--fa-ink);
   @include ds.text('heading');
 }
