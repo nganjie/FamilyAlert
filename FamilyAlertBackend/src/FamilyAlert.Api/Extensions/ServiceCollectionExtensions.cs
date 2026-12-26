@@ -40,6 +40,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IAccountTokenService, AccountTokenService>();
         services.AddScoped<IAdministratorGuard, AdministratorGuard>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<ICaseTypeService, CaseTypeService>();
         services.AddScoped<IEstablishmentProfileService, EstablishmentProfileService>();
         services.AddScoped<IEstablishmentRegistrationService, EstablishmentRegistrationService>();
         services.AddScoped<IEstablishmentReviewService, EstablishmentReviewService>();

@@ -266,6 +266,118 @@ namespace FamilyAlert.Entities.Migrations
                     b.ToTable("audit_log", (string)null);
                 });
 
+            modelBuilder.Entity("FamilyAlert.Entities.Data.CaseType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("body");
+
+                    b.Property<string>("CatalogType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("catalog_type")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.PrimitiveCollection<string[]>("ClosureReasons")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("closure_reasons")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("EstablishmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("establishment_id");
+
+                    b.Property<string>("Family")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("family")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.PrimitiveCollection<string[]>("Fields")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("fields")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("normalized_name")
+                        .HasComputedColumnSql("lower(name)", true)
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
+                    b.PrimitiveCollection<string[]>("RequiredFields")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("required_fields")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_case_types");
+
+                    b.HasIndex("EstablishmentId", "CatalogType")
+                        .IsUnique()
+                        .HasDatabaseName("ix_case_types_establishment_id_catalog_type");
+
+                    b.HasIndex("EstablishmentId", "NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("ix_case_types_establishment_id_normalized_name");
+
+                    b.ToTable("case_types", (string)null);
+                });
+
             modelBuilder.Entity("FamilyAlert.Entities.Data.Establishment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -623,6 +735,16 @@ namespace FamilyAlert.Entities.Migrations
                         .HasConstraintName("fk_account_tokens_accounts_account_id");
 
                     b.Navigation("Account");
+                });
+
+            modelBuilder.Entity("FamilyAlert.Entities.Data.CaseType", b =>
+                {
+                    b.HasOne("FamilyAlert.Entities.Data.Establishment", null)
+                        .WithMany()
+                        .HasForeignKey("EstablishmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_case_types_establishment_establishment_id");
                 });
 
             modelBuilder.Entity("FamilyAlert.Entities.Data.Role", b =>
