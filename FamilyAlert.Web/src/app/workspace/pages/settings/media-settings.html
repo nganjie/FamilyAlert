@@ -1,0 +1,127 @@
+<section class="card">
+  <div class="page-header">
+    <div>
+      <h2>Médias</h2>
+      <p>Radios, journaux et sites qui reçoivent vos avis par e-mail</p>
+    </div>
+    @if (loading.value() && editing() !== 'new') {
+      <button type="button" class="btn" (click)="edit('new')">
+        <svg faIcon="plus"></svg>Ajouter un média
+      </button>
+    }
+  </div>
+  <fa-page-state [task]="loading" (retry)="start()" />
+  @if (editing() === 'new') {
+    <ng-container [ngTemplateOutlet]="contactForm" />
+  }
+  @if (loading.value(); as settings) {
+    <ul class="rows list">
+      @for (contact of settings.contacts; track contact.id) {
+        <li>
+          @if (editing() === contact) {
+            <ng-container [ngTemplateOutlet]="contactForm" />
+          } @else {
+            <div class="contact">
+              <span class="icon-tile" data-tone="amber"><svg faIcon="radio"></svg></span>
+              <div>
+                <h3>{{ contact.name }}</h3>
+                <p class="muted">{{ contact.email }}</p>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn btn-secondary" (click)="edit(contact)">
+                  <svg faIcon="pencil"></svg>Modifier<span class="sr-only">
+                    {{ contact.name }}</span
+                  >
+                </button>
+                <button type="button" class="btn btn-ghost is-danger" (click)="askRemove(contact)">
+                  <svg faIcon="trash-2"></svg>Supprimer<span class="sr-only">
+                    {{ contact.name }}</span
+                  >
+                </button>
+              </div>
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="empty"><svg faIcon="radio"></svg>Aucun média pour l'instant.</li>
+      }
+    </ul>
+  }
+</section>
+
+@if (loading.value()) {
+  <form class="card" (submit)="$event.preventDefault(); saveMessage()">
+    <h2>Message d'accompagnement</h2>
+    <fa-field
+      for="media-message"
+      label="Phrase placée avant l'avis"
+      hint="Jamais d'information sur un patient."
+      isOptional
+      [control]="message"
+    >
+      <textarea
+        id="media-message"
+        rows="3"
+        maxlength="500"
+        placeholder="Merci de diffuser cet avis auprès de votre public."
+        [formControl]="message"
+      ></textarea>
+    </fa-field>
+    @if (savingMessage.error(); as text) {
+      <fa-error [text]="text" />
+    }
+    <div class="actions">
+      <button
+        type="submit"
+        class="btn"
+        [disabled]="savingMessage.running()"
+        [attr.aria-busy]="savingMessage.running()"
+      >
+        Enregistrer
+      </button>
+    </div>
+  </form>
+}
+
+<ng-template #contactForm>
+  <form class="inset" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <div class="fields is-double">
+      <fa-field for="media-name" label="Nom du média" [control]="form.controls.name">
+        <input id="media-name" formControlName="name" autocomplete="off" />
+      </fa-field>
+      <fa-field for="media-email" label="E-mail de la rédaction" [control]="form.controls.email">
+        <input id="media-email" type="email" formControlName="email" autocomplete="off" />
+      </fa-field>
+    </div>
+    @if (saving.error(); as text) {
+      <fa-error [text]="text" />
+    }
+    <div class="actions">
+      <button
+        type="submit"
+        class="btn"
+        [disabled]="saving.running()"
+        [attr.aria-busy]="saving.running()"
+      >
+        Enregistrer
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="edit(null)">Annuler</button>
+    </div>
+  </form>
+</ng-template>
+
+@if (removing(); as contact) {
+  <fa-confirm
+    [question]="'Supprimer ' + contact.name + ' ?'"
+    action="Supprimer le média"
+    isDanger
+    [isBusy]="saving.running()"
+    (confirmed)="remove(contact)"
+    (cancelled)="removing.set(null)"
+  >
+    <p>Il ne recevra plus vos avis. Les envois déjà faits restent dans les dossiers.</p>
+    @if (saving.error(); as text) {
+      <fa-error [text]="text" />
+    }
+  </fa-confirm>
+}

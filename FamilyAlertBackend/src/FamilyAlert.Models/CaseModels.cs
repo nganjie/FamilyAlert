@@ -291,4 +291,6 @@ public sealed record SuspendCaseRequest([StringLength(CaseLimits.Comment)] strin
 public sealed record ToDoListDto(int Total, IReadOnlyList<CaseListItemDto> Cases);
 
 /// <summary>Ce qui attend la personne connectée. Une liste est vide si elle n'a pas la permission d'agir.</summary>
-public sealed record ToDoDto(ToDoListDto ToApprove, ToDoListDto ToCorrect, ToDoListDto ToPublish, FeedbackToDoDto Feedback);
+/// <param name="ToCheck">Envoi en échec, ou avis à retirer d'une affiche, d'un partage ou d'un média.</param>
+public sealed record ToDoDto(
+    ToDoListDto ToApprove, ToDoListDto ToCorrect, ToDoListDto ToPublish, ToDoListDto ToCheck, FeedbackToDoDto Feedback);

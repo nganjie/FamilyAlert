@@ -181,6 +181,8 @@ export interface ToDo {
   to_approve: ToDoList;
   to_correct: ToDoList;
   to_publish: ToDoList;
+  /** Envoi en échec, ou avis à retirer d'un endroit. */
+  to_check: ToDoList;
   feedback: FeedbackToDo;
 }
 

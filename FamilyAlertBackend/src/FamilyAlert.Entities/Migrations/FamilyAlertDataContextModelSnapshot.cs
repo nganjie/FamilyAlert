@@ -754,6 +754,12 @@ namespace FamilyAlert.Entities.Migrations
                         .HasColumnName("email")
                         .HasAnnotation("FamilyAlert:AuditedValue", true);
 
+                    b.Property<string>("MediaMessage")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("media_message")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -917,6 +923,62 @@ namespace FamilyAlert.Entities.Migrations
                     b.ToTable("feedbacks", (string)null);
                 });
 
+            modelBuilder.Entity("FamilyAlert.Entities.Data.MediaContact", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
+                    b.Property<Guid>("EstablishmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("establishment_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_media_contacts");
+
+                    b.HasIndex("EstablishmentId", "Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_media_contacts_establishment_id_email");
+
+                    b.ToTable("media_contacts", (string)null);
+                });
+
             modelBuilder.Entity("FamilyAlert.Entities.Data.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1011,6 +1073,123 @@ namespace FamilyAlert.Entities.Migrations
                     b.ToTable("notifications", (string)null);
 
                     b.HasAnnotation("FamilyAlert:NoAudit", true);
+                });
+
+            modelBuilder.Entity("FamilyAlert.Entities.Data.Publication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<Guid>("CaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("case_id")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("channel")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("done_at")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
+                    b.Property<Guid>("EstablishmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("establishment_id");
+
+                    b.Property<string>("MediaEmail")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("media_email");
+
+                    b.Property<string>("MediaName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("media_name")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset?>("NextAttemptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_attempt_at")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
+                    b.Property<Guid>("ReleaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_id")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<string>("RemovalState")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("removal_state")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("removed_at")
+                        .HasAnnotation("FamilyAlert:NoAudit", true);
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("state")
+                        .HasAnnotation("FamilyAlert:AuditedValue", true);
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_publications");
+
+                    b.HasIndex("CaseId")
+                        .HasDatabaseName("ix_publications_case_id");
+
+                    b.HasIndex("EstablishmentId")
+                        .HasDatabaseName("ix_publications_establishment_id");
+
+                    b.HasIndex("NextAttemptAt")
+                        .HasDatabaseName("ix_publications_next_attempt_at")
+                        .HasFilter("next_attempt_at is not null");
+
+                    b.HasIndex("ReleaseId", "Channel", "MediaEmail")
+                        .IsUnique()
+                        .HasDatabaseName("ix_publications_release_id_channel_media_email")
+                        .HasFilter("state <> 'Cancelled' and (removal_state is null or removal_state <> 'Done')");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("ReleaseId", "Channel", "MediaEmail"), false);
+
+                    b.ToTable("publications", (string)null);
                 });
 
             modelBuilder.Entity("FamilyAlert.Entities.Data.ReleaseVersion", b =>
@@ -1470,6 +1649,16 @@ namespace FamilyAlert.Entities.Migrations
                     b.Navigation("Case");
                 });
 
+            modelBuilder.Entity("FamilyAlert.Entities.Data.MediaContact", b =>
+                {
+                    b.HasOne("FamilyAlert.Entities.Data.Establishment", null)
+                        .WithMany()
+                        .HasForeignKey("EstablishmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_media_contacts_establishments_establishment_id");
+                });
+
             modelBuilder.Entity("FamilyAlert.Entities.Data.Notification", b =>
                 {
                     b.HasOne("FamilyAlert.Entities.Data.Case", "Case")
@@ -1512,6 +1701,36 @@ namespace FamilyAlert.Entities.Migrations
                     b.Navigation("Feedback");
 
                     b.Navigation("Recipient");
+
+                    b.Navigation("Release");
+                });
+
+            modelBuilder.Entity("FamilyAlert.Entities.Data.Publication", b =>
+                {
+                    b.HasOne("FamilyAlert.Entities.Data.Case", "Case")
+                        .WithMany("Publications")
+                        .HasForeignKey("CaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_publications_cases_case_id");
+
+                    b.HasOne("FamilyAlert.Entities.Data.Establishment", "Establishment")
+                        .WithMany()
+                        .HasForeignKey("EstablishmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_publications_establishments_establishment_id");
+
+                    b.HasOne("FamilyAlert.Entities.Data.ReleaseVersion", "Release")
+                        .WithMany()
+                        .HasForeignKey("ReleaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_publications_release_version_release_id");
+
+                    b.Navigation("Case");
+
+                    b.Navigation("Establishment");
 
                     b.Navigation("Release");
                 });
@@ -1600,6 +1819,8 @@ namespace FamilyAlert.Entities.Migrations
             modelBuilder.Entity("FamilyAlert.Entities.Data.Case", b =>
                 {
                     b.Navigation("Feedbacks");
+
+                    b.Navigation("Publications");
 
                     b.Navigation("Releases");
                 });

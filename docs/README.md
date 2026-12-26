@@ -54,7 +54,7 @@ Dans l'ordre de réalisation. Chaque ligne aura sa spec et son plan.
 | 5 | `validation` | Approbation ou retour depuis un téléphone, notifications dans l'application et par e-mail | [spec](specs/2026-12-26-validation-design.md) (implémentée) | [plan](plans/2026-12-26-validation.md) |
 | 6 | `espace-public` | Publication de la page d'un avis, portail et recherche | [spec](specs/2026-12-26-espace-public-design.md) (implémentée) | [plan](plans/2026-12-26-espace-public.md) |
 | 7 | `retours-cloture` | Formulaire « J'ai une information », appels, suspension, clôture | [spec](specs/2026-12-26-retours-cloture-design.md) (implémentée) | [plan](plans/2026-12-26-retours-cloture.md) |
-| 8 | `canaux-diffusion` | PDF avec QR code, e-mail aux médias, partage WhatsApp assisté | — | — |
+| 8 | `canaux-diffusion` | PDF avec QR code, e-mail aux médias, partage WhatsApp assisté | [spec](specs/2026-12-26-canaux-diffusion-design.md) (implémentée) | [plan](plans/2026-12-26-canaux-diffusion.md) |
 | 9 | `facebook` | Publication directe sur la page de l'établissement, sous réserve de l'examen Meta | — | — |
 | 10 | `pilotage` | Tableau de bord, indicateurs, consultation du journal | — | — |
 | 11 | `mise-en-ligne` | Déploiement, HTTPS, sauvegardes, test de restauration | — | — |

@@ -44,6 +44,7 @@ public sealed class CaseService(
             await ListToDoAsync(Permission.ApproveReleases, toApprove, ct),
             await ListToDoAsync(Permission.EditCases, Repository.Query<Case>().InStatus(ReleaseStatus.NeedsCorrection), ct),
             await ListToDoAsync(Permission.PublishReleases, Repository.Query<Case>().InStatus(ReleaseStatus.Approved), ct),
+            await ListToDoAsync(Permission.PublishReleases, Repository.Query<Case>().WithChannelsToCheck(), ct),
             await feedbacks.ListToDoAsync(ToDoCount, ct)));
     }
 

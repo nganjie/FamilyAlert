@@ -77,5 +77,7 @@ public sealed class Case : EstablishmentEntity, IVersioned
 
     public ICollection<Feedback> Feedbacks { get; } = [];
 
+    public ICollection<Publication> Publications { get; } = [];
+
     public uint Version { get; private set; }
 }

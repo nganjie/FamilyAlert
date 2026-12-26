@@ -8,6 +8,8 @@ import { Permission } from '../../../core/auth/models';
 import { ME } from '../../../core/auth/testing';
 import { CaseDetail, PersonInfo, Publication, ReleaseVersion } from '../../data-access/cases';
 import { CasesApi } from '../../data-access/cases-api';
+import { CaseChannels, ChannelPublication } from '../../data-access/channels';
+import { ChannelsApi } from '../../data-access/channels-api';
 import { Feedback } from '../../data-access/feedbacks';
 import { FeedbacksApi } from '../../data-access/feedbacks-api';
 import { WorkspaceModule } from '../../workspace-module';
@@ -109,10 +111,41 @@ const INFO = {
   version: 7,
 } as unknown as Feedback;
 
+const POSTER: ChannelPublication = {
+  id: 'p1',
+  version_number: 1,
+  channel: 'poster',
+  media_name: null,
+  state: 'done',
+  at: '2026-01-04T00:00:00Z',
+  by: 'Publicatrice fictive',
+  removal: null,
+  removed_at: null,
+  is_to_remove: false,
+  is_failed: false,
+};
+
+const RADIO: ChannelPublication = {
+  ...POSTER,
+  id: 'p2',
+  channel: 'media',
+  media_name: 'Radio fictive',
+};
+
+const MEDIA = [
+  { id: 'm1', name: 'Radio fictive', is_served: false },
+  { id: 'm2', name: 'Journal fictif', is_served: false },
+];
+
 describe('CasePage', () => {
   beforeEach(stubDialog);
 
-  async function open(detail: CaseDetail, permissions = ALL, received: Feedback[] = []) {
+  async function open(
+    detail: CaseDetail,
+    permissions = ALL,
+    received: Feedback[] = [],
+    channels: CaseChannels = { publications: [], media: [] },
+  ) {
     const api = {
       get: vi.fn().mockResolvedValue(detail),
       publish: vi.fn().mockResolvedValue(ONLINE),
@@ -127,6 +160,14 @@ describe('CasePage', () => {
       resume: vi.fn(),
       toDo: vi.fn().mockResolvedValue({}),
     };
+    const channelsApi = {
+      get: vi.fn().mockResolvedValue(channels),
+      confirm: vi.fn(),
+      sendToMedia: vi.fn(),
+      stopMedia: vi.fn(),
+      retry: vi.fn(),
+      remove: vi.fn(),
+    };
     const feedbacks = {
       list: vi.fn().mockResolvedValue(received),
       handle: vi.fn().mockResolvedValue(received[0]),
@@ -137,6 +178,7 @@ describe('CasePage', () => {
       providers: [
         provideRouter([]),
         { provide: CasesApi, useValue: api },
+        { provide: ChannelsApi, useValue: channelsApi },
         { provide: FeedbacksApi, useValue: feedbacks },
         {
           provide: AuthService,
@@ -159,7 +201,7 @@ describe('CasePage', () => {
     };
     const choose = (reason: string) =>
       [...page.querySelectorAll('label')].find((l) => l.textContent.trim() === reason)!.click();
-    return { api, feedbacks, page, button, click, choose };
+    return { api, channelsApi, feedbacks, page, button, click, choose };
   }
 
   it('publie après confirmation, puis donne le lien public', async () => {
@@ -172,7 +214,7 @@ describe('CasePage', () => {
 
     await click("Publier l'avis");
 
-    expect(api.publish).toHaveBeenCalledExactlyOnceWith('c1', 1);
+    expect(api.publish).toHaveBeenCalledExactlyOnceWith('c1', 1, false);
     expect(page.querySelector('dialog')).toBeNull();
     expect(page.querySelector('a[href$="/avis/abc234"]')).not.toBeNull();
     expect(page.textContent).toContain('Avis n° 1 publié');
@@ -342,5 +384,108 @@ describe('CasePage', () => {
     const reader = await open(ONLINE, ['read_cases'], [INFO]);
     expect(reader.button('Voir les coordonnées')).toBeUndefined();
     expect(reader.button('Traiter…')).toBeUndefined();
+  });
+
+  it('publie et envoie aux médias, sauf si la case est décochée', async () => {
+    const { api, page, click } = await open(APPROVED, ALL, [], {
+      publications: [],
+      media: MEDIA,
+    });
+    await click('Publier…');
+    expect(page.querySelector('dialog')!.textContent).toContain('Radio fictive, Journal fictif');
+    await click("Publier l'avis");
+    expect(api.publish).toHaveBeenLastCalledWith('c1', 1, true);
+
+    TestBed.resetTestingModule();
+    const other = await open(APPROVED, ALL, [], { publications: [], media: MEDIA });
+    await other.click('Publier…');
+    other.page.querySelector<HTMLInputElement>('dialog input[type="checkbox"]')!.click();
+    await other.click("Publier l'avis");
+    expect(other.api.publish).toHaveBeenLastCalledWith('c1', 1, false);
+  });
+
+  it('note un affichage et un partage seulement après confirmation', async () => {
+    const { channelsApi, page, button, click } = await open(ONLINE);
+    const link = page.querySelector<HTMLAnchorElement>('a[href^="https://wa.me/"]')!;
+    const text = new URL(link.href).searchParams.get('text')!;
+    expect(text).toContain('Titre approuvé');
+    expect(text).toContain('Texte approuvé');
+    expect(text).toContain('+237 6 00 00 00 00');
+    expect(text).toContain('/avis/abc234');
+    expect(channelsApi.confirm).not.toHaveBeenCalled();
+
+    channelsApi.confirm.mockResolvedValue({ publications: [POSTER], media: [] });
+    await click("C'est affiché");
+
+    expect(channelsApi.confirm).toHaveBeenCalledExactlyOnceWith('c1', 'poster');
+    expect(page.textContent).toMatch(/Affichée le 4 .* par Publicatrice fictive/);
+    expect(button("C'est affiché")).toBeUndefined();
+    expect(button("C'est partagé")).toBeDefined();
+  });
+
+  it('envoie aux médias choisis, puis propose de réessayer un échec', async () => {
+    const { channelsApi, page, button, click, choose } = await open(ONLINE, ALL, [], {
+      publications: [],
+      media: MEDIA,
+    });
+    expect(button('Envoyer par e-mail')!.disabled).toBe(true);
+    const failed = { ...RADIO, state: 'failed' as const, is_failed: true };
+    channelsApi.sendToMedia.mockResolvedValue({
+      publications: [failed],
+      media: [{ ...MEDIA[0], is_served: true }, MEDIA[1]],
+    });
+    choose('Radio fictive');
+    await vi.waitFor(() => expect(button('Envoyer par e-mail')!.disabled).toBe(false));
+    await click('Envoyer par e-mail');
+    expect(channelsApi.sendToMedia).toHaveBeenCalledExactlyOnceWith('c1', ['m1']);
+    expect(page.textContent).toContain('Non envoyé');
+
+    channelsApi.retry.mockResolvedValue({ publications: [RADIO], media: [] });
+    await click('Réessayer');
+    expect(channelsApi.retry).toHaveBeenCalledExactlyOnceWith('c1', 'p2');
+    expect(button('Réessayer')).toBeUndefined();
+  });
+
+  it("liste ce qui reste à retirer d'un dossier clôturé", async () => {
+    const closed: CaseDetail = {
+      ...ONLINE,
+      status: 'withdrawn',
+      online_version: null,
+      stage: 'closed',
+    };
+    const toRemove = [POSTER, RADIO].map((p) => ({ ...p, is_to_remove: true }));
+    const { channelsApi, page, button, click } = await open(closed, ALL, [], {
+      publications: toRemove,
+      media: [],
+    });
+    expect(page.textContent).toContain('il circule encore');
+    expect(button("Télécharger l'affiche")).toBeUndefined();
+
+    channelsApi.stopMedia.mockResolvedValue({
+      publications: [toRemove[0], { ...toRemove[1], removal: 'pending' }],
+      media: [],
+    });
+    await click('Prévenir les médias');
+    expect(page.textContent).toContain("consigne en cours d'envoi");
+    expect(button('Prévenir les médias')).toBeUndefined();
+
+    channelsApi.remove.mockResolvedValue({
+      publications: [
+        { ...POSTER, removal: 'done', removed_at: '2026-01-07T00:00:00Z' },
+        { ...RADIO, removal: 'done', removed_at: '2026-01-07T00:00:00Z' },
+      ],
+      media: [],
+    });
+    await click("C'est retiré");
+    expect(channelsApi.remove).toHaveBeenCalledExactlyOnceWith('c1', 'p1');
+    expect(page.textContent).toContain('Voir les retraits (2)');
+    expect(page.textContent).not.toContain('il circule encore');
+  });
+
+  it('laisse télécharger sans permettre de diffuser à qui ne peut pas publier', async () => {
+    const { button, page } = await open(ONLINE, ['read_cases']);
+    expect(button("Télécharger l'affiche")).toBeDefined();
+    expect(button("C'est affiché")).toBeUndefined();
+    expect(page.querySelector('a[href^="https://wa.me/"]')).toBeNull();
   });
 });

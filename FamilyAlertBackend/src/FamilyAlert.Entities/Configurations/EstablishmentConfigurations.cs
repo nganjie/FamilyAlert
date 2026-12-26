@@ -1,5 +1,6 @@
 using FamilyAlert.Entities.Data;
 using FamilyAlert.Entities.Extensions;
+using FamilyAlert.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -25,6 +26,7 @@ public sealed class EstablishmentConfiguration : IEntityTypeConfiguration<Establ
         builder.Property(e => e.ApplicantPhone).HasMaxLength(20);
         builder.Property(e => e.ApplicantEmail).HasMaxLength(254);
         builder.Property(e => e.AllowsSelfApproval).HasAuditedValue();
+        builder.Property(e => e.MediaMessage).HasMaxLength(ChannelLimits.MediaMessage).HasAuditedValue();
         builder.Property(e => e.RightsRevision).HasNoAudit();
         builder.HasIndex(e => new { e.Status, e.CreatedAt });
     }

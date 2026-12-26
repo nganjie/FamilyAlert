@@ -12,6 +12,7 @@ import { WorkspaceHomePage } from './pages/home/home-page';
 import { CaseTypePage } from './pages/settings/case-type-page';
 import { CaseTypesSettings } from './pages/settings/case-types-settings';
 import { EstablishmentSettings } from './pages/settings/establishment-settings';
+import { MediaSettings } from './pages/settings/media-settings';
 import { RolesSettings } from './pages/settings/roles-settings';
 import { SettingsPage } from './pages/settings/settings-page';
 import { UsersSettings } from './pages/settings/users-settings';
@@ -72,6 +73,7 @@ const routes: Routes = [
           { path: 'roles', component: RolesSettings },
           { path: 'types-de-cas', component: CaseTypesSettings },
           { path: 'types-de-cas/:id', component: CaseTypePage },
+          { path: 'medias', component: MediaSettings },
           { path: 'etablissement', component: EstablishmentSettings },
         ],
       },

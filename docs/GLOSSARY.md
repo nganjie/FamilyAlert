@@ -45,8 +45,9 @@ Quand une nouvelle version est publiée, la précédente passe à `Withdrawn` av
 
 | Terme | Code | Table | Remarques |
 | --- | --- | --- | --- |
-| Canal | `Channel` | `channels` | Page publique, Facebook, e-mail médias, WhatsApp, affichage |
-| Diffusion | `Publication` | `publications` | Une version sur un canal. La page publique n'en a pas besoin : sa publication est portée par la version |
+| Canal | `Channel` | — | `Poster` (affiche), `Whatsapp`, `Media` (e-mail à un média). La page publique n'en est pas un : elle est toujours active |
+| Diffusion | `Publication` | `publications` | Une version sur un canal. La page publique n'en a pas besoin : sa publication est portée par la version. État d'envoi et de retrait : `DeliveryState` |
+| Média | `MediaContact` | `media_contacts` | Radio, journal ou site à qui l'établissement envoie ses avis |
 | Adresse publique | `PublicCode` | `cases.public_code` | Fin de l'adresse d'un avis ; ne change jamais |
 | Motif de retrait | `WithdrawalReason` | `release_versions.withdrawal_reason` | Pourquoi un avis n'est plus en ligne ; interne |
 | Avis public | `PublicReleaseDto` | — | Ce que le public voit d'une version en ligne |

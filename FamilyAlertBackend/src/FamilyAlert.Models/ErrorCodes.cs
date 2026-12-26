@@ -93,3 +93,19 @@ public static class FeedbackErrorCodes
     public const string NotFound = "feedback.not_found";
     public const string ConsentRequired = "feedback.consent_required";
 }
+
+public static class PublicationErrorCodes
+{
+    public const string NotFound = "publication.not_found";
+
+    /// <summary>L'avis est toujours en ligne.</summary>
+    public const string NotRemovable = "publication.not_removable";
+    public const string NotFailed = "publication.not_failed";
+}
+
+public static class MediaContactErrorCodes
+{
+    public const string NotFound = "media_contact.not_found";
+    public const string EmailTaken = "media_contact.email_taken";
+    public const string TooMany = "media_contact.too_many";
+}

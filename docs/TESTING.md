@@ -30,6 +30,7 @@ Toute réponse de l'espace public est comparée à une **liste blanche** de cham
 - Test d'abord pour les règles métier et l'API. Un bug corrigé arrive avec le test qui l'aurait détecté.
 - Dates injectées (`FakeTimeProvider`). Données fictives seulement.
 - Nommage : `Méthode_Situation_RésultatAttendu`, en anglais.
+- Une affiche dont le dessin change est relue à la main : texte extrait avec `pdftotext`, image regardée, QR code scanné.
 
 ## Vérification avant fusion
 

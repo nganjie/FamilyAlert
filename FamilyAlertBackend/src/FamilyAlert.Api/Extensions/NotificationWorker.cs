@@ -3,7 +3,7 @@ using FamilyAlert.Api.Services.Interfaces;
 
 namespace FamilyAlert.Api.Extensions;
 
-/// <summary>Réveille la tâche de fond dès qu'une notification est prête.</summary>
+/// <summary>Réveille la tâche de fond dès qu'un e-mail est prêt.</summary>
 public sealed class NotificationSignal
 {
     private readonly Channel<bool> channel = Channel.CreateBounded<bool>(
@@ -36,22 +36,29 @@ public sealed partial class NotificationWorker(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            try
-            {
-                await using var scope = scopes.CreateAsyncScope();
-                await scope.ServiceProvider.GetRequiredService<INotificationSender>().SendDueAsync(stoppingToken);
-            }
-#pragma warning disable CA1031 // Une panne passagère de la base ne doit pas arrêter les envois suivants.
-            catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
-#pragma warning restore CA1031
-            {
-                LogFailure(logger, ex);
-            }
-
+            await RunAsync<INotificationSender>((sender, ct) => sender.SendDueAsync(ct), stoppingToken);
+            await RunAsync<IPublicationSender>((sender, ct) => sender.SendDueAsync(ct), stoppingToken);
             await signal.WaitAsync(Interval, stoppingToken);
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Notifications not sent")]
-    private static partial void LogFailure(ILogger logger, Exception exception);
+    /// <summary>L'échec d'une file ne bloque pas l'autre.</summary>
+    private async Task RunAsync<TSender>(Func<TSender, CancellationToken, Task> send, CancellationToken stoppingToken)
+        where TSender : notnull
+    {
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            await send(scope.ServiceProvider.GetRequiredService<TSender>(), stoppingToken);
+        }
+#pragma warning disable CA1031 // Une panne passagère de la base ne doit pas arrêter les envois suivants.
+        catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
+#pragma warning restore CA1031
+        {
+            LogFailure(logger, typeof(TSender).Name, ex);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "{Sender} failed")]
+    private static partial void LogFailure(ILogger logger, string sender, Exception exception);
 }

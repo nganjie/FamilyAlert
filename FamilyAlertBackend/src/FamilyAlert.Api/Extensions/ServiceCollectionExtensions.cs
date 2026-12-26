@@ -43,14 +43,17 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICaseService, CaseService>();
         services.AddScoped<ICaseStageService, CaseStageService>();
         services.AddScoped<ICaseTypeService, CaseTypeService>();
+        services.AddScoped<IChannelService, ChannelService>();
         services.AddScoped<IEstablishmentProfileService, EstablishmentProfileService>();
         services.AddScoped<IEstablishmentRegistrationService, EstablishmentRegistrationService>();
         services.AddScoped<IEstablishmentReviewService, EstablishmentReviewService>();
         services.AddScoped<IFeedbackService, FeedbackService>();
+        services.AddScoped<IMediaContactService, MediaContactService>();
         services.AddScoped<IMeService, MeService>();
         services.AddScoped<INotificationSender, NotificationSender>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IPasswordService, PasswordService>();
+        services.AddScoped<IPublicationSender, PublicationSender>();
         services.AddScoped<IPublicationService, PublicationService>();
         services.AddScoped<IPublicFeedbackService, PublicFeedbackService>();
         services.AddScoped<IPublicReleaseService, PublicReleaseService>();

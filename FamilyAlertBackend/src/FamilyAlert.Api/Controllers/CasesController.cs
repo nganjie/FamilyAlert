@@ -12,7 +12,8 @@ public sealed class CasesController(
     IReleaseReviewService reviews,
     IPublicationService publications,
     ICaseStageService stages,
-    IFeedbackService feedbacks) : ControllerBase
+    IFeedbackService feedbacks,
+    IChannelService channels) : ControllerBase
 {
     [HttpGet]
     [RequirePermission(Permission.ReadCases)]
@@ -70,8 +71,8 @@ public sealed class CasesController(
     [HttpPost("{id:guid}/releases/{number:int}/publish")]
     [RequirePermission(Permission.PublishReleases)]
     [ProducesResponseType<ApiResponse<CaseDetailDto>>(StatusCodes.Status200OK)]
-    public async Task<IActionResult> Publish(Guid id, int number, CancellationToken ct)
-        => (await publications.PublishAsync(id, number, ct)).ToResult();
+    public async Task<IActionResult> Publish(Guid id, int number, PublishReleaseRequest? request, CancellationToken ct)
+        => (await publications.PublishAsync(id, number, request?.SendToMedia ?? false, ct)).ToResult();
 
     [HttpPost("{id:guid}/releases/{number:int}/withdraw")]
     [RequirePermission(Permission.WithdrawPublications)]
@@ -113,4 +114,48 @@ public sealed class CasesController(
     [ProducesResponseType<ApiResponse<FeedbackDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> RecordFeedback(Guid id, RecordFeedbackRequest request, CancellationToken ct)
         => (await feedbacks.RecordAsync(id, request, ct)).ToResult();
+
+    [HttpGet("{id:guid}/publications")]
+    [RequirePermission(Permission.ReadCases)]
+    [ProducesResponseType<ApiResponse<CaseChannelsDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetChannels(Guid id, CancellationToken ct) => (await channels.GetAsync(id, ct)).ToResult();
+
+    [HttpGet("{id:guid}/poster")]
+    [RequirePermission(Permission.ReadCases)]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "application/pdf")]
+    public async Task<IActionResult> GetPoster(Guid id, CancellationToken ct)
+    {
+        var poster = await channels.GetPosterAsync(id, ct);
+        return poster.Data is { } file ? File(file.Content, "application/pdf", file.Name) : poster.ToResult();
+    }
+
+    [HttpPost("{id:guid}/publications")]
+    [RequirePermission(Permission.PublishReleases)]
+    [ProducesResponseType<ApiResponse<CaseChannelsDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> ConfirmChannel(Guid id, ConfirmChannelRequest request, CancellationToken ct)
+        => (await channels.ConfirmAsync(id, request.Channel, ct)).ToResult();
+
+    [HttpPost("{id:guid}/publications/media")]
+    [RequirePermission(Permission.PublishReleases)]
+    [ProducesResponseType<ApiResponse<CaseChannelsDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> SendToMedia(Guid id, SendToMediaRequest request, CancellationToken ct)
+        => (await channels.SendToMediaAsync(id, request, ct)).ToResult();
+
+    [HttpPost("{id:guid}/publications/media-stop")]
+    [RequirePermission(Permission.PublishReleases)]
+    [ProducesResponseType<ApiResponse<CaseChannelsDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> StopMedia(Guid id, CancellationToken ct)
+        => (await channels.StopMediaAsync(id, ct)).ToResult();
+
+    [HttpPost("{id:guid}/publications/{publicationId:guid}/retry")]
+    [RequirePermission(Permission.PublishReleases)]
+    [ProducesResponseType<ApiResponse<CaseChannelsDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> RetryPublication(Guid id, Guid publicationId, CancellationToken ct)
+        => (await channels.RetryAsync(id, publicationId, ct)).ToResult();
+
+    [HttpPost("{id:guid}/publications/{publicationId:guid}/remove")]
+    [RequirePermission(Permission.PublishReleases)]
+    [ProducesResponseType<ApiResponse<CaseChannelsDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> RemovePublication(Guid id, Guid publicationId, CancellationToken ct)
+        => (await channels.RemoveAsync(id, publicationId, ct)).ToResult();
 }

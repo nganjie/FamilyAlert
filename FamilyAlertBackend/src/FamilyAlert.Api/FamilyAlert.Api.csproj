@@ -15,6 +15,9 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
+    <PackageReference Include="PDFsharp" />
+    <PackageReference Include="QRCoder" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,6 +28,9 @@
   <ItemGroup>
     <!-- Mots de passe de 10 caractères et plus parmi les 100 000 les plus courants (SecLists, xato-net). -->
     <EmbeddedResource Include="Resources/common-passwords.txt" LogicalName="common-passwords.txt" />
+    <!-- Affiche PDF. Noto Sans contient les lettres des langues camerounaises (licence : Resources/fonts/OFL.txt). -->
+    <EmbeddedResource Include="Resources/fonts/NotoSans-Regular.ttf" LogicalName="NotoSans-Regular.ttf" />
+    <EmbeddedResource Include="Resources/fonts/NotoSans-Bold.ttf" LogicalName="NotoSans-Bold.ttf" />
   </ItemGroup>
 
 </Project>
