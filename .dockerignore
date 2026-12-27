@@ -1,0 +1,17 @@
+# Contexte des images (deploy/Dockerfile.*) : seulement les sources.
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/TestResults/
+**/.env
+**/*.local.json
+.git/
+.vs/
+.vscode/
+.idea/
+docs/
+deploy/
+!deploy/web/
+FamilyAlertBackend/tests/

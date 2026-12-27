@@ -13,6 +13,9 @@ public sealed class PublicReleaseService(
 {
     private const int MaxWords = 8;
 
+    /// <summary>Un plan de site compte 50 000 adresses au plus, accueil compris.</summary>
+    private const int MaxSitemapEntries = 49_999;
+
     public async Task<ApiResponse<PaginatedResponse<PublicReleaseListItemDto>>> SearchAsync(PublicReleaseFilter filter, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(filter);
@@ -73,6 +76,13 @@ public sealed class PublicReleaseService(
             .ToListAsync(ct);
         return ApiResponse<IReadOnlyList<PublicEstablishmentDto>>.Ok(establishments);
     }
+
+    public async Task<IReadOnlyList<PublicReleaseAddressDto>> ListOnlineAsync(CancellationToken ct)
+        => await Visible()
+            .LatestPublishedFirst()
+            .Select(v => new PublicReleaseAddressDto(v.Case.PublicCode!, v.PublishedAt!.Value))
+            .Take(MaxSitemapEntries)
+            .ToListAsync(ct);
 
     private IQueryable<ReleaseVersion> Visible() => Repository.QueryAcrossEstablishments<ReleaseVersion>().VisibleToPublic();
 }

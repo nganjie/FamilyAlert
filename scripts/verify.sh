@@ -20,6 +20,9 @@ ConnectionStrings__Default="Host=inutilise" dotnet ef migrations has-pending-mod
   --no-build --configuration Release \
   -p "$backend/src/FamilyAlert.Entities" -s "$backend/src/FamilyAlert.Api"
 
+echo "== Déploiement"
+for script in deploy/*.sh deploy/db/*.sh; do bash -n "$script"; done
+
 echo "== Frontend"
 node scripts/check-styles.mjs
 cd FamilyAlert.Web
@@ -28,6 +31,10 @@ npx prettier --check src
 npx ng build
 if grep -rqs "fa-catalogue-page" dist/family-alert-web; then
   echo "Le catalogue de développement est dans le site publié." >&2
+  exit 1
+fi
+if grep -qE "<script(>| [^>]*>[^<])" dist/family-alert-web/browser/index.html; then
+  echo "index.html contient un script intégré, que la politique de sécurité du site bloque." >&2
   exit 1
 fi
 npx ng test --watch=false

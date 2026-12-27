@@ -74,14 +74,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPasswordHasher<Account>, PasswordHasher<Account>>();
         services.AddSingleton<IPasswordPolicy, PasswordPolicy>();
 
-        if (environment.IsDevelopment())
-        {
-            services.AddSingleton<ISmsSender, ConsoleSmsSender>();
-        }
-        else
-        {
-            services.AddSingleton<ISmsSender, UnavailableSmsSender>();
-        }
+        services.AddSms(configuration, environment);
 
         services.AddSingleton<PasswordResetQueue>();
         services.AddHostedService<PasswordResetWorker>();
@@ -123,6 +116,32 @@ public static class ServiceCollectionExtensions
                 "Email:Host et Email:From sont obligatoires : sans e-mail, personne ne peut activer son compte (voir README.md).")
             .ValidateOnStart();
         services.AddScoped<IEmailSender, SmtpEmailSender>();
+    }
+
+    private static void AddSms(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
+    {
+        services.AddOptions<SmsOptions>()
+            .Bind(configuration.GetSection(SmsOptions.SectionName))
+            .Validate(
+                o => o.IsEmpty || o.IsComplete,
+                "Sms:AccountSid, Sms:AuthToken et Sms:Sender vont ensemble : remplir les trois ou aucun (voir docs/DEPLOIEMENT.md).")
+            .ValidateOnStart();
+
+        // Seul un nom de type et un code d'erreur sont notés par TwilioSmsSender : le journal du client HTTP contiendrait l'identifiant du compte.
+        services.AddHttpClient(TwilioSmsSender.ClientName, c => c.Timeout = TimeSpan.FromSeconds(15)).RemoveAllLoggers();
+        var isEmpty = configuration.GetSection(SmsOptions.SectionName).Get<SmsOptions>()?.IsEmpty ?? true;
+        if (!isEmpty)
+        {
+            services.AddSingleton<ISmsSender, TwilioSmsSender>();
+        }
+        else if (environment.IsDevelopment())
+        {
+            services.AddSingleton<ISmsSender, ConsoleSmsSender>();
+        }
+        else
+        {
+            services.AddSingleton<ISmsSender, UnavailableSmsSender>();
+        }
     }
 
     private static void AddDataAccess(this IServiceCollection services, IConfiguration configuration)

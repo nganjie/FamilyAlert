@@ -25,6 +25,8 @@ public sealed record PublicReleaseListItemDto(
     CaseFamily Family,
     DateTimeOffset PublishedAt);
 
+public sealed record PublicReleaseAddressDto(string Code, DateTimeOffset PublishedAt);
+
 public sealed record PublicReleaseDto(ReleaseContent Content, CaseFamily Family, DateTimeOffset PublishedAt);
 
 public sealed record PublicContactDto(string EstablishmentName, string EstablishmentCity, string EstablishmentPhone);
