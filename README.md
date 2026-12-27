@@ -7,7 +7,7 @@ Plateforme qui aide les établissements de santé à publier des communiqués lo
 
 ## État du projet
 
-Les fondations techniques sont en place : accès aux données, isolation par établissement, journal des actions, tests et script de vérification. Aucune fonctionnalité métier n'est encore disponible. La suite est dans la [feuille de route](docs/README.md#feuille-de-route).
+Le parcours complet est en place : inscription et validation des établissements, dossiers, validation et publication des avis, portail public, appels reçus, clôture, diffusion, résultats et demandes de recherche. Il reste la publication directe sur Facebook. Détail dans la [feuille de route](docs/README.md#feuille-de-route).
 
 ## Démarrer en local
 
@@ -64,7 +64,11 @@ En développement, aucun e-mail ni SMS ne part : liens et codes s'affichent dans
 2. Se connecter sur `/connexion` ; le code demandé est aussi dans le terminal.
 3. Pour un établissement : remplir `/inscrire-un-etablissement`, accepter la demande dans l'espace superadmin, puis ouvrir le lien d'activation de son administrateur.
 
-Hors développement, l'API refuse de démarrer sans `Email:Host`, `Email:From` et `Site:BaseUrl`, fournis comme les autres secrets par des variables d'environnement. `Notifications:ReminderMinutes` règle le délai avant la relance d'un avis non traité (120 par défaut). Aucun fournisseur de SMS n'est encore branché : les demandes de recherche y restent fermées.
+Hors développement, l'API refuse de démarrer sans `Email:Host`, `Email:From` et `Site:BaseUrl`, fournis comme les autres secrets par des variables d'environnement. `Notifications:ReminderMinutes` règle le délai avant la relance d'un avis non traité (120 par défaut). Sans compte Twilio (section `Sms`), les demandes de recherche y restent fermées.
+
+## Mettre en ligne
+
+Installation sur un serveur, HTTPS, sauvegardes et restauration : [`docs/DEPLOIEMENT.md`](docs/DEPLOIEMENT.md).
 
 ## Tests
 

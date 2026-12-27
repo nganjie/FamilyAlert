@@ -13,6 +13,7 @@ docs/
 ├── FRONTEND.md          conventions Angular et style de l'interface
 ├── TESTING.md           stratégie et conventions de tests
 ├── GIT_WORKFLOW.md      branches, commits, pull requests, versions
+├── DEPLOIEMENT.md       installer, mettre à jour, sauvegarder et restaurer
 ├── GLOSSARY.md          vocabulaire métier français ↔ noms dans le code
 ├── produit/             documents d'analyse et décisions (le « quoi »)
 ├── specs/               une spec (design) par fonctionnalité
@@ -57,8 +58,9 @@ Dans l'ordre de réalisation. Chaque ligne aura sa spec et son plan.
 | 8 | `canaux-diffusion` | PDF avec QR code, e-mail aux médias, partage WhatsApp assisté | [spec](specs/2026-12-26-canaux-diffusion-design.md) (implémentée) | [plan](plans/2026-12-26-canaux-diffusion.md) |
 | 9 | `facebook` | Publication directe sur la page de l'établissement, sous réserve de l'examen Meta | — | — |
 | 10 | `pilotage` | Tableau de bord, indicateurs, consultation du journal | [spec](specs/2026-12-26-pilotage-design.md) (implémentée) | [plan](plans/2026-12-26-pilotage.md) |
-| 11 | `mise-en-ligne` | Déploiement, HTTPS, sauvegardes, test de restauration | — | — |
+| 11 | `mise-en-ligne` | Déploiement, HTTPS, sauvegardes, test de restauration | [spec](specs/2026-12-27-mise-en-ligne-design.md) (implémentée) | [plan](plans/2026-12-27-mise-en-ligne.md) |
 | 12 | `moteur-correspondance` | Demandes de recherche, code SMS, analyse, relances, modération | [spec](specs/2026-12-26-moteur-correspondance-design.md) (implémentée) | [plan](plans/2026-12-26-moteur-correspondance.md) |
+| 13 | `conservation` | Effacement des dossiers clôturés et des coordonnées à l'échéance (RG-12), une fois la durée fixée | — | — |
 
 Le parcours principal est complet à l'étape 7.
 
@@ -68,5 +70,5 @@ Elles ne dépendent pas du code et leurs délais sont incertains :
 
 - examen de l'application et vérification de l'entreprise par Meta (étape 9) ;
 - avis juridique, dont le lieu d'hébergement (voir [`produit/decisions.md`](produit/decisions.md)) ;
-- choix d'un fournisseur de SMS (étape 12 au plus tard) ;
+- compte Twilio et enregistrement du nom d'expéditeur pour le Cameroun (demandes de recherche) ;
 - entretiens de terrain avec l'établissement pilote (questions Q1 à Q10 de [DA-01](produit/da-01-processus.md)).

@@ -1,7 +1,7 @@
 # Design — Mise en ligne
 
 Date : 2026-12-27
-Statut : Validée
+Statut : Implémentée
 Branche : `feature/mise-en-ligne`
 Plan : `docs/plans/2026-12-27-mise-en-ligne.md`
 

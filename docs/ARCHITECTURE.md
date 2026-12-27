@@ -107,7 +107,7 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 
 | Usage | Limite |
 | --- | --- |
-| Espace public | Versions publiées de dossiers en cours, champs publiés seulement (`PublicReleaseService`, filtre `VisibleToPublic`) |
+| Espace public et plan du site | Versions publiées de dossiers en cours, champs publiés seulement (`PublicReleaseService`, filtre `VisibleToPublic`) |
 | « J'ai une information » | L'avis visible dont on connaît l'adresse, pour trouver son dossier ; le retour est ensuite écrit dans le périmètre de cet établissement (`PublicFeedbackService`) |
 | Superadmin et session | Établissements, comptes et statistiques agrégées (`PlatformStatisticsService`), jamais le contenu des dossiers |
 | Tâches de fond | Traitement technique ; un établissement à la fois quand le métier est concerné |
@@ -144,6 +144,8 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 - **Toute route est fermée par défaut.** Une route publique porte `[AllowAnonymous]` et figure dans la liste d'`AccessTests` ; les autres portent `[RequirePermission(…)]` ou `[SuperAdminOnly]` si la connexion ne suffit pas.
 - Le serveur vérifie la permission à chaque requête ; l'interface ne fait que masquer.
 - Une ressource d'un autre établissement répond 404, pas 403.
+- En production, `deploy/web/security-headers.conf` interdit tout script intégré ou extérieur : un nouveau service appelé par le navigateur doit y être ajouté.
+- L'API croit `X-Forwarded-For` parce que seul le conteneur `web` peut la joindre.
 - Jetons des réseaux sociaux chiffrés en base et jamais renvoyés (RP-07).
 - Une demande de recherche se suit sans compte : un code par SMS ouvre une session de 30 minutes, dont seule l'empreinte est en base.
 - Une notification ne contient aucune donnée de patient (RG-14). L'e-mail à un média reprend un avis déjà public, mot pour mot ; la consigne de retrait ne donne que la référence.
@@ -157,3 +159,4 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 | 2026-12-24 | Sessions enregistrées en base et droits relus à chaque requête, plutôt que portés par le jeton |
 | 2026-12-24 | Isolation par filtre global et contrôle à l'écriture |
 | 2026-12-24 | Pas de rendu côté serveur |
+| 2026-12-27 | Un seul domaine : le conteneur du site relaie `/api`, sans CORS en production |

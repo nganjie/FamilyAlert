@@ -61,6 +61,7 @@ Deux filtres nommés dans le contexte : l'établissement et la suppression logiq
 
 ## Environnements
 
-- PostgreSQL 16 partout, extérieur au dépôt.
+- PostgreSQL 16 partout. En production, conteneur propre à FamilyAlert ; l'API y applique les migrations à son démarrage (`Database:MigrateOnStartup`).
+- Avant une migration qui supprime ou transforme des données : sauvegarde ([`DEPLOIEMENT.md`](DEPLOIEMENT.md)).
 - Connexion par `ConnectionStrings__Default`, jamais par un fichier versionné.
 - Reprise automatique après une coupure passagère de la base (`EnableRetryOnFailure`).
