@@ -17,7 +17,7 @@ public sealed partial class ConsoleSmsSender(ILogger<ConsoleSmsSender> logger) :
     private static partial void LogMessage(ILogger logger, string phone, string text);
 }
 
-/// <summary>Hors développement, tant qu'aucun fournisseur n'est choisi.</summary>
+/// <summary>Hors développement, tant que la section Sms est vide.</summary>
 public sealed class UnavailableSmsSender : ISmsSender
 {
     public bool IsAvailable => false;

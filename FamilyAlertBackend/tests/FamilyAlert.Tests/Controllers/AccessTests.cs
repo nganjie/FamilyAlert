@@ -15,6 +15,7 @@ public sealed class AccessTests(TestDatabaseFixture database) : IClassFixture<Te
         "GET api/public/releases/establishments",
         "GET api/public/releases/{code}",
         "GET api/public/searches/availability",
+        "GET api/public/sitemap.xml",
         "POST api/auth/activate",
         "POST api/auth/forgot-password",
         "POST api/auth/login",

@@ -1,4 +1,5 @@
 using System.Net;
+using System.Xml.Linq;
 using FamilyAlert.Entities.Data;
 using FamilyAlert.Models;
 using FamilyAlert.Tests.Fixtures;
@@ -44,6 +45,28 @@ public sealed class PublicReleaseTests(TestDatabaseFixture database) : IClassFix
                 body.ShouldNotContain(secret, Shouldly.Case.Insensitive, path);
             }
         }
+    }
+
+    [Fact]
+    public async Task Sitemap_ListsOnlyOnlineNotices()
+    {
+        var team = await TeamAsync();
+        var approved = await team.ApproveNewAsync();
+        var withdrawn = await team.PublishNewAsync();
+        await team.WithdrawAsync(withdrawn.Id, WithdrawalReason.NoLongerNeeded);
+        var online = await team.PublishNewAsync();
+
+        using var response = await api.Anonymous().GetAsync(
+            new Uri("/api/public/sitemap.xml", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/xml");
+        var map = XDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+        var addresses = map.Descendants().Where(e => e.Name.LocalName == "loc").Select(e => e.Value).ToList();
+        addresses[0].ShouldBe("https://site.test/");
+        addresses.ShouldContain($"https://site.test/avis/{online.PublicCode}");
+        addresses.ShouldNotContain($"https://site.test/avis/{withdrawn.PublicCode}");
+        addresses.ShouldAllBe(a => !a.EndsWith("/avis/", StringComparison.Ordinal));
+        addresses.Count(a => a.Contains(approved.Reference, StringComparison.Ordinal)).ShouldBe(0);
     }
 
     [Fact]

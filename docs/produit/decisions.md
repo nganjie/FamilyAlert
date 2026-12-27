@@ -24,6 +24,7 @@ Décisions du propriétaire prises après la version 1.4 des documents d'analyse
 | P-16 | 2026-12-26 | Diffusion | Affiche PDF, e-mail aux médias et partage WhatsApp, seulement pour un avis en ligne et avec son texte exact. L'affichage et le partage se confirment d'un clic. Quand un avis change ou quitte le site, le dossier liste où il circule encore ; la consigne aux médias part à la demande. Pas d'image sur WhatsApp | Précise DA-02 §4.3 et §4.5, DA-03 §8 |
 | P-17 | 2026-12-26 | Pilotage | Les consultations et partages sont comptés par avis et par jour, sans rien garder du visiteur : les chiffres sont indicatifs. Les délais sont des médianes. Le journal se lit dans les réglages. Un avis en ligne sans retour ni action depuis 7 jours (réglable) est signalé. Le superadmin ne voit que des totaux. La durée de saisie n'est pas mesurée | Précise DA-01 §8, DA-03 §5, RG-10, RG-15 |
 | P-18 | 2026-12-26 | Moteur de correspondance | Le score est rapporté à 60 points au moins, et un nom d'un seul mot compte peu : un âge, une ville et une période semblables ne suffisent pas. Chaque analyse relit tous les dossiers ouverts ; un dossier nouveau ou modifié est comparé environ dix minutes après. Une piste n'est jamais une identification : l'établissement la juge plausible, voit alors les coordonnées du demandeur, puis confirme ou écarte. Les données d'une demande sont effacées 90 jours après sa fin. Sans fournisseur de SMS, le formulaire reste fermé | Tranche O-08, O-09 et O-10 ; précise DA-00 §7 et DA-03 §11 |
+| P-19 | 2026-12-27 | Mise en ligne | Trois conteneurs sur un serveur, un seul domaine, HTTPS par le Nginx du serveur. Sauvegarde chiffrée chaque jour, gardée 30 jours et copiée ailleurs ; la clé qui la relit n'est jamais sur le serveur. Aucune trace des adresses visitées. SMS par Twilio, inactif sans compte | Précise DA-03 §9 |
 
 ## Conséquences acceptées
 
@@ -32,7 +33,7 @@ Décisions du propriétaire prises après la version 1.4 des documents d'analyse
 | P-04 | La plateforme ne garde aucune trace de l'accord d'un patient en état de s'exprimer. Le validateur est le seul contrôle avant publication. | À confirmer avec l'établissement et un juriste avant toute donnée réelle |
 | P-05 | Un mineur peut être saisi sous un autre type de cas, puis publié. | À confirmer avec l'établissement et un juriste avant toute donnée réelle |
 | P-03, P-06 | Les liens partagés sur WhatsApp et Facebook ont un aperçu identique pour tous les avis. | — |
-| P-03 | Une page masquée répond toujours 200 : son retrait des moteurs de recherche (D-09 de DA-00) repose sur une balise `noindex` posée par le navigateur. | Fait : `noindex` sur une page fermée ou inconnue. Demander aussi le retrait aux moteurs dans `mise-en-ligne` |
+| P-03 | Une page masquée répond toujours 200 : son retrait des moteurs de recherche (D-09 de DA-00) repose sur une balise `noindex` posée par le navigateur. | Fait : `noindex` sur une page fermée ou inconnue. Un avis fermé sort aussi de `/sitemap.xml` |
 
 DA-03 §9 interdit déjà toute donnée réelle avant autorisation formelle.
 
@@ -42,7 +43,7 @@ Points relevés à la lecture des DA. Chacun sera réglé dans la spec indiquée
 
 | # | Point | Spec |
 | --- | --- | --- |
-| O-01 | Nombre de validateurs, délais, matériel, canaux réels : questions Q1 à Q10 de DA-01 | avant `mise-en-ligne`. Les types et les textes fournis sont une proposition, à relire par l'établissement pilote |
-| O-07 | Durée de conservation des dossiers et des coordonnées ; hébergement ; conformité à la loi n° 2024/017 | avant `mise-en-ligne` |
-| O-11 | Fournisseur de SMS pour vérifier les téléphones ; sans lui, les demandes de recherche restent fermées | `mise-en-ligne` |
-| O-12 | Demandes de recherche au regard de la loi n° 2024/017 : accord du demandeur, données d'une personne qui n'a rien demandé, durée de 90 jours | avant `mise-en-ligne` |
+| O-01 | Nombre de validateurs, délais, matériel, canaux réels : questions Q1 à Q10 de DA-01 | avant toute donnée réelle. Les types et les textes fournis sont une proposition, à relire par l'établissement pilote |
+| O-07 | Durée de conservation des dossiers et des coordonnées ; lieu d'hébergement ; conformité à la loi n° 2024/017 | avant toute donnée réelle ; l'effacement sera fait dans `conservation` |
+| O-11 | Contrat avec Twilio, déjà branché, ou autre fournisseur de SMS ; sans compte, les demandes de recherche restent fermées | avant d'ouvrir les demandes |
+| O-12 | Demandes de recherche au regard de la loi n° 2024/017 : accord du demandeur, données d'une personne qui n'a rien demandé, durée de 90 jours | avant d'ouvrir les demandes |

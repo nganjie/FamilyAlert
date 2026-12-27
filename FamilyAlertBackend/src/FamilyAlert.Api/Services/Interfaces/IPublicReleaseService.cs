@@ -14,4 +14,7 @@ public interface IPublicReleaseService
 
     /// <summary>Établissements qui ont au moins un avis en ligne.</summary>
     Task<ApiResponse<IReadOnlyList<PublicEstablishmentDto>>> ListEstablishmentsAsync(CancellationToken ct);
+
+    /// <summary>Adresses des avis en ligne, les plus récents d'abord, dans la limite d'un plan de site.</summary>
+    Task<IReadOnlyList<PublicReleaseAddressDto>> ListOnlineAsync(CancellationToken ct);
 }

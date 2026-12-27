@@ -67,6 +67,11 @@ public sealed class AccountApi(TestDatabaseFixture database, params (string Key,
         }
 
         using var response = await client.SendAsync(request, Ct);
+        if (response.Content.Headers.ContentType?.MediaType != "application/json")
+        {
+            return new ApiReply(response.StatusCode, default);
+        }
+
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
         return new ApiReply(response.StatusCode, json.RootElement.Clone());
     }
