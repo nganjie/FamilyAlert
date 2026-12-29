@@ -16,6 +16,8 @@ public sealed class AccountTokenService(
 {
     public const int MaxCodeAttempts = 5;
 
+    public static readonly TimeSpan ConsolePassLifetime = TimeSpan.FromMinutes(15);
+
     private static readonly TimeSpan ActivationLifetime = TimeSpan.FromHours(72);
     private static readonly TimeSpan PasswordResetLifetime = TimeSpan.FromHours(1);
     private static readonly TimeSpan CodeLifetime = TimeSpan.FromMinutes(10);
@@ -96,6 +98,29 @@ public sealed class AccountTokenService(
 
         var accountId = challenge.AccountId;
         return await Repository.SaveAsync(ct) == SaveOutcome.Saved && isValid ? accountId : null;
+    }
+
+    public void IssueConsolePass(Guid accountId)
+        => Repository.Add(new AccountToken
+        {
+            AccountId = accountId,
+            Purpose = AccountTokenPurpose.ConsolePass,
+            Hash = Hash(NewSecret()),
+            ExpiresAt = clock.GetUtcNow() + ConsolePassLifetime,
+        });
+
+    public async Task<bool> ConsumeConsolePassAsync(Guid accountId, CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var pass = await Repository.Track<AccountToken>().FirstOrDefaultAsync(
+            t => t.AccountId == accountId && t.Purpose == AccountTokenPurpose.ConsolePass && t.ConsumedAt == null && t.ExpiresAt > now, ct);
+        if (pass is null)
+        {
+            return false;
+        }
+
+        pass.ConsumedAt = now;
+        return true;
     }
 
     public string TrustDevice(Guid accountId)
