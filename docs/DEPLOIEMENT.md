@@ -80,10 +80,10 @@ Garder une copie de ce fichier dans un gestionnaire de mots de passe : il n'est 
 
 | Adresse | Fichier | Exemple |
 | --- | --- | --- |
-| Site | `deploy/.env`, ligne `SITE_URL` | `https://avis.example.com` |
+| Site | `FamilyAlertBackend/src/FamilyAlert.Api/appsettings.Production.json`, `Site:BaseUrl` | `https://avis.example.com` |
 | API | `FamilyAlert.Web/src/environments/environment.prod.ts`, `apiBaseUrl` | `https://api.example.com/api` |
 
-L'adresse de l'API est fixée à la construction du site, qui échoue tant que l'exemple n'est pas remplacé. Elle n'est pas secrète : l'enregistrer dans le dépôt évite de la modifier à chaque `git pull`. L'API n'accepte les navigateurs que depuis `SITE_URL`.
+L'adresse de l'API est fixée à la construction du site, qui échoue tant que l'exemple n'est pas remplacé. L'API n'accepte les navigateurs que depuis l'adresse du site (CORS), qui sert aussi aux liens des e-mails et des affiches. Après un changement, reconstruire `web` pour l'adresse de l'API, `familyalert-api` pour celle du site.
 
 ### 5. Démarrer
 
@@ -229,7 +229,7 @@ Puis relancer la commande de démarrage. Si la version annulée avait changé la
 | `network … declared as external, but could not be found` | `DB_NETWORK` : reprendre la commande de l'étape 2 |
 | `password authentication failed` | `DB_PASSWORD` différent du mot de passe donné à l'étape 2 |
 | Erreur 502 | `familyalert-api` arrêtée, ou port de Nginx différent de `WEB_PORT` ou `API_PORT` |
-| Le site s'affiche mais ne charge rien | Console du navigateur. « CORS » : `SITE_URL` différent de l'adresse affichée, ou API arrêtée. « Content Security Policy » : `web` à reconstruire après un changement d'`environment.prod.ts` |
+| Le site s'affiche mais ne charge rien | Console du navigateur. « CORS » : `Site:BaseUrl` différent de l'adresse affichée, ou API arrêtée (une erreur 502 apparaît aussi comme une erreur CORS). « Content Security Policy » : `web` à reconstruire après un changement d'`environment.prod.ts` |
 | La construction de `web` s'arrête sur « Écrire l'adresse de l'API » | Étape 4 |
 | `Email not sent (SslHandshakeException)` | Certificat du serveur SMTP refusé, ou port 80 sortant bloqué : la validité du certificat est contrôlée en ligne |
 | `Email not sent (AuthenticationException)` | `EMAIL_USER_NAME` ou `EMAIL_PASSWORD` |
