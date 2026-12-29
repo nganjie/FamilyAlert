@@ -10,15 +10,17 @@ if [[ "${1:-}" != "--remplacer" ]]; then
   exit 1
 fi
 compose=(docker compose -f "$(dirname "$0")/docker-compose.yml")
+container="${DB_CONTAINER:-$(sed -n 's/^DB_CONTAINER=//p' "$(dirname "$0")/.env")}"
+: "${container:?Définir DB_CONTAINER dans deploy/.env}"
 
-"${compose[@]}" stop api
-trap '"${compose[@]}" start api' EXIT
+"${compose[@]}" stop familyalert-api
+trap '"${compose[@]}" start familyalert-api' EXIT
 
 # Une seule transaction, validée seulement si la sauvegarde a été lue jusqu'au bout. Sinon, la base reste telle qu'avant.
-"${compose[@]}" exec -T db bash -c '
+docker exec -i "$container" bash -c '
   set -euo pipefail
   {
-    echo "SET client_min_messages = warning; BEGIN; SET ROLE familyalert; DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+    echo "SET client_min_messages = warning; BEGIN; DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
     pg_restore --no-owner --no-privileges -f - && echo "COMMIT;"
-  } | psql -q -v ON_ERROR_STOP=1 -U postgres -d familyalert >/dev/null'
+  } | psql -q -v ON_ERROR_STOP=1 -U familyalert -d familyalert >/dev/null'
 echo "Base restaurée."

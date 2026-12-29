@@ -4,10 +4,10 @@ Procédure manuelle, sur un serveur Linux. Spec : [`mise-en-ligne`](specs/2026-1
 
 ```
 Visiteur ──HTTPS──▶ Nginx du serveur ──▶ 127.0.0.1:5300  web (site, relais de /api)
-                                                          └─▶ api ─▶ db (PostgreSQL 16)
+                                                          └─▶ familyalert-api ─▶ conteneur PostgreSQL 16 existant
 ```
 
-`api` et `db` ne sont joignables que par les autres conteneurs. Ne jamais publier leur port : l'API croit l'adresse de visiteur que `web` lui donne.
+PostgreSQL et Nginx sont déjà sur le serveur ; FamilyAlert ajoute deux conteneurs. L'API n'est joignable que par les autres conteneurs. Ne jamais publier son port : elle croit l'adresse de visiteur que `web` lui donne.
 
 ## Avant toute donnée réelle
 
@@ -19,7 +19,7 @@ Visiteur ──HTTPS──▶ Nginx du serveur ──▶ 127.0.0.1:5300  web (si
 
 ## Première installation
 
-Il faut un serveur Linux (2 Go de mémoire au moins, à confirmer à l'usage), un domaine qui pointe vers lui, Docker avec Compose 2.20 ou plus, Nginx, Certbot, `age`, et un service d'envoi d'e-mails (SMTP) autorisé à écrire au nom du domaine. Seuls les ports 22, 80 et 443 sont ouverts.
+Il faut un serveur Linux (2 Go de mémoire au moins, à confirmer à l'usage), un domaine qui pointe vers lui, Docker avec Compose 2.20 ou plus, un conteneur PostgreSQL 16, Nginx, Certbot, `age`, et un service d'envoi d'e-mails (SMTP) autorisé à écrire au nom du domaine. Seuls les ports 22, 80 et 443 sont ouverts.
 
 ### 1. Récupérer le code
 
@@ -31,7 +31,33 @@ git clone --branch master https://github.com/nganjie/FamilyAlert.git ~/familyale
 cd ~/familyalert
 ```
 
-### 2. Remplir les réglages
+### 2. Créer la base
+
+Il faut le nom du conteneur PostgreSQL, son superutilisateur (`POSTGRES_USER`), une base où il peut se connecter (`POSTGRES_DB`) et son réseau. Les deux commandes suivantes les donnent :
+
+```bash
+docker inspect <conteneur-postgres> --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^POSTGRES_(USER|DB)='
+```
+
+```bash
+docker inspect <conteneur-postgres> --format '{{range $nom, $r := .NetworkSettings.Networks}}{{println $nom}}{{end}}'
+```
+
+Si la première n'affiche rien, les deux valeurs sont `postgres`. Choisir le mot de passe de l'utilisateur `familyalert` et le noter pour l'étape suivante :
+
+```bash
+FA_DB_PASSWORD=$(openssl rand -hex 32); echo "$FA_DB_PASSWORD"
+```
+
+Puis, dans le même terminal :
+
+```bash
+docker exec -i <conteneur-postgres> psql -U <superutilisateur> -d <base-existante> -v ON_ERROR_STOP=1 -v password="'$FA_DB_PASSWORD'" < deploy/create-database.sql
+```
+
+La réponse attendue est `CREATE ROLE`, `CREATE DATABASE`, `REVOKE`. L'utilisateur créé ne peut faire ni base ni compte, et les autres applications ne peuvent pas se connecter à cette base. Le superutilisateur, lui, y a accès : aucune autre application ne doit l'utiliser.
+
+### 3. Remplir les réglages
 
 ```bash
 cp deploy/.env.example deploy/.env
@@ -41,7 +67,7 @@ cp deploy/.env.example deploy/.env
 chmod 600 deploy/.env
 ```
 
-Remplir `deploy/.env`. Chaque secret se crée avec la commande suivante, une fois par ligne :
+Remplir `deploy/.env` : `DB_CONTAINER` et `DB_NETWORK` viennent de l'étape 2, `DB_PASSWORD` est le mot de passe choisi. `JWT_SIGNING_KEY` se crée ainsi :
 
 ```bash
 openssl rand -hex 32
@@ -49,19 +75,19 @@ openssl rand -hex 32
 
 Garder une copie de ce fichier dans un gestionnaire de mots de passe : il n'est pas dans les sauvegardes.
 
-### 3. Démarrer
+### 4. Démarrer
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
-La première construction prend quelques minutes. Les tables sont créées au démarrage. Les trois conteneurs doivent être `healthy` :
+La première construction prend quelques minutes. Les tables sont créées au démarrage. Les deux conteneurs doivent être `healthy` :
 
 ```bash
 docker compose -f deploy/docker-compose.yml ps
 ```
 
-### 4. Domaine et HTTPS
+### 5. Domaine et HTTPS
 
 ```bash
 sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/familyalert
@@ -87,23 +113,23 @@ Certbot renouvelle ensuite le certificat seul. Vérifier que la réponse contien
 curl https://avis.example.com/api/health
 ```
 
-Derrière Cloudflare, configurer aussi `set_real_ip_from` et `real_ip_header CF-Connecting-IP` : sinon tous les visiteurs partagent les mêmes limites.
+Derrière Cloudflare, un certificat d'origine Cloudflare peut remplacer Certbot. Configurer aussi, une seule fois par serveur, `set_real_ip_from` et `real_ip_header CF-Connecting-IP` : sinon tous les visiteurs partagent les mêmes limites.
 
-### 5. Premier superadmin
+### 6. Premier superadmin
 
 L'adresse `SUPER_ADMIN_EMAIL` reçoit un lien d'activation, valable 72 heures. S'il n'arrive pas, corriger l'envoi d'e-mails, puis utiliser « Mot de passe oublié » avec cette adresse.
 
-### 6. SMS (facultatif)
+### 7. SMS (facultatif)
 
 Sans SMS, tout fonctionne sauf « Je cherche un proche », qui reste fermé. Pour l'ouvrir : créer un compte Twilio, y enregistrer le nom d'expéditeur pour le Cameroun (l'enregistrement est exigé pour MTN et peut prendre plusieurs semaines), remplir les trois lignes `SMS_…` et relancer la commande de démarrage. Chaque SMS est facturé par Twilio, qui reçoit le numéro du demandeur.
 
-### 7. Moteurs de recherche
+### 8. Moteurs de recherche
 
 Déclarer le site dans Google Search Console et y donner l'adresse `https://avis.example.com/sitemap.xml`. Un avis fermé sort de cette liste et sa page demande à ne plus être référencée. Pour un retrait urgent, utiliser l'outil « Suppressions » de la console.
 
 ## Sauvegardes
 
-La base est sauvegardée chaque nuit et chiffrée. Le serveur ne peut pas relire ses propres sauvegardes : il n'a que la clé publique.
+La base `familyalert` seule est sauvegardée, chaque nuit, et chiffrée. Le serveur ne peut pas relire ses propres sauvegardes : il n'a que la clé publique.
 
 1. **Sur votre ordinateur**, pas sur le serveur, créer la clé :
 
@@ -147,7 +173,7 @@ La sauvegarde est lue dans une base jetable, sans réseau. Le script affiche le 
 age --decrypt --identity familyalert-sauvegardes.key <sauvegarde.dump.age> | ssh <serveur> 'cd familyalert && deploy/restore.sh --remplacer'
 ```
 
-L'API est arrêtée pendant l'opération. Si la sauvegarde est abîmée, la base reste telle qu'avant. Après la perte du serveur : refaire l'installation avec le même `deploy/.env`, puis restaurer.
+L'API est arrêtée pendant l'opération. Si la sauvegarde est abîmée, la base reste telle qu'avant. Après la perte du serveur : refaire l'installation avec les mêmes réglages, puis restaurer.
 
 Une restauration ramène aussi ce qui a été retiré ou effacé depuis : vérifier les avis en ligne et retirer ceux qui ne doivent plus l'être.
 
@@ -166,7 +192,7 @@ docker compose -f deploy/docker-compose.yml up -d --build
 Le service est coupé quelques secondes. Reconstruire chaque mois même sans nouveauté, pour recevoir les correctifs de sécurité :
 
 ```bash
-docker compose -f deploy/docker-compose.yml build --pull && docker compose -f deploy/docker-compose.yml pull db && docker compose -f deploy/docker-compose.yml up -d
+docker compose -f deploy/docker-compose.yml build --pull && docker compose -f deploy/docker-compose.yml up -d
 ```
 
 ### Revenir en arrière
@@ -183,15 +209,16 @@ Puis relancer la commande de démarrage. Si la version annulée avait changé la
 - Les journaux, sans adresse visitée ni donnée de patient :
 
   ```bash
-  docker compose -f deploy/docker-compose.yml logs --tail 100 api
+  docker compose -f deploy/docker-compose.yml logs --tail 100 familyalert-api
   ```
 
 | Symptôme | Piste |
 | --- | --- |
 | `required variable … is missing` | Une ligne de `deploy/.env` est vide |
-| `api` redémarre en boucle | Journal de `api` : réglage refusé ou migration en échec |
-| `password authentication failed` | `DB_APP_PASSWORD` changé après la première installation : le compte de la base garde l'ancien |
-| Erreur 502 | `api` arrêtée, ou port de Nginx différent de `WEB_PORT` |
+| `familyalert-api` redémarre en boucle | Son journal : réglage refusé, base injoignable ou migration en échec |
+| `network … declared as external, but could not be found` | `DB_NETWORK` : reprendre la commande de l'étape 2 |
+| `password authentication failed` | `DB_PASSWORD` différent du mot de passe donné à l'étape 2 |
+| Erreur 502 | `familyalert-api` arrêtée, ou port de Nginx différent de `WEB_PORT` |
 | `Email not sent (SslHandshakeException)` | Certificat du serveur SMTP refusé, ou port 80 sortant bloqué : la validité du certificat est contrôlée en ligne |
 | `Email not sent (AuthenticationException)` | `EMAIL_USER_NAME` ou `EMAIL_PASSWORD` |
 | Trop de monde bloqué (« Trop de demandes ») | L'API ne voit pas la vraie adresse des visiteurs : en-tête `X-Forwarded-For` de Nginx, ou Cloudflare |
