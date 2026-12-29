@@ -62,6 +62,9 @@ public sealed record EmailOutcomeDto(bool EmailSent);
 /// <param name="ActivationLink">Montré une seule fois, pour être transmis autrement si l'e-mail n'arrive pas.</param>
 public sealed record ActivationDto(Guid AccountId, string ActivationLink, bool EmailSent);
 
+/// <summary>Établissement ajouté par le superadmin, déjà actif, et lien de son premier administrateur.</summary>
+public sealed record CreatedEstablishmentDto(Guid Id, ActivationDto Activation);
+
 /// <summary>Vue de l'établissement sur lui-même. Nom et type ont été vérifiés : seul le superadmin les modifie.</summary>
 public sealed record EstablishmentProfileDto(
     Guid Id, string Name, EstablishmentType Type, Region Region, string City, string? Address, string Phone, string Email,

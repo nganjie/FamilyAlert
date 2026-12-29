@@ -8,6 +8,8 @@ namespace FamilyAlert.Tests.Controllers;
 
 public sealed class EstablishmentTests(TestDatabaseFixture database) : IClassFixture<TestDatabaseFixture>, IAsyncDisposable
 {
+    private const string Establishments = "/api/super-admin/establishments";
+
     private readonly AccountApi api = new(database);
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -63,6 +65,44 @@ public sealed class EstablishmentTests(TestDatabaseFixture database) : IClassFix
         replies.Count(r => r.Status == HttpStatusCode.OK).ShouldBe(1);
         replies.Count(r => r.Status == HttpStatusCode.Conflict).ShouldBe(1);
         (await api.ReadAsync(c => c.Set<User>().CountAsync(Ct), id)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Create_BySuperAdmin_IsActiveWithItsFirstAdministrator()
+    {
+        var request = NewRequest();
+        var superAdmin = await SuperAdminAsync();
+
+        var reply = await AccountApi.SendAsync(superAdmin, HttpMethod.Post, Establishments, request);
+
+        reply.Status.ShouldBe(HttpStatusCode.OK, reply.Body.ToString());
+        var id = reply.Data.GetProperty("id").GetGuid();
+        var link = api.Emails.LastLinkToken(request.ApplicantEmail);
+        reply.Data.GetProperty("activation").GetProperty("activation_link").GetString().ShouldBe($"https://site.test/activation#{link}");
+        var hospital = await FindAsync(id);
+        (hospital.Status, hospital.Name, hospital.ApplicantEmail).ShouldBe((EstablishmentStatus.Active, request.Name, null));
+        (await api.ReadAsync(c => c.Set<Role>().CountAsync(Ct), id)).ShouldBe(4);
+        (await api.ReadAsync(c => c.Set<CaseType>().AnyAsync(Ct), id)).ShouldBeTrue();
+        (await api.ReadAsync(c => c.Set<User>().SingleAsync(Ct), id)).Name.ShouldBe(request.ApplicantName);
+        (await api.ReadLogAsync(id)).ShouldAllBe(e => e.ActorType == ActorType.SuperAdmin && e.EstablishmentId == id);
+
+        var password = new SetPasswordRequest(link, AccountApi.Password);
+        (await AccountApi.SendAsync(api.Anonymous(), HttpMethod.Post, "/api/auth/activate", password)).Status.ShouldBe(HttpStatusCode.OK);
+        (await api.LoginAsync(request.ApplicantEmail)).Data.GetProperty("status").GetString().ShouldBe("code_required");
+    }
+
+    [Fact]
+    public async Task Create_EmailAlreadyUsedOrNotSuperAdmin_SavesNothing()
+    {
+        var used = (await api.AddHospitalAsync()).Admin;
+        var request = NewRequest() with { ApplicantEmail = used.Email };
+
+        (await AccountApi.SendAsync(await SuperAdminAsync(), HttpMethod.Post, Establishments, request))
+            .ShouldFail(HttpStatusCode.Conflict, "account.email_unavailable");
+        (await AccountApi.SendAsync(await api.SignedInAsync(used), HttpMethod.Post, Establishments, NewRequest() with { Name = request.Name }))
+            .Status.ShouldBe(HttpStatusCode.Forbidden);
+
+        (await api.ReadAsync(c => c.Set<Establishment>().AnyAsync(e => e.Name == request.Name, Ct))).ShouldBeFalse();
     }
 
     [Fact]
@@ -184,7 +224,7 @@ public sealed class EstablishmentTests(TestDatabaseFixture database) : IClassFix
         "6 00 00 00 03",
         AccountApi.NewEmail());
 
-    private static string Path(Guid id, string action) => $"/api/super-admin/establishments/{id}/{action}";
+    private static string Path(Guid id, string action) => $"{Establishments}/{id}/{action}";
 
     private static Task<ApiReply> DecideAsync(HttpClient client, Guid id, string action)
         => AccountApi.SendAsync(client, HttpMethod.Post, Path(id, action), new DecisionRequest("Motif fictif"));

@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { SuperAdminAccountPage } from './pages/account/account-page';
 import { EstablishmentPage } from './pages/establishments/establishment-page';
 import { EstablishmentsPage } from './pages/establishments/establishments-page';
+import { NewEstablishmentPage } from './pages/establishments/new-establishment-page';
 import { MatchingSettingsPage } from './pages/searches/matching-settings-page';
 import { SearchDetailPage } from './pages/searches/search-detail-page';
 import { SearchesPage } from './pages/searches/searches-page';
@@ -19,6 +20,11 @@ const routes: Routes = [
         path: 'etablissements',
         component: EstablishmentsPage,
         title: 'Établissements — FamilyAlert',
+      },
+      {
+        path: 'etablissements/nouveau',
+        component: NewEstablishmentPage,
+        title: 'Ajouter un établissement — FamilyAlert',
       },
       {
         path: 'etablissements/:id',
