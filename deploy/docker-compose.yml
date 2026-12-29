@@ -1,4 +1,4 @@
-# FamilyAlert en production : site, API et base. HTTPS est terminé par le Nginx du serveur.
+# FamilyAlert en production : site et API. PostgreSQL et le Nginx qui termine HTTPS sont sur le serveur, hors de ce fichier.
 #   docker compose -f deploy/docker-compose.yml up -d --build
 # Procédure complète : docs/DEPLOIEMENT.md
 
@@ -26,10 +26,11 @@ services:
     networks:
       - front
     depends_on:
-      api:
+      familyalert-api:
         condition: service_healthy
 
-  api:
+  # Ce nom est visible sur le réseau de la base, partagé avec d'autres applications : « api » y serait ambigu.
+  familyalert-api:
     <<: *common
     build:
       context: ..
@@ -39,7 +40,7 @@ services:
     tmpfs:
       - /tmp
     environment:
-      ConnectionStrings__Default: Host=db;Database=familyalert;Username=familyalert;Password=${DB_APP_PASSWORD:?à définir dans deploy/.env}
+      ConnectionStrings__Default: Host=${DB_CONTAINER:?à définir dans deploy/.env};Database=familyalert;Username=familyalert;Password=${DB_PASSWORD:?à définir dans deploy/.env}
       Database__MigrateOnStartup: "true"
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?à définir dans deploy/.env}
       Site__BaseUrl: ${SITE_URL:?à définir dans deploy/.env}
@@ -52,39 +53,15 @@ services:
       Sms__AccountSid: ${SMS_ACCOUNT_SID:-}
       Sms__AuthToken: ${SMS_AUTH_TOKEN:-}
       Sms__Sender: ${SMS_SENDER:-}
-      # L'API croit X-Forwarded-For parce que seul le conteneur web peut la joindre. Ne jamais publier son port.
+      # L'API croit X-Forwarded-For posé par le conteneur web. Ne jamais publier son port.
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
     networks:
       - front
-      - back
-    depends_on:
-      db:
-        condition: service_healthy
-
-  db:
-    <<: *common
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?à définir dans deploy/.env}
-      APP_PASSWORD: ${DB_APP_PASSWORD:?à définir dans deploy/.env}
-    volumes:
-      - database:/var/lib/postgresql/data
-      - ./db:/docker-entrypoint-initdb.d:ro
-    networks:
-      - back
-    healthcheck:
-      # La base de l'application, pas le serveur : à la première création, il répond avant qu'elle existe.
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "familyalert", "-d", "familyalert"]
-      interval: 10s
-      timeout: 5s
-      start_period: 60s
-      start_interval: 2s
-      retries: 5
+      - database
 
 networks:
   front:
-  back:
-    internal: true
-
-volumes:
+  # Réseau existant du conteneur PostgreSQL : l'API y joint la base par le nom de ce conteneur.
   database:
+    name: ${DB_NETWORK:?à définir dans deploy/.env}
+    external: true
