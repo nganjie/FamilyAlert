@@ -111,9 +111,14 @@ public sealed class AuthService(
         currentUser.SignIn(account.Id, account.Kind, account.EstablishmentId);
         var needsCode = currentUser.IsSuperAdmin
             || (await sessions.ReadPermissionsAsync(account.Id, ct)).Any(Permissions.Sensitive.Contains);
-        return needsCode && !await tokens.IsTrustedDeviceAsync(account.Id, request.DeviceToken, ct)
-            ? await SendCodeAsync(account, ct)
-            : await OpenSessionAsync(account, request.IsPersonalDevice, deviceToken: null, ct);
+        if (!needsCode || await tokens.IsTrustedDeviceAsync(account.Id, request.DeviceToken, ct))
+        {
+            return await OpenSessionAsync(account, request.IsPersonalDevice, deviceToken: null, ct);
+        }
+
+        return await tokens.ConsumeConsolePassAsync(account.Id, ct)
+            ? await OpenSessionAsync(account, request.IsPersonalDevice, tokens.TrustDevice(account.Id), ct)
+            : await SendCodeAsync(account, ct);
     }
 
     private async Task<bool> RecordFailureAsync(Account account, CancellationToken ct)

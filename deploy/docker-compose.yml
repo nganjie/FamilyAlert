@@ -39,7 +39,7 @@ services:
     tmpfs:
       - /tmp
     environment:
-      ConnectionStrings__Default: Host=${DB_CONTAINER:?à définir dans deploy/.env};Database=familyalert;Username=familyalert;Password=${DB_PASSWORD:?à définir dans deploy/.env}
+      ConnectionStrings__Default: Host=${DB_CONTAINER:?à définir dans deploy/.env};Database=familyalert;Username=familyalert;Password=${DB_PASSWORD:?à définir dans deploy/.env};GSS Encryption Mode=Disable
       Database__MigrateOnStartup: "true"
       Jwt__SigningKey: ${JWT_SIGNING_KEY:?à définir dans deploy/.env}
       SuperAdmin__Email: ${SUPER_ADMIN_EMAIL:?à définir dans deploy/.env}

@@ -127,7 +127,23 @@ Derrière Cloudflare, un certificat d'origine Cloudflare peut remplacer Certbot.
 
 ### 7. Premier superadmin
 
-L'adresse `SUPER_ADMIN_EMAIL` reçoit un lien d'activation, valable 72 heures. S'il n'arrive pas, corriger l'envoi d'e-mails, puis utiliser « Mot de passe oublié » avec cette adresse.
+Depuis le serveur, sans e-mail :
+
+```bash
+deploy/superadmin.sh creer <e-mail>
+```
+
+La commande demande un mot de passe, sans l'afficher. Se connecter dans les 15 minutes sur `/connexion` : cette connexion ne demande pas de code, et l'appareil est reconnu 30 jours. Sur un autre appareil, ou après 30 jours, un code est envoyé par e-mail ; sans e-mail, relancer la commande.
+
+| Commande | Effet |
+| --- | --- |
+| `deploy/superadmin.sh creer <e-mail>` | Crée le compte, ou lui donne un nouveau mot de passe et ferme ses sessions |
+| `deploy/superadmin.sh liste` | Affiche les comptes |
+| `deploy/superadmin.sh desactiver <e-mail>` | Ferme le compte, sauf si c'est le seul actif |
+
+Autre moyen, si les e-mails partent : `SUPER_ADMIN_EMAIL` reçoit au premier démarrage un lien d'activation, valable 72 heures.
+
+Les établissements, eux, ont toujours besoin des e-mails pour activer leurs comptes et recevoir leurs codes.
 
 ### 8. SMS (facultatif)
 
@@ -232,6 +248,7 @@ Puis relancer la commande de démarrage. Si la version annulée avait changé la
 | Le site s'affiche mais ne charge rien | Console du navigateur. « CORS » : `Site:BaseUrl` différent de l'adresse affichée, ou API arrêtée (une erreur 502 apparaît aussi comme une erreur CORS). « Content Security Policy » : `web` à reconstruire après un changement d'`environment.prod.ts` |
 | La construction de `web` s'arrête sur « Écrire l'adresse de l'API » | Étape 4 |
 | `Email not sent (SslHandshakeException)` | Certificat du serveur SMTP refusé, ou port 80 sortant bloqué : la validité du certificat est contrôlée en ligne |
+| `Email not sent (ParseException)` | `EMAIL_FROM` ou `SUPER_ADMIN_EMAIL` n'est pas une adresse complète |
 | `Email not sent (AuthenticationException)` | `EMAIL_USER_NAME` ou `EMAIL_PASSWORD` |
 | Trop de monde bloqué (« Trop de demandes ») | L'API ne voit pas la vraie adresse des visiteurs : en-tête `X-Forwarded-For` de Nginx, ou Cloudflare |
 | `SMS not sent (BadRequest)` | Nom d'expéditeur non enregistré, ou numéro refusé : le détail est dans la console Twilio |

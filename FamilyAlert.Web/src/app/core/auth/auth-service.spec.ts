@@ -92,6 +92,25 @@ describe('AuthService', () => {
     expect(localStorage.getItem('fa_devices')).not.toContain('personne');
   });
 
+  it("garde le jeton d'appareil d'une connexion dispensée de code", async () => {
+    const login = auth.login(ME.email, 'phrase fictive', false);
+    http.expectOne('/api/auth/login').flush(
+      ok({
+        status: 'signed_in',
+        session: sessionOf('s1'),
+        challenge_id: null,
+        device_token: 'appareil',
+      }),
+    );
+    await settle();
+    http.expectOne('/api/me').flush(ok(ME));
+    await login;
+
+    void auth.login(ME.email, 'phrase fictive', false);
+    const call = http.expectOne('/api/auth/login');
+    expect((call.request.body as { device_token: string | null }).device_token).toBe('appareil');
+  });
+
   it('rétablit une session gardée, en un seul appel', async () => {
     writeSession(localStorage, toStored(sessionOf('s1')));
     const both = Promise.all([auth.restore(), auth.restore()]);
