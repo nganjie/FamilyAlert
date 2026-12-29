@@ -32,7 +32,7 @@
     <a [routerLink]="accountPath()" routerLinkActive="is-current" ariaCurrentWhenActive="page">
       <fa-initials [name]="person()" />
       <span>
-        {{ person() }}
+        {{ personParts()[0] }}<wbr />{{ personParts()[1] }}
         <small>Mon compte</small>
       </span>
     </a>

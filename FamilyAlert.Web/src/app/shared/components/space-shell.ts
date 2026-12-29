@@ -58,6 +58,8 @@ export class SpaceShell {
 
   protected readonly barItems = computed(() => this.items().slice(0, BAR_ITEMS));
   protected readonly person = computed(() => this.auth.me()?.name ?? this.auth.me()?.email ?? '');
+  /** Une adresse e-mail trop longue passe à la ligne avant « @ », pas au milieu d'un mot. */
+  protected readonly personParts = computed(() => this.person().split(/(?=@)/));
   protected readonly isMenuOpen = signal(false);
   private readonly side = viewChild.required<ElementRef<HTMLElement>>('side');
   private readonly menuButton = viewChild.required<ElementRef<HTMLElement>>('menuButton');

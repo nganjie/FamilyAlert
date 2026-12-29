@@ -10,7 +10,7 @@ import { CreatedEstablishmentDto } from '../../data-access/models';
   selector: 'fa-new-establishment-page',
   standalone: false,
   templateUrl: './new-establishment-page.html',
-  styleUrl: './establishment-page.scss',
+  styleUrl: './new-establishment-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewEstablishmentPage {

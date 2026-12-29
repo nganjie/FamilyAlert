@@ -18,25 +18,27 @@
       </div>
     </div>
   } @else {
-    <form class="stack" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <form class="layout" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
       <fa-establishment-fields [controls]="form.controls" />
-      <label class="choice choice-card">
-        <input type="checkbox" [formControl]="isVerified" />
-        <span>J'ai vérifié la demande signée par la direction</span>
-      </label>
-      @if (creating.error(); as message) {
-        <fa-error [text]="message" />
-      }
-      <div class="actions">
-        <button
-          type="submit"
-          class="btn"
-          [disabled]="isVerified.invalid || creating.running()"
-          [attr.aria-busy]="creating.running()"
-        >
-          <svg faIcon="plus"></svg>Ajouter l'établissement
-        </button>
-        <a class="btn btn-secondary" routerLink="/superadmin/etablissements">Annuler</a>
+      <div class="card confirm">
+        <label class="choice choice-card">
+          <input type="checkbox" [formControl]="isVerified" />
+          <span>J'ai vérifié la demande signée par la direction</span>
+        </label>
+        @if (creating.error(); as message) {
+          <fa-error [text]="message" />
+        }
+        <div class="actions">
+          <button
+            type="submit"
+            class="btn"
+            [disabled]="isVerified.invalid || creating.running()"
+            [attr.aria-busy]="creating.running()"
+          >
+            <svg faIcon="plus"></svg>Ajouter l'établissement
+          </button>
+          <a class="btn btn-secondary" routerLink="/superadmin/etablissements">Annuler</a>
+        </div>
       </div>
     </form>
   }
