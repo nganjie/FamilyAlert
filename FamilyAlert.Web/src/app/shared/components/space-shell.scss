@@ -107,7 +107,7 @@ aside a,
 
 main {
   min-width: 0;
-  max-width: 80rem;
+  max-width: 100rem;
   padding: ds.space(16) ds.space(16) calc(#{$bar} + 2rem + env(safe-area-inset-bottom));
 
   @include ds.up('md') {

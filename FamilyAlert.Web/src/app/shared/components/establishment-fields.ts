@@ -37,7 +37,7 @@ type EstablishmentControls = Record<
   selector: 'fa-establishment-fields',
   standalone: false,
   templateUrl: './establishment-fields.html',
-  styles: ':host { display: contents }',
+  styleUrl: './establishment-fields.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EstablishmentFields {

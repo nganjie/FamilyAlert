@@ -1,0 +1,31 @@
+// Les deux blocs se placent dans la grille de la page qui les reçoit.
+:host {
+  display: contents;
+}
+
+// Deux colonnes selon la place du bloc, pas celle de l'écran : les blocs peuvent être côte à côte.
+fieldset {
+  container-type: inline-size;
+}
+
+@mixin two-columns {
+  .fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .is-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (min-width: 30rem) {
+  .establishment {
+    @include two-columns;
+  }
+}
+
+@container (min-width: 38rem) {
+  .applicant {
+    @include two-columns;
+  }
+}
