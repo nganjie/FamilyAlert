@@ -1,5 +1,7 @@
 # FamilyAlert en production : site et API. PostgreSQL et le Nginx qui termine HTTPS sont sur le serveur, hors de ce fichier.
-#   docker compose -f deploy/docker-compose.yml up -d --build
+#   docker compose -f deploy/docker-compose.yml up -d --build                  (tout)
+#   docker compose -f deploy/docker-compose.yml up -d --build web              (le site seul)
+#   docker compose -f deploy/docker-compose.yml up -d --build familyalert-api  (l'API seule)
 # Procédure complète : docs/DEPLOIEMENT.md
 
 name: familyalert
@@ -25,9 +27,6 @@ services:
       - "127.0.0.1:${WEB_PORT:-5300}:8080"
     networks:
       - front
-    depends_on:
-      familyalert-api:
-        condition: service_healthy
 
   # Ce nom est visible sur le réseau de la base, partagé avec d'autres applications : « api » y serait ambigu.
   familyalert-api:
@@ -53,8 +52,10 @@ services:
       Sms__AccountSid: ${SMS_ACCOUNT_SID:-}
       Sms__AuthToken: ${SMS_AUTH_TOKEN:-}
       Sms__Sender: ${SMS_SENDER:-}
-      # L'API croit X-Forwarded-For posé par le conteneur web. Ne jamais publier son port.
+      # L'API croit X-Forwarded-For posé par le Nginx du serveur. Ne jamais publier son port ailleurs que sur 127.0.0.1.
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${API_PORT:-5301}:8080"
     networks:
       - front
       - database

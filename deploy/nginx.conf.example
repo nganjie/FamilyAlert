@@ -1,5 +1,8 @@
-# Nginx du serveur : HTTPS pour FamilyAlert. Remplacer avis.example.com par le domaine (et 5300 si WEB_PORT a changé).
-# Le certificat est ajouté par : certbot --nginx -d avis.example.com
+# Nginx du serveur : HTTPS pour FamilyAlert. Remplacer avis.example.com (site) et api.example.com (API),
+# et les ports si WEB_PORT ou API_PORT ont changé.
+# Les certificats sont ajoutés par : certbot --nginx --redirect -d avis.example.com -d api.example.com
+
+# Site
 server {
     listen 80;
     listen [::]:80;
@@ -11,6 +14,26 @@ server {
 
     location / {
         proxy_pass http://127.0.0.1:5300;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+    }
+}
+
+# API
+server {
+    listen 80;
+    listen [::]:80;
+    server_name api.example.com;
+
+    access_log off;
+    error_log /var/log/nginx/familyalert-error.log crit;
+    # Pas de compression : mêler un secret et une saisie du visiteur aide à deviner le secret.
+    gzip off;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location / {
+        proxy_pass http://127.0.0.1:5301;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         # Remplace ce que le visiteur aurait envoyé : les limites par adresse en dépendent.

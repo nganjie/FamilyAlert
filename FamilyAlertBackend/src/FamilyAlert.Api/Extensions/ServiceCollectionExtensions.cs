@@ -32,7 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddAccountOptions(configuration, environment);
         services.AddAccessControl();
         services.AddRateLimits();
-        services.AddWebApi(environment);
+        services.AddWebApi(configuration, environment);
 
         // Services métier : une ligne par interface.
         services.AddScoped<IHealthService, HealthService>();
@@ -161,7 +161,7 @@ public static class ServiceCollectionExtensions
         services.AddHealthChecks().AddDbContextCheck<FamilyAlertDataContext>();
     }
 
-    private static void AddWebApi(this IServiceCollection services, IHostEnvironment environment)
+    private static void AddWebApi(this IServiceCollection services, IConfiguration configuration, IHostEnvironment environment)
     {
         services.AddControllers(o => o.ModelBinderProviders.Insert(0, new EnumQueryBinderProvider()))
             .AddJsonOptions(o =>
@@ -180,8 +180,13 @@ public static class ServiceCollectionExtensions
         if (environment.IsDevelopment())
         {
             services.AddOpenApi();
-            services.AddCors(o => o.AddDefaultPolicy(p => p.WithOrigins(DevelopmentSite).AllowAnyHeader().AllowAnyMethod()));
         }
+
+        // Un navigateur n'appelle l'API que depuis le site. Une adresse invalide est signalée par la validation de SiteOptions.
+        var site = environment.IsDevelopment() ? DevelopmentSite : configuration[$"{SiteOptions.SectionName}:BaseUrl"];
+        var origins = Uri.TryCreate(site, UriKind.Absolute, out var url) ? [url.GetLeftPart(UriPartial.Authority)] : Array.Empty<string>();
+        services.AddCors(o => o.AddDefaultPolicy(
+            p => p.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod().SetPreflightMaxAge(TimeSpan.FromHours(2))));
     }
 
     private static BadRequestObjectResult InvalidRequest(ActionContext context)

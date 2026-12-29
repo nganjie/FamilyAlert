@@ -8,17 +8,23 @@ public static class ApplicationBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(app);
         app.UseExceptionHandler();
+        app.UseCors();
 
         if (app.Environment.IsDevelopment())
         {
-            app.UseCors();
             app.MapOpenApi().AllowAnonymous();
         }
 
         // Les réponses portent des données personnelles : rien ne doit rester dans le cache d'un ordinateur partagé.
         app.Use((context, next) =>
         {
-            context.Response.Headers.CacheControl = "no-store";
+            var headers = context.Response.Headers;
+            headers.CacheControl = "no-store";
+
+            // L'API a sa propre adresse : ses réponses ne sont ni des pages, ni des résultats de recherche.
+            headers.XContentTypeOptions = "nosniff";
+            headers.ContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
+            headers["X-Robots-Tag"] = "noindex";
             return next(context);
         });
         app.UseRateLimiter();
