@@ -18,13 +18,13 @@ L'API refuse déjà de démarrer si un réglage manque. Il n'existe ni image, ni
 | # | Question | Décision | État |
 | --- | --- | --- | --- |
 | L1 | Forme | Docker Compose, deux conteneurs : `web` (Nginx, site compilé) et `familyalert-api`. Base et utilisateur réservés dans le conteneur PostgreSQL 16 existant (P-20, qui remplace un conteneur propre à FamilyAlert) | validée |
-| L2 | Adresse | Un seul domaine : `web` sert le site et relaie `/api`. Pas de CORS en production | validée |
-| L3 | HTTPS | Terminé par le Nginx du serveur, avec Let's Encrypt. `web` n'écoute que sur `127.0.0.1` | validée |
+| L2 | Adresses | Deux sous-domaines, site et API (P-21, qui remplace un domaine unique). L'adresse de l'API est dans `environment.prod.ts` ; l'API n'accepte que l'origine `Site:BaseUrl` | validée |
+| L3 | HTTPS | Terminé par le Nginx du serveur, avec Let's Encrypt. Les conteneurs n'écoutent que sur `127.0.0.1` | validée |
 | L4 | Migrations | Appliquées au démarrage de l'API si `Database:MigrateOnStartup` vaut `true` ; une erreur empêche le démarrage | validée |
 | L5 | Compte de base | L'API utilise un compte qui n'est pas superutilisateur | validée |
 | L6 | Sauvegardes | Chaque jour, chiffrées avec `age`. Le serveur n'a que la clé publique ; la clé privée est gardée ailleurs. 30 jours conservés, copie hors du serveur avec `rclone` | validée |
 | L7 | Restauration | Un script essaie une sauvegarde dans une base jetable ; un autre remplace la base en une seule transaction | validée |
-| L8 | Adresse des visiteurs | Le Nginx du serveur remplace `X-Forwarded-For` par une seule adresse. L'API ne croit cet en-tête que parce que son port n'est pas publié | validée |
+| L8 | Adresse des visiteurs | Le Nginx du serveur remplace `X-Forwarded-For` par une seule adresse. L'API ne croit cet en-tête que parce que son port n'est ouvert que sur `127.0.0.1` | validée |
 | L9 | En-têtes de sécurité | Posés par `web` : politique de contenu sans script intégré, HSTS, interdiction d'affichage dans un cadre. Les styles intégrés restent permis : Angular en ajoute | validée |
 | L10 | Journaux | Aucune trace des visites : une adresse peut contenir un nom recherché ou un code de suivi | validée |
 | L11 | Moteurs de recherche | `/sitemap.xml` liste les avis en ligne ; un avis fermé en sort. `X-Robots-Tag: noindex` sur les espaces privés et le suivi d'une demande | validée |
@@ -59,7 +59,7 @@ L'API refuse déjà de démarrer si un réglage manque. Il n'existe ni image, ni
 
 | Cas | Comportement |
 | --- | --- |
-| Migration en échec | L'API s'arrête avec l'erreur ; `web` répond 502 |
+| Migration en échec | L'API s'arrête avec l'erreur ; Nginx répond 502 à sa place |
 | Secret absent de `.env` | `docker compose` refuse de démarrer et nomme la variable |
 | Conteneur `familyalert-api` recréé | `web` le retrouve sans redémarrer |
 | Sauvegarde interrompue | Aucun fichier incomplet n'est gardé ; les anciennes restent |

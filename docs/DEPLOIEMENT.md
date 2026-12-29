@@ -1,13 +1,14 @@
 # Mettre FamilyAlert en ligne
 
-Procédure manuelle, sur un serveur Linux. Spec : [`mise-en-ligne`](specs/2026-12-27-mise-en-ligne-design.md). Dans ce document, `avis.example.com` désigne le domaine choisi.
+Procédure manuelle, sur un serveur Linux. Spec : [`mise-en-ligne`](specs/2026-12-27-mise-en-ligne-design.md). Dans ce document, `avis.example.com` désigne l'adresse du site et `api.example.com` celle de l'API.
 
 ```
-Visiteur ──HTTPS──▶ Nginx du serveur ──▶ 127.0.0.1:5300  web (site, relais de /api)
-                                                          └─▶ familyalert-api ─▶ conteneur PostgreSQL 16 existant
+                               avis.example.com ─▶ 127.0.0.1:5300  web (site)
+Visiteur ──HTTPS──▶ Nginx du serveur
+                               api.example.com  ─▶ 127.0.0.1:5301  familyalert-api ─▶ conteneur PostgreSQL 16 existant
 ```
 
-PostgreSQL et Nginx sont déjà sur le serveur ; FamilyAlert ajoute deux conteneurs. L'API n'est joignable que par les autres conteneurs. Ne jamais publier son port : elle croit l'adresse de visiteur que `web` lui donne.
+PostgreSQL et Nginx sont déjà sur le serveur ; FamilyAlert ajoute deux conteneurs. Leurs ports ne sont ouverts que sur `127.0.0.1`. Ne jamais ouvrir celui de l'API au dehors : elle croit l'adresse de visiteur que Nginx lui donne.
 
 ## Avant toute donnée réelle
 
@@ -19,7 +20,7 @@ PostgreSQL et Nginx sont déjà sur le serveur ; FamilyAlert ajoute deux contene
 
 ## Première installation
 
-Il faut un serveur Linux (2 Go de mémoire au moins, à confirmer à l'usage), un domaine qui pointe vers lui, Docker avec Compose 2.20 ou plus, un conteneur PostgreSQL 16, Nginx, Certbot, `age`, et un service d'envoi d'e-mails (SMTP) autorisé à écrire au nom du domaine. Seuls les ports 22, 80 et 443 sont ouverts.
+Il faut un serveur Linux (2 Go de mémoire au moins, à confirmer à l'usage), deux sous-domaines qui pointent vers lui (site et API), Docker avec Compose 2.20 ou plus, un conteneur PostgreSQL 16, Nginx, Certbot, `age`, et un service d'envoi d'e-mails (SMTP) autorisé à écrire au nom du domaine. Seuls les ports 22, 80 et 443 sont ouverts.
 
 ### 1. Récupérer le code
 
@@ -75,7 +76,16 @@ openssl rand -hex 32
 
 Garder une copie de ce fichier dans un gestionnaire de mots de passe : il n'est pas dans les sauvegardes.
 
-### 4. Démarrer
+### 4. Donner les adresses
+
+| Adresse | Fichier | Exemple |
+| --- | --- | --- |
+| Site | `deploy/.env`, ligne `SITE_URL` | `https://avis.example.com` |
+| API | `FamilyAlert.Web/src/environments/environment.prod.ts`, `apiBaseUrl` | `https://api.example.com/api` |
+
+L'adresse de l'API est fixée à la construction du site, qui échoue tant que l'exemple n'est pas remplacé. Elle n'est pas secrète : l'enregistrer dans le dépôt évite de la modifier à chaque `git pull`. L'API n'accepte les navigateurs que depuis `SITE_URL`.
+
+### 5. Démarrer
 
 ```bash
 docker compose -f deploy/docker-compose.yml up -d --build
@@ -87,13 +97,13 @@ La première construction prend quelques minutes. Les tables sont créées au d�
 docker compose -f deploy/docker-compose.yml ps
 ```
 
-### 5. Domaine et HTTPS
+### 6. Domaines et HTTPS
 
 ```bash
 sudo cp deploy/nginx.conf.example /etc/nginx/sites-available/familyalert
 ```
 
-Y remplacer `avis.example.com`, puis :
+Y remplacer `avis.example.com` et `api.example.com`, puis :
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/familyalert /etc/nginx/sites-enabled/familyalert
@@ -104,26 +114,26 @@ sudo nginx -t && sudo systemctl reload nginx
 ```
 
 ```bash
-sudo certbot --nginx --redirect -d avis.example.com
+sudo certbot --nginx --redirect -d avis.example.com -d api.example.com
 ```
 
-Certbot renouvelle ensuite le certificat seul. Vérifier que la réponse contient `"database":true` :
+Certbot renouvelle ensuite les certificats seul. Vérifier que la réponse contient `"database":true` :
 
 ```bash
-curl https://avis.example.com/api/health
+curl https://api.example.com/api/health
 ```
 
 Derrière Cloudflare, un certificat d'origine Cloudflare peut remplacer Certbot. Configurer aussi, une seule fois par serveur, `set_real_ip_from` et `real_ip_header CF-Connecting-IP` : sinon tous les visiteurs partagent les mêmes limites.
 
-### 6. Premier superadmin
+### 7. Premier superadmin
 
 L'adresse `SUPER_ADMIN_EMAIL` reçoit un lien d'activation, valable 72 heures. S'il n'arrive pas, corriger l'envoi d'e-mails, puis utiliser « Mot de passe oublié » avec cette adresse.
 
-### 7. SMS (facultatif)
+### 8. SMS (facultatif)
 
 Sans SMS, tout fonctionne sauf « Je cherche un proche », qui reste fermé. Pour l'ouvrir : créer un compte Twilio, y enregistrer le nom d'expéditeur pour le Cameroun (l'enregistrement est exigé pour MTN et peut prendre plusieurs semaines), remplir les trois lignes `SMS_…` et relancer la commande de démarrage. Chaque SMS est facturé par Twilio, qui reçoit le numéro du demandeur.
 
-### 8. Moteurs de recherche
+### 9. Moteurs de recherche
 
 Déclarer le site dans Google Search Console et y donner l'adresse `https://avis.example.com/sitemap.xml`. Un avis fermé sort de cette liste et sa page demande à ne plus être référencée. Pour un retrait urgent, utiliser l'outil « Suppressions » de la console.
 
@@ -189,7 +199,7 @@ git pull
 docker compose -f deploy/docker-compose.yml up -d --build
 ```
 
-Le service est coupé quelques secondes. Reconstruire chaque mois même sans nouveauté, pour recevoir les correctifs de sécurité :
+Le service est coupé quelques secondes. Ajouter `web` ou `familyalert-api` à la fin de la commande pour ne reconstruire que l'un des deux ; si les deux ont changé, l'API d'abord. Reconstruire chaque mois même sans nouveauté, pour recevoir les correctifs de sécurité :
 
 ```bash
 docker compose -f deploy/docker-compose.yml build --pull && docker compose -f deploy/docker-compose.yml up -d
@@ -205,7 +215,7 @@ Puis relancer la commande de démarrage. Si la version annulée avait changé la
 
 ## Surveiller
 
-- Un service externe qui appelle `https://avis.example.com/api/health` toutes les 5 minutes : 200 si tout va bien, 502 ou 503 sinon.
+- Un service externe qui appelle `https://api.example.com/api/health` toutes les 5 minutes : 200 si tout va bien, 502 ou 503 sinon.
 - Les journaux, sans adresse visitée ni donnée de patient :
 
   ```bash
@@ -218,7 +228,9 @@ Puis relancer la commande de démarrage. Si la version annulée avait changé la
 | `familyalert-api` redémarre en boucle | Son journal : réglage refusé, base injoignable ou migration en échec |
 | `network … declared as external, but could not be found` | `DB_NETWORK` : reprendre la commande de l'étape 2 |
 | `password authentication failed` | `DB_PASSWORD` différent du mot de passe donné à l'étape 2 |
-| Erreur 502 | `familyalert-api` arrêtée, ou port de Nginx différent de `WEB_PORT` |
+| Erreur 502 | `familyalert-api` arrêtée, ou port de Nginx différent de `WEB_PORT` ou `API_PORT` |
+| Le site s'affiche mais ne charge rien | Console du navigateur. « CORS » : `SITE_URL` différent de l'adresse affichée, ou API arrêtée. « Content Security Policy » : `web` à reconstruire après un changement d'`environment.prod.ts` |
+| La construction de `web` s'arrête sur « Écrire l'adresse de l'API » | Étape 4 |
 | `Email not sent (SslHandshakeException)` | Certificat du serveur SMTP refusé, ou port 80 sortant bloqué : la validité du certificat est contrôlée en ligne |
 | `Email not sent (AuthenticationException)` | `EMAIL_USER_NAME` ou `EMAIL_PASSWORD` |
 | Trop de monde bloqué (« Trop de demandes ») | L'API ne voit pas la vraie adresse des visiteurs : en-tête `X-Forwarded-For` de Nginx, ou Cloudflare |

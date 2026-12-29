@@ -26,6 +26,7 @@ Décisions du propriétaire prises après la version 1.4 des documents d'analyse
 | P-18 | 2026-12-26 | Moteur de correspondance | Le score est rapporté à 60 points au moins, et un nom d'un seul mot compte peu : un âge, une ville et une période semblables ne suffisent pas. Chaque analyse relit tous les dossiers ouverts ; un dossier nouveau ou modifié est comparé environ dix minutes après. Une piste n'est jamais une identification : l'établissement la juge plausible, voit alors les coordonnées du demandeur, puis confirme ou écarte. Les données d'une demande sont effacées 90 jours après sa fin. Sans fournisseur de SMS, le formulaire reste fermé | Tranche O-08, O-09 et O-10 ; précise DA-00 §7 et DA-03 §11 |
 | P-19 | 2026-12-27 | Mise en ligne | Trois conteneurs sur un serveur, un seul domaine, HTTPS par le Nginx du serveur. Sauvegarde chiffrée chaque jour, gardée 30 jours et copiée ailleurs ; la clé qui la relit n'est jamais sur le serveur. Aucune trace des adresses visitées. SMS par Twilio, inactif sans compte | Précise DA-03 §9 |
 | P-20 | 2026-12-29 | Base en production | Pas de conteneur PostgreSQL propre à FamilyAlert : une base et un utilisateur réservés, dans le conteneur existant du serveur | Remplace « trois conteneurs » de P-19 |
+| P-21 | 2026-12-29 | Adresses en production | Un sous-domaine pour le site, un autre pour l'API, renseigné dans `environment.prod.ts` | Remplace « un seul domaine » de P-19 |
 
 ## Conséquences acceptées
 

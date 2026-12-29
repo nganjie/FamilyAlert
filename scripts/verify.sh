@@ -21,7 +21,7 @@ ConnectionStrings__Default="Host=inutilise" dotnet ef migrations has-pending-mod
   -p "$backend/src/FamilyAlert.Entities" -s "$backend/src/FamilyAlert.Api"
 
 echo "== Déploiement"
-for script in deploy/*.sh; do bash -n "$script"; done
+for script in deploy/*.sh deploy/web/*.sh; do bash -n "$script"; done
 
 echo "== Frontend"
 node scripts/check-styles.mjs
