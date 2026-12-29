@@ -39,7 +39,7 @@ FamilyAlert/
 │       └── FamilyAlert.Tests/
 ├── FamilyAlert.Web/                 application Angular (voir FRONTEND.md)
 ├── docs/
-└── .github/workflows/               CI
+└── scripts/                         vérification avant une PR
 ```
 
 ## Projets backend
@@ -89,9 +89,9 @@ Les services qui lisent ou écrivent héritent de `BaseRepository` et passent pa
 | Lire | `Query<T>()` : sans suivi, avec les filtres globaux. Terminer par une projection en DTO **traduite en SQL**, pour ne lire que les colonnes utiles. |
 | Lire pour modifier | `Track<T>()` : entité suivie. EF Core n'écrit que les colonnes modifiées. |
 | Écrire | `Add`, `AddRange`, `Remove` **préparent** ; seul `SaveAsync` enregistre, **une fois** à la fin de l'opération métier. Changements et journal partent dans la même transaction. |
-| Modification simultanée | `ExpectVersion` compare le jeton de version lu par l'appelant. Un conflit renvoie un refus métier (409), jamais une écriture silencieuse. |
-| Plusieurs enregistrements indispensables | `InTransactionAsync`, compatible avec la reprise après coupure. Le bloc peut être rejoué : aucun appel externe à l'intérieur. |
-| Requête réutilisée | Extension dans `Entities/Extensions/` : `Search`, `Sort`, projection, `PaginateAsync`. |
+| Modification simultanée | `ExpectVersion` compare le jeton de version lu par l'appelant. Un conflit renvoie un refus métier (409), jamais une écriture silencieuse. Si la demande ne change rien (`HasChanges`), elle réussit : c'est un renvoi après une réponse perdue. |
+| Plusieurs enregistrements indispensables | `InTransactionAsync`, compatible avec la reprise après coupure. Tout est annulé si un `SaveAsync` y échoue. Le bloc peut être rejoué : aucun appel externe à l'intérieur. |
+| Requête réutilisée | Extension dans `Entities/Extensions/` : `Search`, `Sort` (déclaré avec `SortMap`), projection, `PaginateAsync`. |
 
 Interdits : `.Result` et `.Wait()`, une conversion en DTO exécutée en mémoire sur une liste, une mise à jour en masse (`ExecuteUpdate`, `ExecuteDelete`) sur une entité journalisée.
 
@@ -101,30 +101,54 @@ Chaque donnée d'établissement porte `establishment_id` (RG-16). L'isolation es
 
 - **En lecture**, un filtre global nommé limite chaque requête à l'établissement de l'utilisateur connecté. Sans établissement connu, la requête ne renvoie rien.
 - **En écriture**, `establishment_id` est renseigné à la création, puis immuable. Une écriture qui vise un autre établissement est refusée.
+- **Pour relier deux données**, un identifiant reçu du client est d'abord relu par `Query` ou `Track` : une clé étrangère seule ne vérifie pas l'établissement.
 
 La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 
 | Usage | Limite |
 | --- | --- |
-| Espace public | Versions publiées de dossiers en cours, champs publiés seulement |
-| Superadmin | Établissements et statistiques agrégées, jamais le contenu des dossiers |
+| Espace public et plan du site | Versions publiées de dossiers en cours, champs publiés seulement (`PublicReleaseService`, filtre `VisibleToPublic`) |
+| « J'ai une information » | L'avis visible dont on connaît l'adresse, pour trouver son dossier ; le retour est ensuite écrit dans le périmètre de cet établissement (`PublicFeedbackService`) |
+| Superadmin et session | Établissements, comptes et statistiques agrégées (`PlatformStatisticsService`), jamais le contenu des dossiers |
 | Tâches de fond | Traitement technique ; un établissement à la fois quand le métier est concerné |
-| Moteur de correspondance | Champs comparés seulement |
+| Moteur de correspondance | Champs comparés seulement (`MatchingService`) ; chaque piste est écrite dans le périmètre de l'établissement du dossier |
+| Modération des recherches | Nombre de pistes d'une demande, jamais les dossiers (`SearchModerationService`) |
 
-Un test vérifie la liste des services qui l'appellent : en ajouter un exige de modifier ce test et ce tableau.
+`IEstablishmentScope.RunAsync` sert le cas inverse : agir **au nom d'un seul établissement** quand l'appelant n'en a pas, par exemple pour créer ses rôles à l'acceptation ou envoyer une notification. L'isolation reste active pendant le bloc.
+
+`IPageCounter` écrit les compteurs d'un avis en une instruction SQL, sans passer par `IRepository` : deux visiteurs au même instant comptent tous les deux. Le filtre d'établissement ne le protège pas ; seul `PublicReleaseService` l'appelle, pour un avis qu'il vient de relire.
+
+`Account`, `AccountSession`, `AccountToken` et `TrustedDevice` ne portent pas d'établissement : le filtre ne les protège pas. Seuls les services de compte les interrogent. Ailleurs, un compte s'atteint à travers son `User`, qui est filtré.
+
+`SearchRequest` et ses codes, SMS et signalements n'appartiennent à aucun établissement. Un établissement n'atteint une demande qu'à travers sa `MatchProposal`, qui est filtrée ; une piste écartée ou expirée ne montre plus la personne recherchée.
+
+`ArchitectureTests` vérifie les appelants de ces accès, et qu'aucun service ne contourne `IRepository`. En ajouter un exige de modifier ce test et ce tableau.
 
 ## Tâches de fond et services externes
 
 - Notifications, publications et relances passent par une **file stockée en base**, remplie dans le même enregistrement que l'action métier. Rien n'est perdu si l'API s'arrête.
 - Une tâche de fond prend les travaux un par un, avec un nombre d'essais limité. L'échec d'un canal ne bloque pas les autres (RP-04).
+- Une notification est revérifiée au moment de l'envoi : elle est ignorée si l'avis a changé d'état, ou si la personne ou l'établissement n'a plus accès. L'essai est compté avant l'envoi ; après cinq échecs, elle est abandonnée. Un envoi aux médias suit la même règle : annulé si l'avis n'est plus en ligne.
 - Un travail peut être rejoué : il vérifie d'abord s'il a déjà été exécuté.
+- Le moteur relit les dossiers à chaque passage et n'enregistre une piste qu'une fois par demande et par dossier. Un SMS suit la même file ; sans fournisseur (`ISmsSender.IsAvailable`), aucune demande ne peut être déposée.
+
+## Session
+
+- Un jeton JWT, sans cookie, qui ne porte que le compte et la session. Il est gardé dans l'onglet, ou dans le navigateur sur un appareil personnel.
+- **Tout est relu en base à chaque requête** : session, compte, établissement et permissions. Un droit retiré, un compte désactivé ou un établissement suspendu prend effet aussitôt.
+- Se déconnecter ferme la session de cet appareil seulement ; changer de mot de passe ferme toutes les autres.
+- Liens et jetons d'appareil : seule leur empreinte est en base. Codes à 6 chiffres : HMAC avec une clé du serveur.
 
 ## Sécurité
 
+- **Toute route est fermée par défaut.** Une route publique porte `[AllowAnonymous]` et figure dans la liste d'`AccessTests` ; les autres portent `[RequirePermission(…)]` ou `[SuperAdminOnly]` si la connexion ne suffit pas.
 - Le serveur vérifie la permission à chaque requête ; l'interface ne fait que masquer.
 - Une ressource d'un autre établissement répond 404, pas 403.
+- En production, `deploy/web/security-headers.conf` interdit tout script intégré ou extérieur : un nouveau service appelé par le navigateur doit y être ajouté.
+- L'API croit `X-Forwarded-For` parce que seul le conteneur `web` peut la joindre.
 - Jetons des réseaux sociaux chiffrés en base et jamais renvoyés (RP-07).
-- Une notification ne contient aucune donnée de patient (RG-14).
+- Une demande de recherche se suit sans compte : un code par SMS ouvre une session de 30 minutes, dont seule l'empreinte est en base.
+- Une notification ne contient aucune donnée de patient (RG-14). L'e-mail à un média reprend un avis déjà public, mot pour mot ; la consigne de retrait ne donne que la référence.
 
 ## Décisions d'architecture
 
@@ -132,5 +156,7 @@ Un test vérifie la liste des services qui l'appellent : en ajouter un exige de 
 | --- | --- |
 | 2026-12-24 | Solution en 3 projets : `Models`, `Entities`, `Api` |
 | 2026-12-24 | `IRepository` léger et `BaseRepository` pour les services ; projection SQL, jeton de version et journal automatique dans le contexte EF Core |
+| 2026-12-24 | Sessions enregistrées en base et droits relus à chaque requête, plutôt que portés par le jeton |
 | 2026-12-24 | Isolation par filtre global et contrôle à l'écriture |
 | 2026-12-24 | Pas de rendu côté serveur |
+| 2026-12-27 | Un seul domaine : le conteneur du site relaie `/api`, sans CORS en production |

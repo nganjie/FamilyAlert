@@ -35,7 +35,7 @@ Types : `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `ci`. Portées coura
 
 - Titre au format d'un commit.
 - Description : lien vers la spec et le plan, résumé, écarts par rapport au plan, comment vérifier.
-- Conditions de fusion : CI verte, plan coché, spec à jour.
+- Conditions de fusion : `scripts/verify.sh` sans erreur sur le dernier commit, résultat noté dans la description, plan coché, spec à jour.
 - Fusion dans `develop` par **squash** : une fonctionnalité = un commit. Vérifier que le message proposé par GitHub ne contient pas de ligne `Co-authored-by`.
 
 ## Versions

@@ -1,0 +1,59 @@
+<div class="page">
+  <h1>Établissements</h1>
+  <form class="stack" role="search" [formGroup]="filter" (ngSubmit)="load(0)">
+    <fieldset aria-label="Afficher">
+      <div class="chips">
+        @for (choice of choices; track choice.value) {
+          <label>
+            <input
+              type="radio"
+              formControlName="status"
+              [value]="choice.value"
+              (change)="load(0)"
+            />
+            {{ choice.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div class="filters">
+      <div class="field">
+        <label for="q">Nom ou ville</label>
+        <div class="adorned">
+          <svg faIcon="search"></svg>
+          <input id="q" type="search" formControlName="q" enterkeyhint="search" />
+        </div>
+      </div>
+      <button type="submit" class="btn btn-secondary">Rechercher</button>
+    </div>
+  </form>
+
+  <fa-page-state [task]="loading" (retry)="load()" />
+  @if (loading.value(); as page) {
+    <ul class="card rows list">
+      @for (item of page.data; track item.id) {
+        <li>
+          <a [routerLink]="item.id">
+            <span class="icon-tile" [attr.data-tone]="tones[item.status]">
+              <svg faIcon="hospital"></svg>
+            </span>
+            <span class="text">
+              <strong>{{ item.name }}</strong>
+              <small>
+                {{ item.city }}, {{ regions[item.region] }} · demande du
+                {{ item.created_at | date: 'd MMMM y' }}
+              </small>
+            </span>
+            <span class="pill" [attr.data-tone]="tones[item.status]">{{
+              labels[item.status]
+            }}</span>
+            <svg faIcon="chevron-right"></svg>
+          </a>
+        </li>
+      } @empty {
+        <li class="empty"><svg faIcon="hospital"></svg>Aucun établissement à afficher.</li>
+      }
+    </ul>
+    <fa-pager [meta]="page.meta" (moved)="load($event)" />
+  }
+</div>

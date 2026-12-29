@@ -1,0 +1,14 @@
+@use 'ds';
+
+:host {
+  display: grid;
+  gap: ds.space(12);
+
+  &:not(:has(.message)) {
+    display: none;
+  }
+}
+
+.comment {
+  white-space: pre-line;
+}

@@ -1,0 +1,105 @@
+<ng-template #roleForm>
+  <form class="inset" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <h3>{{ editing() === 'new' ? 'Ajouter un rôle' : 'Modifier le rôle' }}</h3>
+    <fa-field for="role-name" label="Nom du rôle" [control]="form.controls.name">
+      <input id="role-name" formControlName="name" autocomplete="off" />
+    </fa-field>
+    <fieldset aria-labelledby="role-permissions">
+      <h4 id="role-permissions">Ce rôle permet de</h4>
+      <div class="fields is-double choices">
+        @for (permission of permissions; track permission.value) {
+          <label class="choice choice-card">
+            <input
+              type="checkbox"
+              [checked]="chosen().has(permission.value)"
+              [disabled]="isImplied(permission.value)"
+              (change)="toggle(permission.value, $any($event.target).checked)"
+            />
+            <span>{{ permission.label }}</span>
+          </label>
+        }
+      </div>
+      @if (hasNoPermission()) {
+        <p class="field-error" role="alert">
+          <svg faIcon="circle-alert"></svg>Choisissez au moins une action.
+        </p>
+      }
+    </fieldset>
+    @if (editing() !== 'new') {
+      <label class="choice">
+        <input type="checkbox" role="switch" class="switch" formControlName="isActive" />
+        <span>
+          Rôle actif
+          <small>Un rôle désactivé ne donne plus aucun droit à ceux qui l'ont.</small>
+        </span>
+      </label>
+    }
+    @if (saving.error(); as message) {
+      <fa-error [text]="message" />
+    }
+    <div class="actions">
+      <button
+        type="submit"
+        class="btn"
+        [disabled]="saving.running()"
+        [attr.aria-busy]="saving.running()"
+      >
+        Enregistrer
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="edit(null)">Annuler</button>
+    </div>
+  </form>
+</ng-template>
+
+<section class="card">
+  <div class="page-header">
+    <div>
+      <h2>Rôles</h2>
+      <p>Une personne peut avoir plusieurs rôles.</p>
+    </div>
+    @if (editing() !== 'new') {
+      <button type="button" class="btn" (click)="edit('new')">
+        <svg faIcon="plus"></svg>Ajouter un rôle
+      </button>
+    }
+  </div>
+
+  @if (editing() === 'new') {
+    <ng-container [ngTemplateOutlet]="roleForm" />
+  }
+  <fa-page-state [task]="loading" (retry)="load()" />
+
+  @if (loading.value(); as roles) {
+    <ul class="rows list">
+      @for (role of roles; track role.id) {
+        <li>
+          @if (editing() === role) {
+            <ng-container [ngTemplateOutlet]="roleForm" />
+          } @else {
+            <div class="role">
+              <div class="role-head">
+                <h3>{{ role.name }}</h3>
+                @if (!role.is_active) {
+                  <span class="pill" data-tone="neutral">Désactivé</span>
+                }
+                <span class="muted"
+                  >{{ role.user_count }} {{ role.user_count > 1 ? 'personnes' : 'personne' }}</span
+                >
+              </div>
+              <ul class="rights">
+                @for (permission of role.permissions; track permission) {
+                  <li>{{ labels[permission] }}</li>
+                }
+              </ul>
+              <button type="button" class="btn btn-secondary" (click)="edit(role)">
+                <svg faIcon="pencil"></svg>Modifier<span class="sr-only">
+                  le rôle {{ role.name }}</span
+                >
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

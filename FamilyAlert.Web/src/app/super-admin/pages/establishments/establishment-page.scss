@@ -1,0 +1,21 @@
+@use 'ds';
+
+.back {
+  justify-self: start;
+}
+
+.card {
+  max-width: 48rem;
+}
+
+header {
+  display: flex;
+  gap: ds.space(12);
+  align-items: flex-start;
+
+  > div {
+    display: grid;
+    gap: ds.space(4);
+    min-width: 0;
+  }
+}

@@ -1,0 +1,105 @@
+<section class="card">
+  <h2>Journal</h2>
+  <form class="stack" [formGroup]="filter">
+    <fieldset aria-label="Sujet">
+      <div class="chips">
+        @for (topic of topics; track topic.value) {
+          <label>
+            <input type="radio" formControlName="topic" [value]="topic.value" (change)="load()" />
+            {{ topic.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+    <div class="filters">
+      <div class="field">
+        <label for="actor">Personne</label>
+        <select id="actor" formControlName="actor" (change)="load()">
+          <option value="">Toutes</option>
+          @for (actor of actors(); track actor.id) {
+            <option [value]="actor.id">{{ actor.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="from">Du</label>
+        <input id="from" type="date" formControlName="from" (change)="load()" />
+      </div>
+      <div class="field">
+        <label for="to">Au</label>
+        <input id="to" type="date" formControlName="to" (change)="load()" />
+      </div>
+    </div>
+  </form>
+
+  <fa-page-state [task]="loading" (retry)="load()" />
+  @if (loading.value(); as page) {
+    @for (group of days(); track group.day) {
+      <section class="day">
+        <h3>{{ group.day }}</h3>
+        <ol class="rows">
+          @for (action of group.actions; track action.id) {
+            <li>
+              <span class="icon-tile" [attr.data-tone]="action.tone">
+                <svg [faIcon]="action.icon"></svg>
+              </span>
+              <div>
+                @for (line of action.lines.slice(0, short); track $index) {
+                  <ng-container [ngTemplateOutlet]="told" [ngTemplateOutletContext]="{ line }" />
+                }
+                @if (action.lines.length > short) {
+                  <details>
+                    <summary>Et {{ action.lines.length - short }} de plus</summary>
+                    @for (line of action.lines.slice(short); track $index) {
+                      <ng-container
+                        [ngTemplateOutlet]="told"
+                        [ngTemplateOutletContext]="{ line }"
+                      />
+                    }
+                  </details>
+                }
+                <small>{{ action.at | date: 'HH:mm' }} · {{ action.actor }}</small>
+                @if (action.reference) {
+                  @if (auth.can('read_cases')) {
+                    <a class="with-icon" [routerLink]="['/espace/dossiers', action.case_id]">
+                      <svg faIcon="folder-open"></svg>{{ action.reference }}
+                    </a>
+                  } @else {
+                    <small>Dossier {{ action.reference }}</small>
+                  }
+                }
+              </div>
+            </li>
+          }
+        </ol>
+      </section>
+    } @empty {
+      <p class="empty"><svg faIcon="history"></svg>Aucune action à afficher.</p>
+    }
+    @if (loadingMore.error(); as message) {
+      <fa-error [text]="message" />
+    }
+    @if (page.has_more) {
+      <div class="actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="loadingMore.running()"
+          [attr.aria-busy]="loadingMore.running()"
+          (click)="more()"
+        >
+          Voir la suite
+        </button>
+      </div>
+    }
+  }
+</section>
+
+<ng-template #told let-line="line">
+  <p>
+    <strong>{{ line.title }}</strong>
+    @for (detail of line.details; track detail) {
+      <small>{{ detail }}</small>
+    }
+  </p>
+</ng-template>

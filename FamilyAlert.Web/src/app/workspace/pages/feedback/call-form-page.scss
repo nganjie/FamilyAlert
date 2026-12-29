@@ -1,0 +1,50 @@
+@use 'ds';
+
+.back {
+  justify-self: start;
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.space(12);
+  align-items: center;
+
+  > div {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+}
+
+small {
+  display: block;
+}
+
+.case {
+  display: flex;
+  gap: ds.space(12);
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: ds.space(8) 0;
+  border: 0;
+  background: none;
+  color: var(--fa-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  > span {
+    flex: 1;
+    min-width: 0;
+  }
+
+  > svg {
+    color: var(--fa-ink-muted);
+  }
+}

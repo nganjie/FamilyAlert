@@ -1,0 +1,162 @@
+@if (detail().status === 'approved') {
+  <div class="message" data-tone="sky">
+    <svg faIcon="circle-check"></svg>
+    <div>
+      <p>
+        L'avis est approuvé.
+        {{
+          online()
+            ? 'Il remplacera la version en ligne dès sa publication.'
+            : "Il n'est pas encore visible par le public."
+        }}
+      </p>
+      @if (auth.can('publish_releases')) {
+        <button type="button" class="btn" (click)="open('publish')">
+          <svg faIcon="globe"></svg>Publier…
+        </button>
+      }
+    </div>
+  </div>
+}
+@if (online(); as version) {
+  <div class="message" data-tone="teal">
+    <svg faIcon="globe"></svg>
+    <div>
+      <p>
+        Le public voit l'avis n° {{ version.number }} depuis le
+        {{ version.publication!.published_at | date: "d MMMM y 'à' HH:mm" }}.
+        @if (!detail().is_unchanged && detail().status === 'published') {
+          La fiche a changé : le public verra vos changements après validation et publication.
+        }
+      </p>
+      <div class="links">
+        <a class="with-icon" [href]="url()" target="_blank" rel="noopener">
+          <svg faIcon="external-link"></svg>Voir la page publique
+        </a>
+        <button type="button" class="btn btn-ghost" (click)="copy()">
+          <svg faIcon="copy"></svg>Copier le lien
+        </button>
+        @if (auth.can('withdraw_publications')) {
+          <button type="button" class="btn btn-ghost is-danger" (click)="open('withdraw')">
+            <svg faIcon="eye-off"></svg>Retirer l'avis…
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+}
+@if (withdrawn(); as publication) {
+  <div class="message" data-tone="neutral">
+    <svg faIcon="eye-off"></svg>
+    <div>
+      <p>
+        L'avis n'est plus en ligne depuis le
+        {{ publication.withdrawn_at | date: "d MMMM y 'à' HH:mm" }}. Pour le remettre en ligne,
+        envoyez-le de nouveau pour validation.
+      </p>
+    </div>
+  </div>
+}
+@if (!dialog() && acting.error(); as message) {
+  <fa-error [text]="message" />
+}
+
+@if (dialog() === 'publish') {
+  <fa-confirm
+    question="Publier cet avis ?"
+    action="Publier l'avis"
+    [isBusy]="acting.running() || media.running()"
+    (confirmed)="publish()"
+    (cancelled)="dialog.set(null)"
+  >
+    <div class="inset">
+      <strong>{{ latest()!.content.title }}</strong>
+      <small>
+        Avis n° {{ latest()!.number }}
+        @if (latest()!.decision?.decided_by; as name) {
+          · approuvé par {{ name }}
+        }
+      </small>
+    </div>
+    <p>
+      {{
+        online()
+          ? "Il remplacera aussitôt l'avis en ligne, à la même adresse."
+          : 'Il sera visible aussitôt par tous, sans compte, et pourra apparaître dans les moteurs de recherche.'
+      }}
+    </p>
+    @if (media.error()) {
+      <p class="muted">
+        La liste des médias n'a pas pu être chargée. Vous pourrez leur envoyer l'avis après sa
+        publication.
+      </p>
+    } @else if (mediaNames()) {
+      <label class="choice">
+        <input
+          type="checkbox"
+          [checked]="sendsToMedia()"
+          (change)="sendsToMedia.set(!sendsToMedia())"
+        />
+        <span class="names">
+          Envoyer aussi aux médias
+          <small>{{ mediaNames() }}</small>
+        </span>
+      </label>
+    }
+    @if (acting.error(); as message) {
+      <fa-error [text]="message" />
+    }
+  </fa-confirm>
+}
+
+@if (dialog() === 'withdraw') {
+  <fa-confirm
+    question="Pourquoi retirer cet avis ?"
+    action="Retirer l'avis"
+    isDanger
+    [isBusy]="acting.running()"
+    (confirmed)="withdraw()"
+    (cancelled)="dialog.set(null)"
+  >
+    <form class="stack" [formGroup]="form" (submit)="$event.preventDefault(); withdraw()">
+      <p class="muted">
+        Le public ne verra plus que le téléphone de l'établissement. Le motif reste interne.
+      </p>
+      <fieldset aria-label="Motif">
+        @for (reason of reasons; track reason[0]) {
+          <label class="choice">
+            <input type="radio" formControlName="reason" [value]="reason[0]" />
+            <span>{{ reason[1] }}</span>
+          </label>
+        }
+        @if (missing() === 'reason') {
+          <p class="field-error" role="alert">
+            <svg faIcon="circle-alert"></svg>Choisissez un motif.
+          </p>
+        }
+      </fieldset>
+      <div class="field">
+        <label for="withdrawal-comment">
+          Commentaire
+          @if (form.controls.reason.value !== 'other') {
+            <span class="optional">Facultatif</span>
+          }
+        </label>
+        <textarea
+          id="withdrawal-comment"
+          formControlName="comment"
+          rows="3"
+          maxlength="500"
+        ></textarea>
+        @if (missing() === 'comment') {
+          <p class="field-error" role="alert">
+            <svg faIcon="circle-alert"></svg>Expliquez pourquoi.
+          </p>
+        }
+      </div>
+      @if (acting.error(); as message) {
+        <fa-error [text]="message" />
+      }
+    </form>
+  </fa-confirm>
+}

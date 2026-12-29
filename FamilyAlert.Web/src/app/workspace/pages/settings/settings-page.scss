@@ -1,0 +1,56 @@
+@use 'ds';
+
+.columns {
+  display: grid;
+  gap: ds.space(20);
+
+  > * {
+    min-width: 0;
+  }
+
+  @include ds.up('lg') {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+// Rangée défilante sur mobile, liste dans une carte sur le web.
+nav {
+  display: flex;
+  gap: ds.space(8);
+  margin: -#{ds.space(8)};
+  padding: ds.space(8);
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  @include ds.up('lg') {
+    display: grid;
+    gap: ds.space(4);
+    margin: 0;
+    @include ds.card;
+  }
+}
+
+a {
+  display: flex;
+  flex: none;
+  gap: ds.space(8);
+  align-items: center;
+  min-height: 44px;
+  padding: 0 ds.space(12);
+  border-radius: ds.radius('control');
+  background: var(--fa-surface);
+  color: var(--fa-ink);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--fa-surface-soft);
+  }
+
+  &.is-current {
+    background: var(--fa-brand-soft);
+    color: var(--fa-brand);
+    font-weight: 600;
+  }
+}

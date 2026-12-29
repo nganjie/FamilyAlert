@@ -1,0 +1,266 @@
+<div class="page">
+  <a class="with-icon back" routerLink="/espace/pistes">
+    <svg faIcon="arrow-left"></svg>Toutes les pistes
+  </a>
+  <fa-page-state [task]="loading" (retry)="load()" />
+
+  @if (loading.value(); as match) {
+    <div class="page-header">
+      <div>
+        <h1>{{ personName(match.case) }}</h1>
+        <p>
+          <a class="with-icon" [routerLink]="['/espace/dossiers', match.case.id]">
+            <svg faIcon="folder-open"></svg>Dossier {{ match.case.reference }}
+          </a>
+          <br />Demande {{ match.search_reference }}
+        </p>
+      </div>
+      <span class="pill" [attr.data-tone]="tones[match.status]">{{ labels[match.status] }}</span>
+    </div>
+
+    <div class="message" data-tone="amber">
+      <svg faIcon="triangle-alert"></svg>
+      <p>
+        Une piste n'est pas une identification. Ne donnez aucune information sur un patient avant
+        d'avoir vérifié et, si possible, obtenu son accord.
+      </p>
+    </div>
+
+    <div class="review">
+      <section class="card" aria-labelledby="compare-title">
+        <div class="score">
+          <h2 id="compare-title">Comparaison</h2>
+          <p>
+            <strong>{{ match.score }}</strong> sur 100
+          </p>
+          <progress max="100" [value]="match.score" aria-label="Ressemblance"></progress>
+        </div>
+        @if (match.person) {
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Information</th>
+                <th scope="col">Personne recherchée</th>
+                <th scope="col">Votre dossier</th>
+                <th scope="col">Résultat</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.label) {
+                <tr>
+                  <th scope="row">{{ row.label }}</th>
+                  <td data-label="Recherchée">
+                    @if (row.searched) {
+                      {{ row.searched }}
+                    } @else {
+                      <span class="muted">Inconnu</span>
+                    }
+                  </td>
+                  <td data-label="Dossier">
+                    @if (row.known) {
+                      {{ row.known }}
+                    } @else {
+                      <span class="muted">Inconnu</span>
+                    }
+                  </td>
+                  <td class="result">
+                    @if (row.result; as result) {
+                      <span class="pill" [attr.data-tone]="resultTones[result]">{{
+                        results[result]
+                      }}</span>
+                    } @else {
+                      <span class="muted">Non comparé</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p>
+            {{
+              match.status === 'dismissed'
+                ? "La description n'est plus affichée : cette piste est écartée."
+                : "La description n'est plus affichée : la demande est terminée ou le dossier est clôturé."
+            }}
+          </p>
+        }
+      </section>
+
+      <section class="card" aria-labelledby="decision-title">
+        <h2 id="decision-title">Votre décision</h2>
+        @if (match.decided_at) {
+          <p class="muted">
+            {{ labels[match.status === 'expired' ? 'plausible' : match.status] }} le
+            {{ match.decided_at | date: "d MMMM 'à' HH:mm" }}
+            @if (match.decided_by) {
+              par {{ match.decided_by }}
+            }
+          </p>
+        }
+        @if (match.comment) {
+          <p class="inset text">{{ match.comment }}</p>
+        }
+        @switch (match.status) {
+          @case ('proposed') {
+            <p>Est-ce que cela peut être la même personne ?</p>
+          }
+          @case ('plausible') {
+            <p>Appelez le demandeur et vérifiez. Ne confirmez qu'une fois la vérification faite.</p>
+          }
+          @case ('confirmed') {
+            <p>La demande est terminée. Si la famille est retrouvée, clôturez aussi le dossier.</p>
+            <a class="btn btn-secondary" [routerLink]="['/espace/dossiers', match.case.id]">
+              Ouvrir le dossier
+            </a>
+          }
+          @case ('dismissed') {
+            <p>Ce dossier ne sera plus proposé pour cette demande.</p>
+          }
+          @case ('expired') {
+            <p>Cette piste n'attend plus de décision.</p>
+          }
+        }
+
+        @if (match.can_view_contact) {
+          <div class="inset">
+            @if (match.relationship) {
+              <p class="muted">Demandeur : {{ relationships[match.relationship] }}</p>
+            }
+            @if (revealing.value(); as contact) {
+              <p class="contact">
+                {{ contact.name }}
+                @if (contact.phone; as phone) {
+                  <a class="btn" [href]="'tel:' + phone">
+                    <svg faIcon="phone"></svg>{{ readablePhone(phone) }}
+                  </a>
+                }
+              </p>
+            } @else {
+              <button type="button" class="btn" [disabled]="revealing.running()" (click)="reveal()">
+                <svg faIcon="eye"></svg>Voir les coordonnées
+              </button>
+              <p class="muted">Chaque consultation est notée dans le journal.</p>
+            }
+            @if (revealing.error(); as message) {
+              <fa-error [text]="message" />
+            }
+          </div>
+        }
+
+        @if (!action()) {
+          <ng-container [ngTemplateOutlet]="failure" />
+        }
+        @if (match.status === 'proposed' || match.status === 'plausible') {
+          <div class="decisions">
+            @if (match.status === 'proposed') {
+              <button type="button" class="btn" (click)="open('accept')">
+                <svg faIcon="check"></svg>C'est plausible
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn"
+                [class.btn-secondary]="!revealing.value()"
+                (click)="open('confirm')"
+              >
+                <svg faIcon="circle-check"></svg>Confirmer…
+              </button>
+            }
+            <button type="button" class="btn btn-secondary" (click)="open('dismiss')">
+              <svg faIcon="x"></svg>Écarter…
+            </button>
+          </div>
+        }
+        @if (match.status !== 'expired' && !isReported()) {
+          <button type="button" class="btn btn-ghost report" (click)="open('report')">
+            <svg faIcon="triangle-alert"></svg>Signaler cette demande
+          </button>
+        }
+      </section>
+    </div>
+  }
+</div>
+
+@switch (action()) {
+  @case ('accept') {
+    <fa-confirm
+      question="Cette piste est-elle plausible ?"
+      action="Oui, c'est plausible"
+      [isBusy]="acting.running()"
+      (confirmed)="accept()"
+      (cancelled)="open(null)"
+    >
+      <p>
+        Une information « à vérifier » s'ajoute au dossier, et vous pourrez voir les coordonnées du
+        demandeur. Il n'est pas prévenu.
+      </p>
+      <ng-container [ngTemplateOutlet]="failure" />
+    </fa-confirm>
+  }
+  @case ('confirm') {
+    <fa-confirm
+      question="Avez-vous vérifié qu'il s'agit de la même personne ?"
+      action="Oui, c'est vérifié"
+      [isBusy]="acting.running()"
+      (confirmed)="confirm()"
+      (cancelled)="open(null)"
+    >
+      <p>
+        La demande est marquée « Personne retrouvée » et n'est plus proposée à personne. C'est
+        définitif.
+      </p>
+      <ng-container [ngTemplateOutlet]="failure" />
+    </fa-confirm>
+  }
+  @case ('dismiss') {
+    <fa-confirm
+      question="Écarter cette piste ?"
+      action="Écarter la piste"
+      [isBusy]="acting.running()"
+      (confirmed)="dismiss()"
+      (cancelled)="open(null)"
+    >
+      <form class="stack" [formGroup]="dismissForm" (submit)="$event.preventDefault(); dismiss()">
+        <p>Ce dossier ne sera plus proposé pour cette demande.</p>
+        <fa-field
+          for="dismiss-comment"
+          label="Pourquoi"
+          isOptional
+          [control]="dismissForm.controls.comment"
+        >
+          <textarea id="dismiss-comment" formControlName="comment" rows="3"></textarea>
+        </fa-field>
+        <ng-container [ngTemplateOutlet]="failure" />
+      </form>
+    </fa-confirm>
+  }
+  @case ('report') {
+    <fa-confirm
+      question="Signaler cette demande à la plateforme ?"
+      action="Signaler"
+      [isBusy]="acting.running()"
+      (confirmed)="report()"
+      (cancelled)="open(null)"
+    >
+      <form class="stack" [formGroup]="reportForm" (submit)="$event.preventDefault(); report()">
+        <p>Par exemple une demande abusive, un faux nom ou une demande d'argent.</p>
+        <fa-field
+          for="report-comment"
+          label="Ce qui vous alerte"
+          hint="N'écrivez rien sur votre patient."
+          [control]="reportForm.controls.comment"
+        >
+          <textarea id="report-comment" formControlName="comment" rows="3"></textarea>
+        </fa-field>
+        <ng-container [ngTemplateOutlet]="failure" />
+      </form>
+    </fa-confirm>
+  }
+}
+
+<ng-template #failure>
+  @if (acting.error(); as message) {
+    <fa-error [text]="message" />
+  }
+</ng-template>

@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FamilyAlert.Models/FamilyAlert.Models.csproj" />
+    <Project Path="src/FamilyAlert.Entities/FamilyAlert.Entities.csproj" />
+    <Project Path="src/FamilyAlert.Api/FamilyAlert.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FamilyAlert.Tests/FamilyAlert.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+  </Folder>
+</Solution>

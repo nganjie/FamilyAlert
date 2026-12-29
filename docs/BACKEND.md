@@ -45,7 +45,7 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
 | Superadmin | `/api/super-admin/…` | Superadmin |
 | Public | `/api/public/…` | Sans connexion, avec limitation des envois |
 
-- JSON en **snake_case**, énumérations en **chaînes**.
+- JSON en **snake_case**, énumérations en **chaînes**, dans l'adresse aussi (`?status=pending_approval`).
 - Toutes les réponses utilisent `ApiResponse` ou `ApiResponse<T>`.
 - Listes paginées par `limit` / `offset`, `limit` plafonné côté serveur, réponse avec `meta { offset, limit, total }`. Le tri se termine toujours par `id`, pour un ordre stable.
 
@@ -61,12 +61,13 @@ public sealed class CaseService(IRepository repository, ICurrentUserService curr
 
 ## Erreurs
 
-- Un refus métier n'est pas une exception : le service renvoie un échec avec un code constant (ex. `release.already_decided`).
+- Un refus métier n'est pas une exception : le service renvoie un échec avec un code constant (ex. `release.already_decided`). `ToResult()` associe ce code au code HTTP dans `ApiResults`, 422 par défaut.
 - Une exception non prévue remonte jusqu'au gestionnaire global, qui la journalise et renvoie une erreur 500 **sans détail technique**. Pas de `try/catch` général dans un service, et jamais de message d'exception renvoyé au client.
 
 ## Permissions
 
 - Le code vérifie des **permissions**, jamais des noms de rôles : les rôles sont renommables et configurables par l'établissement (DA-00 §5).
+- Sur une route : `[RequirePermission(…)]` ou `[SuperAdminOnly]`.
 - L'utilisateur courant se lit par `ICurrentUserService`.
 
 ## Configuration et secrets

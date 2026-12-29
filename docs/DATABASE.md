@@ -31,7 +31,10 @@ Un contrôle dans le service donne un message clair ; la contrainte en base prot
 | Règle | Contrainte |
 | --- | --- |
 | Référence de dossier unique, jamais réutilisée (RG-01) | Index unique ; numéro pris dans un compteur par établissement et par année |
-| La première décision fait foi (RG-17) | Index unique sur la version dans `decisions` |
+| Une fiche modifiée pendant son envoi ne part pas | Jeton de version sur `cases`, dont `version_count` change à chaque envoi |
+| Un seul numéro par version d'un avis | Index unique sur le dossier et le numéro |
+| La première décision fait foi (RG-17) | Décision portée par la ligne de la version, départagée par son jeton `xmin` |
+| Un établissement garde un administrateur | Jeton de version sur `Establishment.RightsRevision`, incrémenté à chaque changement de droits |
 | La première publication fait foi (RG-17) | Jeton de version sur la version du communiqué |
 
 ## Filtres globaux
@@ -41,8 +44,12 @@ Deux filtres nommés dans le contexte : l'établissement et la suppression logiq
 ## Journal des actions
 
 - Table `audit_log`, écrite par le contexte dans le même enregistrement que l'action.
-- **Non modifiable** : un déclencheur PostgreSQL refuse `UPDATE` et `DELETE`.
-- Il contient l'auteur, la date, l'action, l'entité et la **liste des champs modifiés, sans leurs valeurs** lorsqu'ils portent sur une personne. Sans cela, les données d'un patient survivraient dans le journal après leur suppression (RG-12).
+- Une nouvelle entité journalisée est rangée dans `JournalExtensions`, ou déclarée technique : un test le vérifie.
+- **Non modifiable** : un déclencheur PostgreSQL refuse `UPDATE`, `DELETE` et `TRUNCATE`.
+- Il contient l'auteur, la date, l'action, l'entité et la **liste des champs modifiés, sans leurs valeurs**. Sinon, les données d'un patient survivraient dans le journal après leur suppression (RG-12).
+- Un champ sans donnée personnelle peut faire écrire ses valeurs, avec `HasAuditedValue()` dans la configuration de l'entité. Un oubli masque une valeur au lieu de la divulguer.
+- Seules les entités qui héritent de `AuditableEntity` sont journalisées. `HasNoAudit()` exclut un champ technique (compteur d'essais, date de connexion) ; un changement qui ne touche que lui n'écrit rien. Appliqué à l'entité entière, il exclut une table technique, comme la file `notifications`.
+- `IBelongsToEstablishment` rattache au bon établissement les lignes d'une entité de plateforme (`Establishment`, `Account`).
 - Les lectures sensibles (révélation de coordonnées) et les connexions sont journalisées explicitement par le service.
 
 ## Migrations
@@ -54,6 +61,7 @@ Deux filtres nommés dans le contexte : l'établissement et la suppression logiq
 
 ## Environnements
 
-- PostgreSQL 16 partout, extérieur au dépôt.
+- PostgreSQL 16 partout. En production, conteneur propre à FamilyAlert ; l'API y applique les migrations à son démarrage (`Database:MigrateOnStartup`).
+- Avant une migration qui supprime ou transforme des données : sauvegarde ([`DEPLOIEMENT.md`](DEPLOIEMENT.md)).
 - Connexion par `ConnectionStrings__Default`, jamais par un fichier versionné.
 - Reprise automatique après une coupure passagère de la base (`EnableRetryOnFailure`).

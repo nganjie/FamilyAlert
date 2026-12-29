@@ -1,0 +1,123 @@
+<div class="page narrow">
+  <button type="button" class="btn btn-ghost back" (click)="location.back()">
+    <svg faIcon="arrow-left"></svg>Retour
+  </button>
+  <h1>Nouvel appel</h1>
+
+  <section class="card" aria-labelledby="case-title">
+    <h2 id="case-title">Le dossier</h2>
+    @if (chosen(); as item) {
+      <div class="chosen">
+        <div>
+          <strong>{{ item.name }}</strong>
+          <small>{{ item.reference }}</small>
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="change()">Changer</button>
+      </div>
+    } @else {
+      <form class="filters" role="search" (submit)="$event.preventDefault(); search()">
+        <div class="field">
+          <label for="case-q">Nom, surnom ou référence</label>
+          <div class="adorned">
+            <svg faIcon="search"></svg>
+            <input
+              id="case-q"
+              type="search"
+              [formControl]="q"
+              enterkeyhint="search"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-secondary">Rechercher</button>
+      </form>
+      <fa-page-state [task]="searching" (retry)="search()" />
+      @if (searching.value(); as items) {
+        <ul class="rows">
+          @for (item of items; track item.id) {
+            <li>
+              <button type="button" class="case" (click)="choose(item)">
+                <span>
+                  <strong>{{ personName(item) }}</strong>
+                  <small>{{ item.reference }} · {{ item.type_name }}</small>
+                </span>
+                <svg faIcon="chevron-right"></svg>
+              </button>
+            </li>
+          } @empty {
+            <li class="empty">Aucun dossier trouvé.</li>
+          }
+        </ul>
+      }
+      @if (isCaseMissing()) {
+        <p class="field-error" role="alert">
+          <svg faIcon="circle-alert"></svg>Choisissez le dossier concerné.
+        </p>
+      }
+    }
+  </section>
+
+  <form class="stack" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+    <section class="card" aria-labelledby="info-title">
+      <h2 id="info-title">L'information</h2>
+      <div class="fields is-double">
+        <fa-field for="channel" label="Reçue par" [control]="form.controls.channel">
+          <select id="channel" formControlName="channel">
+            @for (option of channels; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </fa-field>
+        <fa-field for="follow-up" label="Suite à donner" [control]="form.controls.follow_up">
+          <select id="follow-up" formControlName="follow_up">
+            @for (option of followUps; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </fa-field>
+        <fa-field
+          class="is-wide"
+          for="summary"
+          label="Résumé"
+          hint="Le numéro se note plus bas, pas ici."
+          [control]="form.controls.summary"
+        >
+          <textarea id="summary" formControlName="summary" rows="4" maxlength="500"></textarea>
+        </fa-field>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="caller-title">
+      <h2 id="caller-title">Pour rappeler</h2>
+      <div class="fields is-double">
+        <fa-field for="caller-name" label="Nom" isOptional [control]="form.controls.caller_name">
+          <input id="caller-name" formControlName="caller_name" autocomplete="off" />
+        </fa-field>
+        <fa-field
+          for="caller-phone"
+          label="Téléphone"
+          isOptional
+          [control]="form.controls.caller_phone"
+        >
+          <input id="caller-phone" type="tel" formControlName="caller_phone" autocomplete="off" />
+        </fa-field>
+      </div>
+    </section>
+
+    <div class="message" data-tone="sky">
+      <svg faIcon="info"></svg>
+      <p>Un appel ne confirme pas une identité. La vérification relève des services habilités.</p>
+    </div>
+    @if (saving.error(); as message) {
+      <fa-error [text]="message" />
+    }
+    <button
+      type="submit"
+      class="btn btn-block"
+      [disabled]="saving.running()"
+      [attr.aria-busy]="saving.running()"
+    >
+      <svg faIcon="check"></svg>Enregistrer
+    </button>
+  </form>
+</div>

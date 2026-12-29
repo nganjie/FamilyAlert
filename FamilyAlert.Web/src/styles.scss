@@ -1,0 +1,8 @@
+// Styles globaux : jetons, éléments natifs et classes communes (docs/FRONTEND.md).
+// Le reste est écrit dans le .scss de chaque composant, avec `@use 'ds'`.
+@use 'styles/base/root';
+@use 'styles/base/elements';
+@use 'styles/controls/button';
+@use 'styles/controls/field';
+@use 'styles/controls/choice';
+@use 'styles/controls/surface';

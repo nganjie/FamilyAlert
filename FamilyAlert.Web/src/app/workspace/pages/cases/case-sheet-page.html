@@ -1,0 +1,483 @@
+<div class="page">
+  <a
+    class="with-icon back"
+    [routerLink]="detail() ? ['/espace/dossiers', detail()!.id] : '/espace/dossiers'"
+  >
+    <svg faIcon="arrow-left"></svg>{{ detail() ? 'Voir le dossier' : 'Tous les dossiers' }}
+  </a>
+  <fa-page-state [task]="loading" (retry)="load()" />
+
+  @if (loading.value()) {
+    @if (!type() || isChoosing()) {
+      <div>
+        <h1>{{ type() ? 'Changer de situation' : 'Nouveau cas' }}</h1>
+        <p class="muted">
+          {{
+            type()
+              ? 'Les informations déjà saisies sont conservées.'
+              : 'Quelle situation correspond à cette personne ?'
+          }}
+        </p>
+      </div>
+      @for (group of families(); track group.family) {
+        <section class="stack">
+          <h2>{{ familyLabels[group.family] }}</h2>
+          <ul class="types">
+            @for (item of group.types; track item.id) {
+              <li>
+                <button type="button" (click)="choose(item)">
+                  <span class="icon-tile" [attr.data-tone]="familyTones[group.family]">
+                    <svg faIcon="user-round"></svg>
+                  </span>
+                  <strong>{{ item.name }}</strong>
+                  <svg faIcon="chevron-right"></svg>
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      } @empty {
+        <p class="empty">
+          <svg faIcon="clipboard-list"></svg>Aucun type de cas n'est actif. Demandez à votre
+          administrateur d'en activer un.
+        </p>
+      }
+      @if (type()) {
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" (click)="isChoosing.set(false)">
+            Annuler
+          </button>
+        </div>
+      }
+    } @else {
+      <div class="page-header">
+        <div>
+          <h1>{{ type()!.name }}</h1>
+          <p>{{ detail()?.reference ?? familyLabels[type()!.family] }}</p>
+        </div>
+        @if (canChangeType()) {
+          <button type="button" class="btn btn-ghost" (click)="isChoosing.set(true)">
+            <svg faIcon="pencil"></svg>Changer de situation
+          </button>
+        }
+      </div>
+
+      @if (autosave.isBlocked()) {
+        <div class="message" data-tone="danger" role="alert">
+          <svg faIcon="triangle-alert"></svg>
+          <div>
+            <p>{{ autosave.error() }}</p>
+            <button type="button" class="btn btn-secondary" (click)="reload()">
+              <svg faIcon="refresh-cw"></svg>Recharger la fiche
+            </button>
+          </div>
+        </div>
+      } @else if (autosave.error(); as message) {
+        <fa-error [text]="message" />
+      }
+
+      @if (detail(); as item) {
+        <fa-case-alerts [detail]="item" />
+        @if (item.online_version) {
+          <div class="message" data-tone="teal">
+            <svg faIcon="globe"></svg>
+            <p>
+              Le public voit l'avis n° {{ item.online_version }}. Il verra vos changements après
+              validation et publication.
+            </p>
+          </div>
+        }
+      }
+
+      <div class="sheet">
+        <form class="stack" [formGroup]="form" (submit)="$event.preventDefault()" novalidate>
+          @for (group of groups(); track group.isInternal) {
+            <section class="card" [attr.aria-labelledby]="'group-' + group.isInternal">
+              <div>
+                <h2 [id]="'group-' + group.isInternal">
+                  {{ group.isInternal ? "Pour l'établissement" : 'La personne' }}
+                </h2>
+                <p class="muted">
+                  {{
+                    group.isInternal
+                      ? 'Interne, jamais publié.'
+                      : 'Laissez vide ce que vous ne savez pas.'
+                  }}
+                </p>
+              </div>
+              <div class="fields">
+                @for (field of group.fields; track field) {
+                  <div>
+                    <ng-container
+                      [ngTemplateOutlet]="input"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    />
+                    @if (problemOf(field); as problem) {
+                      <p class="field-error">
+                        <svg faIcon="circle-alert"></svg>{{ problemText(problem) }}
+                      </p>
+                    }
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          <ng-template #input let-field>
+            @switch (field) {
+              @case ('sex') {
+                <fieldset [id]="field">
+                  <legend>
+                    <ng-container
+                      [ngTemplateOutlet]="label"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    />
+                  </legend>
+                  <div class="segmented">
+                    @for (sex of sexes; track sex[0]) {
+                      <label>
+                        <input type="radio" formControlName="sex" [value]="sex[0]" />{{ sex[1] }}
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+              }
+              @case ('age') {
+                <fieldset [id]="field">
+                  <legend>
+                    <ng-container
+                      [ngTemplateOutlet]="label"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    />
+                  </legend>
+                  <div class="ages">
+                    <fa-field for="age-from" label="Âge, ou de" [control]="form.controls.age_from">
+                      <input
+                        id="age-from"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        max="120"
+                        formControlName="age_from"
+                      />
+                    </fa-field>
+                    <fa-field for="age-to" label="à" isOptional [control]="form.controls.age_to">
+                      <input
+                        id="age-to"
+                        type="number"
+                        inputmode="numeric"
+                        min="0"
+                        max="120"
+                        formControlName="age_to"
+                      />
+                    </fa-field>
+                  </div>
+                  <label class="choice">
+                    <input type="checkbox" formControlName="is_age_estimated" />
+                    <span>Âge estimé</span>
+                  </label>
+                </fieldset>
+              }
+              @case ('death_or_deposit_date') {
+                <div class="stack is-close">
+                  <div class="field">
+                    <label [for]="field">
+                      <ng-container
+                        [ngTemplateOutlet]="label"
+                        [ngTemplateOutletContext]="{ $implicit: field }"
+                      />
+                    </label>
+                    <input [id]="field" type="date" max="9999-12-31" [formControlName]="field" />
+                  </div>
+                  <fieldset aria-label="Cette date est celle">
+                    <div class="segmented">
+                      <label
+                        ><input
+                          type="radio"
+                          formControlName="is_deposit"
+                          [value]="false"
+                        />Décès</label
+                      >
+                      <label
+                        ><input
+                          type="radio"
+                          formControlName="is_deposit"
+                          [value]="true"
+                        />Dépôt</label
+                      >
+                    </div>
+                  </fieldset>
+                </div>
+              }
+              @case ('circumstance') {
+                <div class="field">
+                  <label [for]="field">
+                    <ng-container
+                      [ngTemplateOutlet]="label"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    />
+                  </label>
+                  <select [id]="field" formControlName="circumstance">
+                    <option value="">Non précisée</option>
+                    @for (value of circumstances[type()!.family]; track value) {
+                      <option [value]="value">{{ circumstanceLabels[value] }}</option>
+                    }
+                  </select>
+                </div>
+              }
+              @case ('information_source') {
+                <div class="field">
+                  <label [for]="field">
+                    <ng-container
+                      [ngTemplateOutlet]="label"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    />
+                  </label>
+                  <select [id]="field" formControlName="information_source">
+                    <option value="">Non précisée</option>
+                    @for (source of sources; track source[0]) {
+                      <option [value]="source[0]">{{ source[1] }}</option>
+                    }
+                  </select>
+                </div>
+              }
+              @case ('companion_present') {
+                <fieldset [id]="field">
+                  <legend>
+                    <ng-container
+                      [ngTemplateOutlet]="label"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    />
+                  </legend>
+                  <div class="segmented">
+                    <label
+                      ><input
+                        type="radio"
+                        formControlName="companion_present"
+                        [value]="true"
+                      />Oui</label
+                    >
+                    <label
+                      ><input
+                        type="radio"
+                        formControlName="companion_present"
+                        [value]="false"
+                      />Non</label
+                    >
+                    <label
+                      ><input type="radio" formControlName="companion_present" [value]="null" />Ne
+                      sait pas</label
+                    >
+                  </div>
+                </fieldset>
+              }
+              @case ('descriptive_signs') {
+                <div class="field">
+                  <label [for]="field">
+                    <ng-container
+                      [ngTemplateOutlet]="label"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    />
+                  </label>
+                  <p class="hint" id="signs-hint">
+                    Vêtements, objets, tatouage. Aucune blessure ni information médicale.
+                  </p>
+                  <textarea
+                    [id]="field"
+                    formControlName="descriptive_signs"
+                    rows="3"
+                    maxlength="300"
+                    aria-describedby="signs-hint"
+                  ></textarea>
+                </div>
+              }
+              @case ('internal_notes') {
+                <div class="field">
+                  <label [for]="field">
+                    <ng-container
+                      [ngTemplateOutlet]="label"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    />
+                  </label>
+                  <textarea
+                    [id]="field"
+                    formControlName="internal_notes"
+                    rows="3"
+                    maxlength="2000"
+                  ></textarea>
+                </div>
+              }
+              @default {
+                <div class="field">
+                  <label [for]="field">
+                    <ng-container
+                      [ngTemplateOutlet]="label"
+                      [ngTemplateOutletContext]="{ $implicit: field }"
+                    />
+                  </label>
+                  @if (field.endsWith('_date') || field === 'disposition_deadline') {
+                    <input [id]="field" type="date" max="9999-12-31" [formControlName]="field" />
+                  } @else {
+                    <input
+                      [id]="field"
+                      [formControlName]="field"
+                      [maxlength]="field === 'nickname' ? 60 : 100"
+                      autocomplete="off"
+                    />
+                  }
+                </div>
+              }
+            }
+          </ng-template>
+          <ng-template #label let-field>
+            <span>{{ $any(fieldLabels)[field] }}</span>
+            @if (isRequired(field)) {
+              <span class="optional">Obligatoire</span>
+            }
+          </ng-template>
+        </form>
+
+        <aside #notice class="card" tabindex="-1" aria-labelledby="notice-title">
+          <div class="page-header">
+            <h2 id="notice-title">L'avis en direct</h2>
+            @if (isAdjusting()) {
+              <button type="button" class="btn btn-ghost" (click)="restoreText()">
+                <svg faIcon="rotate-ccw"></svg>Reprendre le texte automatique
+              </button>
+            } @else if (canAdjust()) {
+              <button type="button" class="btn btn-ghost" (click)="adjust()">
+                <svg faIcon="pencil"></svg>Modifier le texte
+              </button>
+            }
+          </div>
+
+          @if (isAdjusting()) {
+            <form
+              class="stack"
+              [formGroup]="textForm"
+              (submit)="$event.preventDefault()"
+              novalidate
+            >
+              <p class="hint">Ce texte ne suit plus la fiche.</p>
+              <fa-field for="adjusted-title" label="Titre" [control]="textForm.controls.title">
+                <input
+                  id="adjusted-title"
+                  formControlName="title"
+                  maxlength="150"
+                  autocomplete="off"
+                />
+              </fa-field>
+              <fa-field for="adjusted-body" label="Texte" [control]="textForm.controls.body">
+                <textarea
+                  id="adjusted-body"
+                  formControlName="body"
+                  rows="8"
+                  maxlength="2000"
+                ></textarea>
+              </fa-field>
+            </form>
+            @if (detail()?.is_text_outdated) {
+              <div class="message" data-tone="amber" role="status">
+                <svg faIcon="triangle-alert"></svg>
+                <p>La fiche a changé depuis. Relisez ce texte.</p>
+              </div>
+            }
+          }
+
+          @if (detail(); as item) {
+            <fa-notice [content]="item.preview" />
+            @if (item.problems.length > 0) {
+              <div>
+                <h3>Avant l'envoi</h3>
+                <ul class="problems">
+                  @for (problem of item.problems; track $index) {
+                    <li>
+                      <button type="button" (click)="focus(problem)">
+                        <svg faIcon="circle-alert"></svg>{{ problemText(problem) }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </div>
+            } @else {
+              <div class="message" data-tone="teal">
+                <svg faIcon="circle-check"></svg>
+                <p>
+                  {{ item.is_unchanged ? "C'est le texte déjà en ligne." : "L'avis est prêt." }}
+                </p>
+              </div>
+            }
+          } @else {
+            <p class="empty">
+              <svg faIcon="clipboard-list"></svg>L'avis apparaîtra dès la première information.
+            </p>
+          }
+        </aside>
+      </div>
+
+      <div class="bottom-action">
+        @if (submitting.error(); as message) {
+          <fa-error [text]="message" />
+        }
+        <p class="state" role="status" [attr.data-state]="autosave.status()">
+          @switch (autosave.status()) {
+            @case ('idle') {
+              {{ detail() ? 'Brouillon enregistré' : 'Enregistrement automatique' }}
+            }
+            @case ('waiting') {
+              Enregistrement…
+            }
+            @case ('saving') {
+              Enregistrement…
+            }
+            @case ('saved') {
+              <svg faIcon="check"></svg>Brouillon enregistré
+            }
+            @case ('offline') {
+              <svg faIcon="cloud-off"></svg>Pas encore enregistré. Nouvel essai en cours, ne fermez
+              pas la page.
+            }
+            @case ('invalid') {
+              <svg faIcon="circle-alert"></svg>Pas enregistré : corrigez le champ signalé.
+            }
+            @case ('refused') {
+              <svg faIcon="circle-alert"></svg>Pas enregistré.
+            }
+          }
+        </p>
+        <div class="actions">
+          <button type="button" class="btn btn-secondary to-notice" (click)="showNotice(notice)">
+            Voir l'avis
+          </button>
+          @if (canSubmit()) {
+            <button
+              type="button"
+              class="btn"
+              [disabled]="!isReady() || submitting.running() || autosave.isBlocked()"
+              [attr.aria-busy]="submitting.running()"
+              (click)="submit()"
+            >
+              <svg faIcon="send"></svg>Envoyer pour validation
+            </button>
+          } @else {
+            <button type="button" class="btn" [disabled]="!detail()" (click)="finish()">
+              Terminer
+            </button>
+          }
+        </div>
+      </div>
+    }
+  }
+
+  @if (leaving(); as answer) {
+    <fa-confirm
+      question="Quitter sans enregistrer ?"
+      action="Quitter la fiche"
+      isDanger
+      (confirmed)="answer(true)"
+      (cancelled)="answer(false)"
+    >
+      <p>Les dernières modifications ne sont pas enregistrées. Elles seront perdues.</p>
+    </fa-confirm>
+  }
+</div>

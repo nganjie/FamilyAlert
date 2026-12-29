@@ -1,0 +1,58 @@
+@use 'ds';
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: ds.space(12);
+
+  > * {
+    min-width: 0;
+  }
+
+  > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  @include ds.up('md') {
+    grid-template-columns: 2fr 1fr 1fr;
+
+    > :first-child {
+      grid-column: auto;
+    }
+  }
+}
+
+.day h3::first-letter {
+  text-transform: uppercase;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: ds.space(12);
+  padding: ds.space(12) 0;
+}
+
+p,
+li small {
+  overflow-wrap: anywhere;
+}
+
+small {
+  display: block;
+}
+
+summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--fa-brand);
+  font-weight: 600;
+  cursor: pointer;
+}
