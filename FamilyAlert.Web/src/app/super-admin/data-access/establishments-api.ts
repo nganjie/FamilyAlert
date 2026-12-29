@@ -3,7 +3,11 @@ import { ApiClient } from '../../core/api/api-client';
 import { ActivationDto } from '../../shared/components/activation-link';
 import { EstablishmentStatus, EstablishmentType } from '../../shared/establishment-labels';
 import { Page } from '../../shared/page';
-import { EstablishmentDetailDto, EstablishmentListItemDto } from './models';
+import {
+  CreatedEstablishmentDto,
+  EstablishmentDetailDto,
+  EstablishmentListItemDto,
+} from './models';
 
 /** Routes `/api/super-admin/establishments`. */
 @Injectable({ providedIn: 'root' })
@@ -21,6 +25,10 @@ export class EstablishmentsApi {
 
   get(id: string): Promise<EstablishmentDetailDto> {
     return this.api.get(`${this.base}/${id}`);
+  }
+
+  create(establishment: Record<string, string>): Promise<CreatedEstablishmentDto> {
+    return this.api.post(this.base, establishment);
   }
 
   approve(id: string): Promise<ActivationDto> {

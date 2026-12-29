@@ -28,6 +28,7 @@ Décisions du propriétaire prises après la version 1.4 des documents d'analyse
 | P-20 | 2026-12-29 | Base en production | Pas de conteneur PostgreSQL propre à FamilyAlert : une base et un utilisateur réservés, dans le conteneur existant du serveur | Remplace « trois conteneurs » de P-19 |
 | P-21 | 2026-12-29 | Adresses en production | Un sous-domaine pour le site, un autre pour l'API, renseigné dans `environment.prod.ts` | Remplace « un seul domaine » de P-19 |
 | P-22 | 2026-12-29 | Superadmins | Gérés par une commande du serveur, sans e-mail. La connexion qui suit, dans les 15 minutes, est dispensée de code | Complète P-10 : qui peut lancer la commande a déjà accès à la base |
+| P-23 | 2026-12-29 | Ajout d'un établissement | Le superadmin peut ajouter un établissement sans demande en ligne. Il est actif aussitôt, avec le même contrôle : la demande signée par la direction | Complète D-03 de DA-00 |
 
 ## Conséquences acceptées
 

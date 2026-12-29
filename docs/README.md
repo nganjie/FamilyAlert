@@ -60,6 +60,7 @@ Dans l'ordre de réalisation. Chaque ligne aura sa spec et son plan.
 | 10 | `pilotage` | Tableau de bord, indicateurs, consultation du journal | [spec](specs/2026-12-26-pilotage-design.md) (implémentée) | [plan](plans/2026-12-26-pilotage.md) |
 | 11 | `mise-en-ligne` | Déploiement, HTTPS, sauvegardes, test de restauration | [spec](specs/2026-12-27-mise-en-ligne-design.md) (implémentée) | [plan](plans/2026-12-27-mise-en-ligne.md) |
 | 12 | `moteur-correspondance` | Demandes de recherche, code SMS, analyse, relances, modération | [spec](specs/2026-12-26-moteur-correspondance-design.md) (implémentée) | [plan](plans/2026-12-26-moteur-correspondance.md) |
+| 14 | `creation-etablissement` | Le superadmin ajoute un établissement depuis son espace | [spec](specs/2026-12-29-creation-etablissement-design.md) (implémentée) | [plan](plans/2026-12-29-creation-etablissement.md) |
 | 13 | `conservation` | Effacement des dossiers clôturés et des coordonnées à l'échéance (RG-12), une fois la durée fixée | — | — |
 
 Le parcours principal est complet à l'étape 7.

@@ -1,0 +1,43 @@
+<div class="page">
+  <a class="with-icon back" routerLink="/superadmin/etablissements">
+    <svg faIcon="arrow-left"></svg>Tous les établissements
+  </a>
+  <h1>Ajouter un établissement</h1>
+
+  @if (creating.value(); as created) {
+    <div class="card">
+      <div class="message" data-tone="teal" role="status">
+        <svg faIcon="circle-check"></svg>
+        <p>L'établissement « {{ form.controls.name.value }} » est actif.</p>
+      </div>
+      <fa-activation-link [activation]="created.activation" />
+      <div class="actions">
+        <a class="btn" [routerLink]="['/superadmin/etablissements', created.id]">
+          Voir l'établissement
+        </a>
+      </div>
+    </div>
+  } @else {
+    <form class="stack" [formGroup]="form" (ngSubmit)="submit($event)" novalidate>
+      <fa-establishment-fields [controls]="form.controls" />
+      <label class="choice choice-card">
+        <input type="checkbox" [formControl]="isVerified" />
+        <span>J'ai vérifié la demande signée par la direction</span>
+      </label>
+      @if (creating.error(); as message) {
+        <fa-error [text]="message" />
+      }
+      <div class="actions">
+        <button
+          type="submit"
+          class="btn"
+          [disabled]="isVerified.invalid || creating.running()"
+          [attr.aria-busy]="creating.running()"
+        >
+          <svg faIcon="plus"></svg>Ajouter l'établissement
+        </button>
+        <a class="btn btn-secondary" routerLink="/superadmin/etablissements">Annuler</a>
+      </div>
+    </form>
+  }
+</div>

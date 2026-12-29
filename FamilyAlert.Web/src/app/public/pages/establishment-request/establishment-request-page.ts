@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, Validators } from '@angular/forms';
+import { NonNullableFormBuilder } from '@angular/forms';
 import { ApiClient } from '../../../core/api/api-client';
 import { Task } from '../../../core/api/task';
-import { ESTABLISHMENT_TYPES, optionsOf, REGIONS } from '../../../shared/establishment-labels';
-import { EMAIL, NAME, PHONE, readyToSend } from '../../../shared/forms';
+import { establishmentControls } from '../../../shared/components/establishment-fields';
+import { readyToSend } from '../../../shared/forms';
 
 @Component({
   selector: 'fa-establishment-request-page',
@@ -13,22 +13,12 @@ import { EMAIL, NAME, PHONE, readyToSend } from '../../../shared/forms';
 })
 export class EstablishmentRequestPage {
   private readonly api = inject(ApiClient);
+  private readonly forms = inject(NonNullableFormBuilder);
 
-  protected readonly types = optionsOf(ESTABLISHMENT_TYPES);
-  protected readonly regions = optionsOf(REGIONS);
   protected readonly sending = new Task();
   protected readonly isSent = signal(false);
-  protected readonly form = inject(NonNullableFormBuilder).group({
-    name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(150)]],
-    type: ['', Validators.required],
-    region: ['', Validators.required],
-    city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
-    address: ['', Validators.maxLength(250)],
-    phone: ['', PHONE],
-    email: ['', EMAIL],
-    applicant_name: ['', NAME],
-    applicant_phone: ['', PHONE],
-    applicant_email: ['', EMAIL],
+  protected readonly form = this.forms.group({
+    ...establishmentControls(this.forms),
     website: [''],
   });
 
