@@ -15,6 +15,7 @@ docs/
 ├── GIT_WORKFLOW.md      branches, commits, pull requests, versions
 ├── DEPLOIEMENT.md       installer, mettre à jour, sauvegarder et restaurer
 ├── GLOSSARY.md          vocabulaire métier français ↔ noms dans le code
+├── formation/           guides Word pour les utilisateurs, un par rôle
 ├── produit/             documents d'analyse et décisions (le « quoi »)
 ├── specs/               une spec (design) par fonctionnalité
 └── plans/               un plan d'implémentation par fonctionnalité
