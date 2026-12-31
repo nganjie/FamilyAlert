@@ -90,6 +90,7 @@ Tout vérifier avant une pull request (sous Windows, depuis Git Bash) :
 
 - [`docs/README.md`](docs/README.md) : méthode de travail et feuille de route.
 - [`docs/produit/`](docs/produit/README.md) : le besoin (documents d'analyse DA-00 à DA-03) et les décisions prises depuis.
+- [`docs/formation/`](docs/formation/README.md) : les guides de formation des utilisateurs, un par rôle.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) : structure du code et règles de dépendance.
 
 Aucune donnée réelle de patient, aucun mot de passe et aucune clé ne doivent être ajoutés à ce dépôt, qui est public.
