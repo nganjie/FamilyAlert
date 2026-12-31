@@ -9,6 +9,7 @@ import { ChangePassword } from './components/change-password';
 import { ColumnChart } from './components/column-chart';
 import { Confirm } from './components/confirm';
 import { ErrorMessage } from './components/error';
+import { EstablishmentFields } from './components/establishment-fields';
 import { Field } from './components/field';
 import { Icon } from './components/icon';
 import { Initials } from './components/initials';
@@ -29,6 +30,7 @@ const COMPONENTS = [
   ColumnChart,
   Confirm,
   ErrorMessage,
+  EstablishmentFields,
   Field,
   Icon,
   Initials,

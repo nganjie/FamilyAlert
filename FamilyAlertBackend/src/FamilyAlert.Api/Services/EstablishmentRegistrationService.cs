@@ -17,7 +17,16 @@ public sealed class EstablishmentRegistrationService(IRepository repository) : B
             return ApiResponse.Ok();
         }
 
-        Repository.Add(new Establishment
+        Repository.Add(ToEstablishment(request));
+        await Repository.SaveAsync(ct);
+        return ApiResponse.Ok();
+    }
+
+    /// <summary>Établissement en attente, avec les coordonnées de son futur administrateur.</summary>
+    public static Establishment ToEstablishment(EstablishmentRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return new Establishment
         {
             Name = request.Name.Trim(),
             Type = request.Type,
@@ -29,8 +38,6 @@ public sealed class EstablishmentRegistrationService(IRepository repository) : B
             ApplicantName = request.ApplicantName.Trim(),
             ApplicantPhone = PhoneNumbers.Normalize(request.ApplicantPhone),
             ApplicantEmail = AccountService.Normalize(request.ApplicantEmail),
-        });
-        await Repository.SaveAsync(ct);
-        return ApiResponse.Ok();
+        };
     }
 }

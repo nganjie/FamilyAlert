@@ -144,8 +144,9 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 - **Toute route est fermée par défaut.** Une route publique porte `[AllowAnonymous]` et figure dans la liste d'`AccessTests` ; les autres portent `[RequirePermission(…)]` ou `[SuperAdminOnly]` si la connexion ne suffit pas.
 - Le serveur vérifie la permission à chaque requête ; l'interface ne fait que masquer.
 - Une ressource d'un autre établissement répond 404, pas 403.
-- En production, `deploy/web/security-headers.conf` interdit tout script intégré ou extérieur : un nouveau service appelé par le navigateur doit y être ajouté.
-- L'API croit `X-Forwarded-For` parce que seul le conteneur `web` peut la joindre.
+- En production, `deploy/web/security-headers.conf` interdit tout script intégré ou extérieur : un nouveau service appelé par le navigateur doit y être ajouté. L'API y est autorisée d'après `environment.prod.ts`.
+- L'API n'accepte les navigateurs que depuis `Site:BaseUrl` (CORS).
+- L'API croit `X-Forwarded-For` parce que son port n'est ouvert que sur `127.0.0.1`, derrière le Nginx du serveur. Les autres applications reliées au réseau de la base peuvent la joindre : elles doivent être de confiance.
 - Jetons des réseaux sociaux chiffrés en base et jamais renvoyés (RP-07).
 - Une demande de recherche se suit sans compte : un code par SMS ouvre une session de 30 minutes, dont seule l'empreinte est en base.
 - Une notification ne contient aucune donnée de patient (RG-14). L'e-mail à un média reprend un avis déjà public, mot pour mot ; la consigne de retrait ne donne que la référence.
@@ -159,4 +160,4 @@ La seule exception est `QueryAcrossEstablishments<T>()`, réservée à :
 | 2026-12-24 | Sessions enregistrées en base et droits relus à chaque requête, plutôt que portés par le jeton |
 | 2026-12-24 | Isolation par filtre global et contrôle à l'écriture |
 | 2026-12-24 | Pas de rendu côté serveur |
-| 2026-12-27 | Un seul domaine : le conteneur du site relaie `/api`, sans CORS en production |
+| 2026-12-29 | Site et API sur deux sous-domaines et dans deux conteneurs. Le site connaît l'API par `environment.prod.ts` |

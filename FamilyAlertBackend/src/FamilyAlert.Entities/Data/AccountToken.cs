@@ -5,6 +5,9 @@ public enum AccountTokenPurpose
     Activation,
     PasswordReset,
     DeviceCode,
+
+    /// <summary>Dispense de code pour une connexion, donnée par la commande du serveur.</summary>
+    ConsolePass,
 }
 
 /// <summary>Lien ou code à usage unique. Seule son empreinte est stockée.</summary>

@@ -1,3 +1,4 @@
+import { ActivationDto } from '../../shared/components/activation-link';
 import { EstablishmentStatus, EstablishmentType, Region } from '../../shared/establishment-labels';
 import { Tone } from '../../shared/tone';
 
@@ -21,6 +22,12 @@ export interface EstablishmentDetailDto extends EstablishmentListItemDto {
   applicant_phone: string | null;
   applicant_email: string | null;
   version: number;
+}
+
+/** Établissement ajouté par le superadmin, déjà actif. */
+export interface CreatedEstablishmentDto {
+  id: string;
+  activation: ActivationDto;
 }
 
 export const STATUS_LABELS: Record<EstablishmentStatus, string> = {

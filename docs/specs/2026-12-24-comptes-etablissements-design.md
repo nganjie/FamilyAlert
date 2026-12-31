@@ -190,7 +190,7 @@ Journalisés, sans les valeurs personnelles : connexions réussies et refusées 
 - Consultation du journal et statistiques : `pilotage`.
 - SMS, double authentification par application, connexion par Google ou Facebook.
 - Accès d'assistance du superadmin au contenu d'un établissement (RP-D7) : aucun accès n'est prévu à ce stade.
-- Gestion des superadmins à l'écran : le premier vient de la configuration.
+- Gestion des superadmins à l'écran : le premier vient de la configuration, ou d'une commande du serveur (P-22).
 
 ## Risques et limites connues
 

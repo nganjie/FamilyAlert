@@ -1,0 +1,79 @@
+<fieldset class="card" aria-labelledby="part-establishment">
+  <h2 id="part-establishment">L'établissement</h2>
+  <div class="establishment">
+    <div class="fields">
+      <fa-field class="is-wide" for="name" label="Nom officiel" [control]="controls().name">
+        <input id="name" [formControl]="controls().name" autocomplete="organization" />
+      </fa-field>
+      <fa-field for="type" label="Type" [control]="controls().type">
+        <select id="type" [formControl]="controls().type">
+          <option value="">Choisir…</option>
+          @for (type of types; track type.value) {
+            <option [value]="type.value">{{ type.label }}</option>
+          }
+        </select>
+      </fa-field>
+      <fa-field for="region" label="Région" [control]="controls().region">
+        <select id="region" [formControl]="controls().region">
+          <option value="">Choisir…</option>
+          @for (region of regions; track region.value) {
+            <option [value]="region.value">{{ region.label }}</option>
+          }
+        </select>
+      </fa-field>
+      <fa-field for="city" label="Ville" [control]="controls().city">
+        <input id="city" [formControl]="controls().city" />
+      </fa-field>
+      <fa-field for="address" label="Adresse ou repère" isOptional [control]="controls().address">
+        <input id="address" [formControl]="controls().address" />
+      </fa-field>
+      <fa-field for="phone" label="Téléphone officiel" [control]="controls().phone">
+        <input id="phone" type="tel" [formControl]="controls().phone" />
+      </fa-field>
+      <fa-field for="email" label="E-mail officiel" [control]="controls().email">
+        <input id="email" type="email" [formControl]="controls().email" />
+      </fa-field>
+    </div>
+  </div>
+</fieldset>
+
+<fieldset class="card" aria-labelledby="part-applicant">
+  <div>
+    <h2 id="part-applicant">Le responsable du compte</h2>
+    <p class="muted">
+      Cette personne administrera l'accès de l'établissement et créera les comptes de ses collègues.
+    </p>
+  </div>
+  <div class="applicant">
+    <div class="fields">
+      <fa-field
+        class="is-wide"
+        for="applicant-name"
+        label="Nom et prénom"
+        [control]="controls().applicant_name"
+      >
+        <input id="applicant-name" [formControl]="controls().applicant_name" autocomplete="name" />
+      </fa-field>
+      <fa-field for="applicant-phone" label="Téléphone" [control]="controls().applicant_phone">
+        <input
+          id="applicant-phone"
+          type="tel"
+          [formControl]="controls().applicant_phone"
+          autocomplete="tel"
+        />
+      </fa-field>
+      <fa-field
+        for="applicant-email"
+        label="E-mail de connexion"
+        [control]="controls().applicant_email"
+      >
+        <input
+          id="applicant-email"
+          type="email"
+          [formControl]="controls().applicant_email"
+          autocomplete="email"
+        />
+      </fa-field>
+    </div>
+  </div>
+</fieldset>

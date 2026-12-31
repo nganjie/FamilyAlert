@@ -87,6 +87,10 @@ export class AuthService {
       return { challengeId: reply.challenge_id!, email, isPersonalDevice };
     }
 
+    if (reply.device_token) {
+      writeDevice(email, reply.device_token);
+    }
+
     await this.start(reply.session!, isPersonalDevice);
     return null;
   }

@@ -15,6 +15,11 @@ public sealed class SuperAdminEstablishmentsController(IEstablishmentReviewServi
     public async Task<IActionResult> Search([FromQuery] EstablishmentFilter filter, CancellationToken ct)
         => (await reviews.SearchAsync(filter, ct)).ToResult();
 
+    [HttpPost]
+    [ProducesResponseType<ApiResponse<CreatedEstablishmentDto>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Create(EstablishmentRequest request, CancellationToken ct)
+        => (await reviews.CreateAsync(request, ct)).ToResult();
+
     [HttpGet("{id:guid}")]
     [ProducesResponseType<ApiResponse<EstablishmentDetailDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Get(Guid id, CancellationToken ct) => (await reviews.GetAsync(id, ct)).ToResult();
